@@ -35,5 +35,12 @@ namespace MediCare.Services.Interfaces
         // Saves a change of an appointment loaded by GetByIdForUpdateAsync
         // Throws ConflictException (409) if someone else changed it first (RowVersion)
         Task UpdateAsync(Appointment appointment);
+
+        // Pending appointments in this scope that are past their expiry 
+        Task<List<Appointment>> GetExpiredPendingAsync(
+            AppointmentFilter scope, DateTime nowUtc, DateTime createdAtOrBeforeUtc, int maxCount);
+
+        // Cancels ONE appointment
+        Task<bool> TryCancelExpiredAsync(int appointmentId, DateTime nowUtc, DateTime createdAtOrBeforeUtc);
     }
 }

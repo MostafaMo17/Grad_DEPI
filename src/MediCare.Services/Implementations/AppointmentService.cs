@@ -21,6 +21,8 @@ namespace MediCare.Services.Implementations
         private readonly IUnitOfWork _unitOfWork;
         private readonly INotificationService _notificationService;
         private readonly ILogger<AppointmentService> _logger;
+        private const int BatchSize = 100;
+        private const int MaxBatchesPerRun = 10;
 
         public AppointmentService(
             IAppointmentRepository appointmentRepository,
@@ -141,6 +143,8 @@ namespace MediCare.Services.Implementations
         {
             Patient patient = await GetPatientAsync(userId);
 
+            await ExpireDueAsync(new AppointmentFilter { PatientId = patient.PatientId }, BatchSize);
+
             AppointmentFilter filter = BuildFilter(query);
             filter.PatientId = patient.PatientId;
 
@@ -150,6 +154,8 @@ namespace MediCare.Services.Implementations
         public async Task<PagedResultDto<AppointmentDto>> GetDoctorAppointmentsAsync(int userId, AppointmentQueryDto query)
         {
             Doctor doctor = await GetApprovedDoctorAsync(userId);
+
+            await ExpireDueAsync(new AppointmentFilter { DoctorId = doctor.DoctorId }, BatchSize);
 
             AppointmentFilter filter = BuildFilter(query);
             filter.DoctorId = doctor.DoctorId;
@@ -163,6 +169,19 @@ namespace MediCare.Services.Implementations
             if (appointment == null)
             {
                 throw new NotFoundException("The appointment was not found.");
+            }
+
+            // Lazy guard 
+            if (appointment.Status == AppointmentStatus.Pending
+                && AppointmentRules.IsPendingExpired(appointment.CreatedAtUtc, appointment.StartDateTimeUtc, DateTime.UtcNow))
+            {
+                await ExpireDueAsync(new AppointmentFilter { AppointmentId = appointmentId }, 1);
+
+                appointment = await _appointmentRepository.GetByIdWithDetailsAsync(appointmentId);
+                if (appointment == null)
+                {
+                    throw new NotFoundException("The appointment was not found.");
+                }
             }
 
             DateTime nowUtc = DateTime.UtcNow;
@@ -207,6 +226,8 @@ namespace MediCare.Services.Implementations
         // controller Admin role
         public async Task<PagedResultDto<AppointmentDto>> GetAllAppointmentsAsync(AdminAppointmentQueryDto query)
         {
+            await ExpireDueAsync(new AppointmentFilter { DoctorId = query.DoctorId, PatientId = query.PatientId }, BatchSize);
+
             AppointmentFilter filter = BuildFilter(query);
             filter.DoctorId = query.DoctorId;
             filter.PatientId = query.PatientId;
@@ -220,7 +241,7 @@ namespace MediCare.Services.Implementations
             Appointment appointment = await GetAssignedAppointmentAsync(userId, appointmentId);
             DateTime nowUtc = DateTime.UtcNow;
 
-            EnsurePendingAndNotExpired(appointment, nowUtc);
+            await EnsurePendingAndNotExpiredAsync(appointment, nowUtc);
 
             // a Confirmed appointment must not sit inside a vacation
             //  Pending,doctor has to decide here
@@ -254,7 +275,7 @@ namespace MediCare.Services.Implementations
             Appointment appointment = await GetAssignedAppointmentAsync(userId, appointmentId);
             DateTime nowUtc = DateTime.UtcNow;
 
-            EnsurePendingAndNotExpired(appointment, nowUtc);
+            await EnsurePendingAndNotExpiredAsync(appointment, nowUtc);
 
             appointment.Status = AppointmentStatus.Rejected;
             appointment.RejectionReason = dto.Reason.Trim();
@@ -498,7 +519,7 @@ namespace MediCare.Services.Implementations
         }
 
         // Lazy guard , an expired Pending request cannot be answered even if the background job has not run yet
-        private static void EnsurePendingAndNotExpired(Appointment appointment, DateTime nowUtc)
+        private async Task EnsurePendingAndNotExpiredAsync(Appointment appointment, DateTime nowUtc)
         {
             if (appointment.Status != AppointmentStatus.Pending)
             {
@@ -507,6 +528,7 @@ namespace MediCare.Services.Implementations
 
             if (AppointmentRules.IsPendingExpired(appointment.CreatedAtUtc, appointment.StartDateTimeUtc, nowUtc))
             {
+                await ExpireDueAsync(new AppointmentFilter { AppointmentId = appointment.AppointmentId }, 1);
                 throw new ConflictException("This request has expired.");
             }
         }
@@ -522,6 +544,58 @@ namespace MediCare.Services.Implementations
             {
                 throw new ConflictException("The appointment has not started yet.");
             }
+        }
+
+        public async Task<int> ExpirePendingAppointmentsAsync()
+        {
+            int total = 0;
+
+            for (int batch = 0; batch < MaxBatchesPerRun; batch++)
+            {
+                int cancelled = await ExpireDueAsync(new AppointmentFilter(), BatchSize);
+                total += cancelled;
+
+                if (cancelled < BatchSize)
+                {
+                    break; // nothing more to do for now
+                }
+            }
+
+            return total;
+        }
+
+        // Cancels the due Pending appointments and notifies each patient
+        private async Task<int> ExpireDueAsync(AppointmentFilter scope, int maxCount)
+        {
+            DateTime nowUtc = DateTime.UtcNow;
+            DateTime createdAtOrBeforeUtc = nowUtc.AddHours(-AppointmentRules.PendingResponseHours);
+
+            List<Appointment> due = await _appointmentRepository.GetExpiredPendingAsync(
+                scope, nowUtc, createdAtOrBeforeUtc, maxCount);
+
+            int cancelledCount = 0;
+
+            foreach (Appointment appointment in due)
+            {
+                bool cancelled = await _appointmentRepository.TryCancelExpiredAsync(
+                    appointment.AppointmentId, nowUtc, createdAtOrBeforeUtc);
+
+                if (!cancelled)
+                {
+                    continue; 
+                }
+
+                cancelledCount++;
+
+                await SendNotificationAsync(
+                    appointment.Patient.UserId,
+                    NotificationType.AppointmentCancelled,
+                    "Appointment request expired",
+                    "Your appointment request for " + FormatCairo(appointment.StartDateTimeUtc)
+                        + " (Cairo time) expired because the doctor did not respond, so it was cancelled.");
+            }
+
+            return cancelledCount;
         }
 
         private static AppointmentFilter BuildFilter(AppointmentQueryDto query)

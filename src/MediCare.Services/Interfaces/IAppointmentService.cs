@@ -27,5 +27,8 @@ namespace MediCare.Services.Interfaces
 
         // Patient moves their own appointment to another free slot
         Task<AppointmentDto> RescheduleAsync(int userId, int appointmentId, RescheduleAppointmentDto dto);
+
+        //Return how many were cancelled
+        Task<int> ExpirePendingAppointmentsAsync();
     }
 }

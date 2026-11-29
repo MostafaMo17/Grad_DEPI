@@ -94,6 +94,7 @@ builder.Services.AddScoped<IDoctorScheduleService, DoctorScheduleService>();
 builder.Services.AddScoped<IDoctorVacationService, DoctorVacationService>();
 builder.Services.AddScoped<IAvailabilityService, AvailabilityService>();
 builder.Services.AddScoped<IAppointmentService, AppointmentService>();
+builder.Services.AddHostedService<AppointmentExpirationWorker>();
 
 #region // JWT settings 
 // Jwt:SigningKey is secret (User Secrets locally, environment variable Jwt__SigningKey in hosting)

@@ -12,5 +12,6 @@ namespace MediCare.Services.Dtos
         public DateOnly? To { get; set; }
         public bool Ascending { get; set; }
         public string? Search { get; set; }
+        public int? AppointmentId { get; set; }
     }
 }

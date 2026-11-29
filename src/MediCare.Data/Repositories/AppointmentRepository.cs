@@ -78,6 +78,38 @@ namespace MediCare.Data.Repositories
                 throw new ConflictException("The appointment was changed by someone else. Please reload it and try again.");
             }
         }
+
+        public async Task<List<Appointment>> GetExpiredPendingAsync(
+    AppointmentFilter scope, DateTime nowUtc, DateTime createdAtOrBeforeUtc, int maxCount)
+        {
+            return await ExpiredPending(ApplyFilter(scope), nowUtc, createdAtOrBeforeUtc)
+                .AsNoTracking()
+                .Include(a => a.Patient)
+                .OrderBy(a => a.AppointmentId)
+                .Take(maxCount)
+                .ToListAsync();
+        }
+
+        public async Task<bool> TryCancelExpiredAsync(int appointmentId, DateTime nowUtc, DateTime createdAtOrBeforeUtc)
+        {
+            IQueryable<Appointment> target = ExpiredPending(
+                _dbContext.Appointments.Where(a => a.AppointmentId == appointmentId),
+                nowUtc,
+                createdAtOrBeforeUtc);
+
+            int rows = await target.ExecuteUpdateAsync(setters =>
+                setters.SetProperty(a => a.Status, AppointmentStatus.Cancelled));
+
+            return rows == 1;
+        }
+
+        private static IQueryable<Appointment> ExpiredPending(
+            IQueryable<Appointment> source, DateTime nowUtc, DateTime createdAtOrBeforeUtc)
+        {
+            return source.Where(a => a.Status == AppointmentStatus.Pending
+                && (a.CreatedAtUtc <= createdAtOrBeforeUtc || a.StartDateTimeUtc <= nowUtc));
+        }
+
         public async Task<int> CountAsync(AppointmentFilter filter)
         {
             return await ApplyFilter(filter).CountAsync();
@@ -141,6 +173,10 @@ namespace MediCare.Data.Repositories
                 string text = filter.Search.Trim();
                 query = query.Where(a => a.Doctor.User.FullName.Contains(text)
                     || a.Patient.User.FullName.Contains(text));
+            }
+            if (filter.AppointmentId.HasValue)
+            {
+                query = query.Where(a => a.AppointmentId == filter.AppointmentId.Value);
             }
 
             return query;
