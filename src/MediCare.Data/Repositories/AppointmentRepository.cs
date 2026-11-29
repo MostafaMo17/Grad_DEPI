@@ -1,4 +1,5 @@
-﻿using MediCare.Services.Enums;
+﻿using MediCare.Services.Entities;
+using MediCare.Services.Enums;
 using MediCare.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
@@ -20,6 +21,26 @@ namespace MediCare.Data.Repositories
                 && a.Status == AppointmentStatus.Confirmed
                 && a.StartDateTimeUtc < toUtc
                 && a.EndDateTimeUtc > fromUtc);
+        }
+
+        public async Task<List<Appointment>> GetBlockingAsync(
+            int doctorId,
+            DateTime fromUtc,
+            DateTime toUtc,
+            DateTime nowUtc,
+            DateTime pendingCreatedAfterUtc)
+        {
+            // A Pending request still holds the slot only while the doctor can answer it
+            return await _dbContext.Appointments
+                .AsNoTracking()
+                .Where(a => a.DoctorId == doctorId
+                    && a.StartDateTimeUtc < toUtc
+                    && a.EndDateTimeUtc > fromUtc
+                    && (a.Status == AppointmentStatus.Confirmed
+                        || (a.Status == AppointmentStatus.Pending
+                            && a.CreatedAtUtc > pendingCreatedAfterUtc
+                            && a.StartDateTimeUtc > nowUtc)))
+                .ToListAsync();
         }
     }
 }

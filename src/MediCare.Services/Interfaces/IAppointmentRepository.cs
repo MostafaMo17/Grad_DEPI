@@ -1,8 +1,19 @@
-﻿namespace MediCare.Services.Interfaces
+﻿using MediCare.Services.Entities;
+
+namespace MediCare.Services.Interfaces
 {
     public interface IAppointmentRepository
     {
         // True if the doctor has a Confirmed appointment 
         Task<bool> HasConfirmedOverlapAsync(int doctorId, DateTime fromUtc, DateTime toUtc);
+
+
+        // Appointments that still occupy the doctor time ,every Confirmed one, plus every Pending one that has not expired yet 
+        Task<List<Appointment>> GetBlockingAsync(
+              int doctorId,
+              DateTime fromUtc,
+              DateTime toUtc,
+              DateTime nowUtc,
+              DateTime pendingCreatedAfterUtc);
     }
 }

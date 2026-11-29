@@ -9,5 +9,7 @@ namespace MediCare.Services.Interfaces
     {
         // Returns the doctor profile that belongs to this user account, or null if there is none.
         Task<Doctor?> GetByUserIdAsync(int userId);
+
+        Task<Doctor?> GetByIdAsync(int doctorId);
     }
 }

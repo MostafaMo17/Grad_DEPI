@@ -13,5 +13,8 @@ namespace MediCare.Services.Interfaces
         Task AddAsync(DoctorVacation vacation);
         Task UpdateAsync(DoctorVacation vacation);
         Task DeleteAsync(DoctorVacation vacation);
+
+        // Vacations that touch the date range 
+        Task<List<DoctorVacation>> GetOverlappingAsync(int doctorId, DateOnly from, DateOnly to);
     }
 }

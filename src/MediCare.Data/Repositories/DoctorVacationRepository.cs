@@ -23,6 +23,14 @@ namespace MediCare.Data.Repositories
                 .ToListAsync();
         }
 
+        public async Task<List<DoctorVacation>> GetOverlappingAsync(int doctorId, DateOnly from, DateOnly to)
+        {
+            return await _dbContext.DoctorVacations
+                .AsNoTracking()
+                .Where(v => v.DoctorId == doctorId && v.StartDate <= to && v.EndDate >= from)
+                .ToListAsync();
+        }
+
         // Tracked: the service changes it and then calls UpdateAsync
         public async Task<DoctorVacation?> GetByIdAsync(int vacationId, int doctorId)
         {
