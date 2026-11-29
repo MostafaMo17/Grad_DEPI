@@ -11,7 +11,7 @@ namespace MediCare.Services.Implementations
     public class AvailabilityService : IAvailabilityService
     {
         private const int MaxRangeDays = 31;   
-        private const int MinYear = 2000;      // to avoid date overflow errors
+        private const int MinYear = 2000;      // only to avoid date overflow errors
         private const int MaxYear = 2100;
 
         private readonly IDoctorRepository _doctorRepository;
@@ -71,7 +71,20 @@ namespace MediCare.Services.Implementations
                         continue;
                     }
 
-                    AddSlotsOfWindow(slots, date, schedule, blocking, nowUtc);
+                    foreach (AvailabilitySlotDto slot in CutWindowIntoSlots(date, schedule))
+                    {
+                        if (slot.StartDateTimeUtc <= nowUtc)
+                        {
+                            continue; // a slot in the past cannot be booked
+                        }
+
+                        if (OverlapsAnyAppointment(blocking, slot.StartDateTimeUtc, slot.EndDateTimeUtc))
+                        {
+                            continue;
+                        }
+
+                        slots.Add(slot);
+                    }
                 }
             }
 
@@ -86,18 +99,46 @@ namespace MediCare.Services.Implementations
             return result;
         }
 
-        // Cuts one working window (for example 09:00-12:00) into slots: start + k * slot length 
-        private static void AddSlotsOfWindow(
-            List<AvailabilitySlotDto> slots,
-            DateOnly date,
-            DoctorSchedule schedule,
-            List<Appointment> blocking,
-            DateTime nowUtc)
+        public async Task<AvailabilitySlotDto?> FindScheduledSlotAsync(int doctorId, DateTime startUtc)
         {
+            DateOnly date = CairoTime.DateFromUtc(startUtc);
+
+            List<DoctorVacation> vacations = await _vacationRepository.GetOverlappingAsync(doctorId, date, date);
+            if (IsOnVacation(vacations, date))
+            {
+                return null;
+            }
+
+            List<DoctorSchedule> schedules = await _scheduleRepository.GetByDoctorIdAsync(doctorId);
+
+            foreach (DoctorSchedule schedule in schedules)
+            {
+                if (!schedule.IsAvailable || schedule.DayOfWeek != date.DayOfWeek)
+                {
+                    continue;
+                }
+
+                foreach (AvailabilitySlotDto slot in CutWindowIntoSlots(date, schedule))
+                {
+                    if (slot.StartDateTimeUtc == startUtc)
+                    {
+                        return slot;
+                    }
+                }
+            }
+
+            return null;
+        }
+
+        // Cuts one working window (for example 09:00-12:00) into slots: start + k * slot length 
+        private static List<AvailabilitySlotDto> CutWindowIntoSlots(DateOnly date, DoctorSchedule schedule)
+        {
+            List<AvailabilitySlotDto> slots = new List<AvailabilitySlotDto>();
+
             int slotLength = schedule.SlotLengthMinutes;
             if (slotLength <= 0)
             {
-                return;  
+                return slots; 
             }
 
             int startMinutes = schedule.StartTime.Hour * 60 + schedule.StartTime.Minute;
@@ -107,24 +148,15 @@ namespace MediCare.Services.Implementations
             {
                 TimeOnly localTime = new TimeOnly(minute / 60, minute % 60);
                 DateTime startUtc = CairoTime.ToUtc(date, localTime);
-                DateTime endUtc = startUtc.AddMinutes(slotLength);
-
-                if (startUtc <= nowUtc)
-                {
-                    continue; // a slot in the past cannot be booked
-                }
-
-                if (OverlapsAnyAppointment(blocking, startUtc, endUtc))
-                {
-                    continue;
-                }
 
                 slots.Add(new AvailabilitySlotDto
                 {
                     StartDateTimeUtc = startUtc,
-                    EndDateTimeUtc = endUtc
+                    EndDateTimeUtc = startUtc.AddMinutes(slotLength)
                 });
             }
+
+            return slots;
         }
 
         private static bool IsOnVacation(List<DoctorVacation> vacations, DateOnly date)
