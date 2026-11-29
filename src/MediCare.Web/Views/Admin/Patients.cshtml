@@ -1,0 +1,72 @@
+﻿@model AdminPatientsViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Patients";
+}
+
+<div class="mc-page">
+    <div class="mc-page-header">
+        <div>
+            <h1 class="mc-page-title">Patients</h1>
+            <p class="mc-muted">Everyone registered as a patient, with how many appointments they booked.</p>
+        </div>
+    </div>
+
+    @if (Model.ErrorMessage != null)
+    {
+        <div class="alert alert-warning">@Model.ErrorMessage</div>
+    }
+
+    <form method="get" asp-action="Patients" class="d-flex flex-wrap gap-2 mb-3">
+        <input name="search" value="@Model.Search" class="form-control w-auto" placeholder="Name or email" />
+        <button type="submit" class="btn mc-btn-primary">Search</button>
+    </form>
+
+    <div class="mc-card p-0">
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">Patient</th>
+                    <th scope="col">Date of birth</th>
+                    <th scope="col">Gender</th>
+                    <th scope="col" class="text-end">Appointments</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Result.Items.Count == 0)
+                {
+                    <tr>
+                        <td colspan="4" class="text-center mc-muted py-4">No patients found.</td>
+                    </tr>
+                }
+                @foreach (var patient in Model.Result.Items)
+                {
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">@patient.FullName</div>
+                            <div class="mc-muted small">@patient.Email</div>
+                        </td>
+                        <td>@patient.DateOfBirth.ToString("yyyy-MM-dd")</td>
+                        <td>@patient.Gender</td>
+                        <td class="text-end">@patient.AppointmentCount</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (Model.TotalPages > 1)
+    {
+        <nav class="d-flex gap-2 align-items-center mt-3">
+            @if (Model.Page > 1)
+            {
+                <a class="btn btn-sm mc-btn-secondary" asp-action="Patients" asp-route-search="@Model.Search" asp-route-page="@(Model.Page - 1)">Previous</a>
+            }
+            <span class="mc-muted">Page @Model.Page of @Model.TotalPages</span>
+            @if (Model.Page < Model.TotalPages)
+            {
+                <a class="btn btn-sm mc-btn-secondary" asp-action="Patients" asp-route-search="@Model.Search" asp-route-page="@(Model.Page + 1)">Next</a>
+            }
+        </nav>
+    }
+</div>

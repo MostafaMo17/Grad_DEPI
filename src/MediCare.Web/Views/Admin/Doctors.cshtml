@@ -1,0 +1,116 @@
+﻿@model AdminDoctorsViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Doctors";
+}
+
+<div class="mc-page">
+    <div class="mc-page-header">
+        <div>
+            <h1 class="mc-page-title">Doctors</h1>
+            <p class="mc-muted">Review registrations and approve or reject doctor accounts.</p>
+        </div>
+    </div>
+
+    @if (TempData["Success"] is string success)
+    {
+        <div class="alert alert-success">@success</div>
+    }
+    @if (TempData["Error"] is string failure)
+    {
+        <div class="alert alert-warning">@failure</div>
+    }
+    @if (Model.ErrorMessage != null)
+    {
+        <div class="alert alert-warning">@Model.ErrorMessage</div>
+    }
+
+    <form method="get" asp-action="Doctors" class="d-flex flex-wrap gap-2 mb-3">
+        <select name="status" class="form-select w-auto">
+            <option value="Pending" selected="@(Model.Status == "Pending")">Pending</option>
+            <option value="Approved" selected="@(Model.Status == "Approved")">Approved</option>
+            <option value="Rejected" selected="@(Model.Status == "Rejected")">Rejected</option>
+            <option value="All" selected="@(Model.Status == "All")">All</option>
+        </select>
+        <input name="search" value="@Model.Search" class="form-control w-auto" placeholder="Name or email" />
+        <button type="submit" class="btn mc-btn-primary">Filter</button>
+    </form>
+
+    <div class="mc-card p-0">
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">Doctor</th>
+                    <th scope="col">Specialization</th>
+                    <th scope="col">License</th>
+                    <th scope="col">Fee</th>
+                    <th scope="col">Status</th>
+                    <th scope="col" class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Result.Items.Count == 0)
+                {
+                    <tr>
+                        <td colspan="6" class="text-center mc-muted py-4">No doctors in this list.</td>
+                    </tr>
+                }
+                @foreach (var doctor in Model.Result.Items)
+                {
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">@doctor.FullName</div>
+                            <div class="mc-muted small">@doctor.Email</div>
+                        </td>
+                        <td>@doctor.Specialization</td>
+                        <td>@doctor.LicenseNumber</td>
+                        <td>@doctor.ConsultationFee.ToString("0.##")</td>
+                        <td>
+                            <span class="badge @(doctor.ApprovalStatus == "Approved" ? "text-bg-success" : doctor.ApprovalStatus == "Rejected" ? "text-bg-danger" : "text-bg-secondary")">
+                                @doctor.ApprovalStatus
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            @if (doctor.ApprovalStatus != "Approved")
+                            {
+                                <form asp-action="ApproveDoctor" method="post" class="d-inline">
+                                    <input type="hidden" name="id" value="@doctor.DoctorId" />
+                                    <input type="hidden" name="status" value="@Model.Status" />
+                                    <input type="hidden" name="search" value="@Model.Search" />
+                                    <input type="hidden" name="page" value="@Model.Page" />
+                                    <button type="submit" class="btn btn-sm mc-btn-primary">Approve</button>
+                                </form>
+                            }
+                            @if (doctor.ApprovalStatus != "Rejected")
+                            {
+                                <form asp-action="RejectDoctor" method="post" class="d-inline-flex gap-1 mt-2 mt-lg-0">
+                                    <input type="hidden" name="id" value="@doctor.DoctorId" />
+                                    <input type="hidden" name="status" value="@Model.Status" />
+                                    <input type="hidden" name="search" value="@Model.Search" />
+                                    <input type="hidden" name="page" value="@Model.Page" />
+                                    <input name="reason" class="form-control form-control-sm" placeholder="Reason" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Reject</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (Model.TotalPages > 1)
+    {
+        <nav class="d-flex gap-2 align-items-center mt-3">
+            @if (Model.Page > 1)
+            {
+                <a class="btn btn-sm mc-btn-secondary" asp-action="Doctors" asp-route-status="@Model.Status" asp-route-search="@Model.Search" asp-route-page="@(Model.Page - 1)">Previous</a>
+            }
+            <span class="mc-muted">Page @Model.Page of @Model.TotalPages</span>
+            @if (Model.Page < Model.TotalPages)
+            {
+                <a class="btn btn-sm mc-btn-secondary" asp-action="Doctors" asp-route-status="@Model.Status" asp-route-search="@Model.Search" asp-route-page="@(Model.Page + 1)">Next</a>
+            }
+        </nav>
+    }
+</div>
