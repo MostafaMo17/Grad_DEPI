@@ -1,0 +1,93 @@
+﻿@model AdminPatientsViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Patients";
+    string Initials(string fullName)
+    {
+        var parts = fullName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length == 0) return "?";
+        return parts.Length == 1 ? parts[0].Substring(0, 1).ToUpperInvariant()
+            : (parts[0].Substring(0, 1) + parts[^1].Substring(0, 1)).ToUpperInvariant();
+    }
+}
+
+<div class="ad-header">
+    <div>
+        <h1 class="ad-title">Patients</h1>
+        <p class="ad-subtitle">Everyone registered as a patient, with how many appointments they booked.</p>
+    </div>
+</div>
+
+<partial name="_AdminAlerts" model="Model.ErrorMessage" />
+
+<div class="ad-toolbar">
+    <span class="ad-person-sub">@Model.Result.TotalCount patient@(Model.Result.TotalCount == 1 ? "" : "s")</span>
+    <form method="get" asp-action="Patients" class="ad-search">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+        <input name="search" value="@Model.Search" class="ad-input" placeholder="Search by name or email" />
+        <button type="submit" class="ad-btn ad-btn-primary">Search</button>
+    </form>
+</div>
+
+<div class="ad-card">
+    <div class="ad-table-wrap">
+        <table class="ad-table">
+            <thead>
+                <tr>
+                    <th scope="col">Patient</th>
+                    <th scope="col">Date of birth</th>
+                    <th scope="col">Gender</th>
+                    <th scope="col" class="ad-right">Appointments</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Result.Items.Count == 0)
+                {
+                    <tr>
+                        <td colspan="4">
+                            <div class="ad-empty">
+                                <div class="ad-empty-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2" /><circle cx="10" cy="7" r="4" /></svg></div>
+                                <strong>No patients found</strong>
+                                Try a different name or email.
+                            </div>
+                        </td>
+                    </tr>
+                }
+                @foreach (var patient in Model.Result.Items)
+                {
+                    <tr>
+                        <td>
+                            <div class="ad-person">
+                                <span class="ad-avatar">@Initials(patient.FullName)</span>
+                                <div>
+                                    <div class="ad-person-name">@patient.FullName</div>
+                                    <div class="ad-person-sub">@patient.Email</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="ad-num">@patient.DateOfBirth.ToString("yyyy-MM-dd")</td>
+                        <td><span class="ad-chip">@patient.Gender</span></td>
+                        <td class="ad-right ad-num"><strong>@patient.AppointmentCount</strong></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@if (Model.TotalPages > 1)
+{
+    <div class="ad-pager">
+        <span>Page @Model.Page of @Model.TotalPages</span>
+        <div class="ad-pager-links">
+            @if (Model.Page > 1)
+            {
+                <a class="ad-btn ad-btn-ghost ad-btn-sm" asp-action="Patients" asp-route-search="@Model.Search" asp-route-page="@(Model.Page - 1)">Previous</a>
+            }
+            @if (Model.Page < Model.TotalPages)
+            {
+                <a class="ad-btn ad-btn-ghost ad-btn-sm" asp-action="Patients" asp-route-search="@Model.Search" asp-route-page="@(Model.Page + 1)">Next</a>
+            }
+        </div>
+    </div>
+}

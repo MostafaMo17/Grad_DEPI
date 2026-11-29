@@ -1,0 +1,53 @@
+﻿@model AdminSpecializationsViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Specializations";
+}
+
+<div class="ad-header">
+    <div>
+        <h1 class="ad-title">Specializations</h1>
+        <p class="ad-subtitle">The list doctors choose from when they register.</p>
+    </div>
+</div>
+
+<partial name="_AdminAlerts" model="Model.ErrorMessage" />
+
+<form asp-action="CreateSpecialization" method="post" class="ad-card ad-add">
+    <input name="name" class="ad-input" placeholder="New specialization, for example Neurology" maxlength="100" aria-label="New specialization" />
+    <button type="submit" class="ad-btn ad-btn-primary">Add specialization</button>
+</form>
+
+<div class="ad-card">
+    <div class="ad-table-wrap">
+        <table class="ad-table">
+            <thead>
+                <tr>
+                    <th scope="col">Specialization</th>
+                    <th scope="col" class="ad-right">Doctors</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Items.Count == 0)
+                {
+                    <tr>
+                        <td colspan="2">
+                            <div class="ad-empty">
+                                <div class="ad-empty-icon"><svg viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z" /></svg></div>
+                                <strong>No specializations yet</strong>
+                                Add the first one above.
+                            </div>
+                        </td>
+                    </tr>
+                }
+                @foreach (var item in Model.Items)
+                {
+                    <tr>
+                        <td class="ad-person-name">@item.Name</td>
+                        <td class="ad-right ad-num"><span class="ad-chip">@item.DoctorCount</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
