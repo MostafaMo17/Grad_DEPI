@@ -18,5 +18,8 @@ namespace MediCare.Services.Interfaces
         Task<AppointmentDto> RejectAsync(int userId, int appointmentId, RejectAppointmentDto dto);
         Task<AppointmentDto> CompleteAsync(int userId, int appointmentId);
         Task<AppointmentDto> NoShowAsync(int userId, int appointmentId);
+
+        // Admin: all appointments of the clinic (controller Admin role)
+        Task<PagedResultDto<AppointmentDto>> GetAllAppointmentsAsync(AdminAppointmentQueryDto query);
     }
 }

@@ -204,6 +204,16 @@ namespace MediCare.Services.Implementations
             throw new ForbiddenException("You are not allowed to view this appointment.");
         }
 
+        // controller Admin role
+        public async Task<PagedResultDto<AppointmentDto>> GetAllAppointmentsAsync(AdminAppointmentQueryDto query)
+        {
+            AppointmentFilter filter = BuildFilter(query);
+            filter.DoctorId = query.DoctorId;
+            filter.PatientId = query.PatientId;
+
+            return await GetPageAsync(filter, query);
+        }
+
         public async Task<AppointmentDto> ConfirmAsync(int userId, int appointmentId)
         {
             Appointment appointment = await GetAssignedAppointmentAsync(userId, appointmentId);
