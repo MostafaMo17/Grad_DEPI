@@ -210,6 +210,7 @@ namespace MediCare.Services.Implementations
             AppointmentFilter filter = BuildFilter(query);
             filter.DoctorId = query.DoctorId;
             filter.PatientId = query.PatientId;
+            filter.Search = query.Search;
 
             return await GetPageAsync(filter, query);
         }
@@ -296,6 +297,193 @@ namespace MediCare.Services.Implementations
             return MapToDto(appointment, nowUtc);
         }
 
+        public async Task<AppointmentDto> CancelAsync(int userId, string role, int appointmentId)
+        {
+            bool isAdmin = role == RoleNames.Admin;
+            Appointment appointment;
+
+            if (isAdmin)
+            {
+                appointment = await FindForUpdateAsync(appointmentId);
+            }
+            else if (role == RoleNames.Patient)
+            {
+                appointment = await GetOwnAppointmentForUpdateAsync(userId, appointmentId);
+            }
+            else
+            {
+                throw new ForbiddenException("You are not allowed to cancel this appointment.");
+            }
+
+            DateTime nowUtc = DateTime.UtcNow;
+
+            if (appointment.Status != AppointmentStatus.Pending && appointment.Status != AppointmentStatus.Confirmed)
+            {
+                throw new ConflictException("Only a pending or confirmed appointment can be cancelled.");
+            }
+
+            if (!isAdmin
+                && !AppointmentRules.PatientCanChange(appointment.Status, appointment.StartDateTimeUtc, nowUtc))
+            {
+                throw new ConflictException("Changes need more than 24 hours' notice.");
+            }
+
+            appointment.Status = AppointmentStatus.Cancelled;
+            await _appointmentRepository.UpdateAsync(appointment);
+
+            string when = FormatCairo(appointment.StartDateTimeUtc);
+
+            if (isAdmin)
+            {
+                await SendNotificationAsync(
+                    appointment.Patient.UserId,
+                    NotificationType.AppointmentCancelled,
+                    "Appointment cancelled",
+                    "Your appointment on " + when + " (Cairo time) was cancelled by the clinic.");
+
+                await SendNotificationAsync(
+                    appointment.Doctor.UserId,
+                    NotificationType.AppointmentCancelled,
+                    "Appointment cancelled",
+                    "The appointment on " + when + " (Cairo time) was cancelled by the clinic.");
+            }
+            else
+            {
+                await SendNotificationAsync(
+                    appointment.Doctor.UserId,
+                    NotificationType.AppointmentCancelled,
+                    "Appointment cancelled",
+                    "A patient cancelled the appointment on " + when + " (Cairo time).");
+            }
+
+            return MapToDto(appointment, nowUtc);
+        }
+
+        public async Task<AppointmentDto> RescheduleAsync(int userId, int appointmentId, RescheduleAppointmentDto dto)
+        {
+            if (dto == null)
+            {
+                throw new BadRequestException("The new time is required.");
+            }
+
+            if (dto.NewStartDateTimeUtc.Kind == DateTimeKind.Unspecified)
+            {
+                throw new BadRequestException("The new time must be in UTC and end with Z, for example 2026-12-07T08:00:00Z.");
+            }
+
+            DateTime newStartUtc = dto.NewStartDateTimeUtc.ToUniversalTime();
+            DateTime nowUtc = DateTime.UtcNow;
+
+            Appointment appointment = await GetOwnAppointmentForUpdateAsync(userId, appointmentId);
+
+            if (appointment.Status != AppointmentStatus.Pending && appointment.Status != AppointmentStatus.Confirmed)
+            {
+                throw new ConflictException("Only a pending or confirmed appointment can be rescheduled.");
+            }
+
+            if (appointment.Status == AppointmentStatus.Pending
+                && AppointmentRules.IsPendingExpired(appointment.CreatedAtUtc, appointment.StartDateTimeUtc, nowUtc))
+            {
+                throw new ConflictException("This request has expired.");
+            }
+
+            if (!AppointmentRules.PatientCanChange(appointment.Status, appointment.StartDateTimeUtc, nowUtc))
+            {
+                throw new ConflictException("Changes need more than 24 hours' notice.");
+            }
+
+            if (newStartUtc <= nowUtc)
+            {
+                throw new BadRequestException("The new time must be in the future.");
+            }
+
+            if (newStartUtc == appointment.StartDateTimeUtc)
+            {
+                throw new BadRequestException("The new time is the same as the current time.");
+            }
+
+            Doctor? doctor = await _doctorRepository.GetByIdAsync(appointment.DoctorId);
+            if (doctor == null
+                || doctor.ApprovalStatus != DoctorApprovalStatus.Approved
+                || !doctor.User.IsActive)
+            {
+                throw new NotFoundException("The doctor was not found.");
+            }
+
+            AvailabilitySlotDto? slot = await _availabilityService.FindScheduledSlotAsync(doctor.DoctorId, newStartUtc);
+            if (slot == null)
+            {
+                throw new BadRequestException("The selected time is not an available slot for this doctor.");
+            }
+
+            DateTime oldStartUtc = appointment.StartDateTimeUtc;
+            DateTime pendingCreatedAfterUtc = nowUtc.AddHours(-AppointmentRules.PendingResponseHours);
+
+            await _unitOfWork.BeginTransactionAsync();
+            try
+            {
+                await _unitOfWork.AcquireDoctorLockAsync(doctor.DoctorId);
+
+                bool slotTaken = await _appointmentRepository.HasBlockingOverlapAsync(
+                    doctor.DoctorId,
+                    slot.StartDateTimeUtc,
+                    slot.EndDateTimeUtc,
+                    nowUtc,
+                    pendingCreatedAfterUtc,
+                    appointment.AppointmentId);
+
+                if (slotTaken)
+                {
+                    throw new ConflictException("This time slot has just been taken. Please choose another slot.");
+                }
+
+                appointment.StartDateTimeUtc = slot.StartDateTimeUtc;
+                appointment.EndDateTimeUtc = slot.EndDateTimeUtc;
+                appointment.AppointmentDate = CairoTime.DateFromUtc(slot.StartDateTimeUtc);   // D1
+
+                await _appointmentRepository.UpdateAsync(appointment);
+                await _unitOfWork.CommitAsync();
+            }
+            catch
+            {
+                await _unitOfWork.RollbackAsync();
+                throw;
+            }
+
+            await SendNotificationAsync(
+                doctor.UserId,
+                NotificationType.AppointmentRescheduled,
+                "Appointment rescheduled",
+                "A patient moved an appointment from " + FormatCairo(oldStartUtc)
+                    + " to " + FormatCairo(appointment.StartDateTimeUtc) + " (Cairo time).");
+
+            return MapToDto(appointment, nowUtc);
+        }
+
+        private async Task<Appointment> FindForUpdateAsync(int appointmentId)
+        {
+            Appointment? appointment = await _appointmentRepository.GetByIdForUpdateAsync(appointmentId);
+            if (appointment == null)
+            {
+                throw new NotFoundException("The appointment was not found.");
+            }
+
+            return appointment;
+        }
+
+        // The appointment must belong to this patient
+        private async Task<Appointment> GetOwnAppointmentForUpdateAsync(int userId, int appointmentId)
+        {
+            Patient patient = await GetPatientAsync(userId);
+            Appointment appointment = await FindForUpdateAsync(appointmentId);
+
+            if (appointment.PatientId != patient.PatientId)
+            {
+                throw new NotFoundException("The appointment was not found.");
+            }
+
+            return appointment;
+        }
         private async Task<Appointment> GetAssignedAppointmentAsync(int userId, int appointmentId)
         {
             Doctor doctor = await GetApprovedDoctorAsync(userId);

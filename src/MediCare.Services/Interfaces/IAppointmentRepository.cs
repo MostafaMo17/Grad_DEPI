@@ -18,8 +18,9 @@ namespace MediCare.Services.Interfaces
               DateTime pendingCreatedAfterUtc);
 
 
-        Task<bool> HasBlockingOverlapAsync(int doctorId, DateTime fromUtc, DateTime toUtc, DateTime nowUtc, DateTime pendingCreatedAfterUtc);
-
+        Task<bool> HasBlockingOverlapAsync(
+            int doctorId, DateTime fromUtc, DateTime toUtc, DateTime nowUtc, DateTime pendingCreatedAfterUtc,
+            int? excludeAppointmentId = null);
         Task AddAsync(Appointment appointment);
 
         // One appointment with doctor, specialization and patient names loaded (read only)

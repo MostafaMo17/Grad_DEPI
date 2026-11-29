@@ -6,5 +6,8 @@
     {
         public int? DoctorId { get; set; }
         public int? PatientId { get; set; }
+
+        [System.ComponentModel.DataAnnotations.StringLength(100)]
+        public string? Search { get; set; }
     }
 }

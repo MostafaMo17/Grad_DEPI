@@ -21,5 +21,11 @@ namespace MediCare.Services.Interfaces
 
         // Admin: all appointments of the clinic (controller Admin role)
         Task<PagedResultDto<AppointmentDto>> GetAllAppointmentsAsync(AdminAppointmentQueryDto query);
+
+        // Patient  or Admin (any time)
+        Task<AppointmentDto> CancelAsync(int userId, string role, int appointmentId);
+
+        // Patient moves their own appointment to another free slot
+        Task<AppointmentDto> RescheduleAsync(int userId, int appointmentId, RescheduleAppointmentDto dto);
     }
 }

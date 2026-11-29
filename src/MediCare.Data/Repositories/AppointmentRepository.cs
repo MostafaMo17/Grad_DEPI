@@ -28,15 +28,17 @@ namespace MediCare.Data.Repositories
         public async Task<List<Appointment>> GetBlockingAsync(
             int doctorId, DateTime fromUtc, DateTime toUtc, DateTime nowUtc, DateTime pendingCreatedAfterUtc)
         {
-            return await BlockingAppointments(doctorId, fromUtc, toUtc, nowUtc, pendingCreatedAfterUtc)
+            return await BlockingAppointments(doctorId, fromUtc, toUtc, nowUtc, pendingCreatedAfterUtc, null)
                 .AsNoTracking()
                 .ToListAsync();
         }
 
         public async Task<bool> HasBlockingOverlapAsync(
-            int doctorId, DateTime fromUtc, DateTime toUtc, DateTime nowUtc, DateTime pendingCreatedAfterUtc)
+            int doctorId, DateTime fromUtc, DateTime toUtc, DateTime nowUtc, DateTime pendingCreatedAfterUtc,
+            int? excludeAppointmentId = null)
         {
-            return await BlockingAppointments(doctorId, fromUtc, toUtc, nowUtc, pendingCreatedAfterUtc).AnyAsync();
+            return await BlockingAppointments(
+                doctorId, fromUtc, toUtc, nowUtc, pendingCreatedAfterUtc, excludeAppointmentId).AnyAsync();
         }
 
         public async Task AddAsync(Appointment appointment)
@@ -134,14 +136,22 @@ namespace MediCare.Data.Repositories
                 query = query.Where(a => a.AppointmentDate <= filter.To.Value);
             }
 
+            if (!string.IsNullOrWhiteSpace(filter.Search))
+            {
+                string text = filter.Search.Trim();
+                query = query.Where(a => a.Doctor.User.FullName.Contains(text)
+                    || a.Patient.User.FullName.Contains(text));
+            }
+
             return query;
         }
 
         // which appointments hold a doctor's time
         private IQueryable<Appointment> BlockingAppointments(
-            int doctorId, DateTime fromUtc, DateTime toUtc, DateTime nowUtc, DateTime pendingCreatedAfterUtc)
+             int doctorId, DateTime fromUtc, DateTime toUtc, DateTime nowUtc, DateTime pendingCreatedAfterUtc,
+             int? excludeAppointmentId)
         {
-            return _dbContext.Appointments.Where(a =>
+            IQueryable<Appointment> query = _dbContext.Appointments.Where(a =>
                 a.DoctorId == doctorId
                 && a.StartDateTimeUtc < toUtc
                 && a.EndDateTimeUtc > fromUtc
@@ -149,6 +159,13 @@ namespace MediCare.Data.Repositories
                     || (a.Status == AppointmentStatus.Pending
                         && a.CreatedAtUtc > pendingCreatedAfterUtc
                         && a.StartDateTimeUtc > nowUtc)));
+
+            if (excludeAppointmentId.HasValue)
+            {
+                query = query.Where(a => a.AppointmentId != excludeAppointmentId.Value);
+            }
+
+            return query;
         }
     }
 }

@@ -102,5 +102,28 @@ namespace MediCare.API.Controllers
             AppointmentDto appointment = await _appointmentService.NoShowAsync(User.GetUserId(), appointmentId);
             return Ok(appointment);
         }
+
+        // POST api/v1/appointments/5/cancel
+        // Patient: own appointment and more than 24 hours before the start Admin: any time.
+        // 409 not Pending/Confirmed, or less than 24 hours left
+        [HttpPost("{appointmentId:int}/cancel")]
+        [Authorize(Roles = RoleNames.Patient + "," + RoleNames.Admin)]
+        [ProducesResponseType(typeof(AppointmentDto), StatusCodes.Status200OK)]
+        public async Task<IActionResult> Cancel(int appointmentId)
+        {
+            AppointmentDto appointment = await _appointmentService.CancelAsync(User.GetUserId(), User.GetRole(), appointmentId);
+            return Ok(appointment);
+        }
+
+        // POST api/v1/appointments/5/reschedule  
+        // 400 invalid time or slot, 409 less than 24 hours left / slot taken
+        [HttpPost("{appointmentId:int}/reschedule")]
+        [Authorize(Roles = RoleNames.Patient)]
+        [ProducesResponseType(typeof(AppointmentDto), StatusCodes.Status200OK)]
+        public async Task<IActionResult> Reschedule(int appointmentId, [FromBody] RescheduleAppointmentDto dto)
+        {
+            AppointmentDto appointment = await _appointmentService.RescheduleAsync(User.GetUserId(), appointmentId, dto);
+            return Ok(appointment);
+        }
     }
 }
