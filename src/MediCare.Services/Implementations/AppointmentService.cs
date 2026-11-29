@@ -16,6 +16,7 @@ namespace MediCare.Services.Implementations
         private readonly IAppointmentRepository _appointmentRepository;
         private readonly IDoctorRepository _doctorRepository;
         private readonly IPatientRepository _patientRepository;
+        private readonly IDoctorVacationRepository _vacationRepository;
         private readonly IAvailabilityService _availabilityService;
         private readonly IUnitOfWork _unitOfWork;
         private readonly INotificationService _notificationService;
@@ -25,6 +26,7 @@ namespace MediCare.Services.Implementations
             IAppointmentRepository appointmentRepository,
             IDoctorRepository doctorRepository,
             IPatientRepository patientRepository,
+            IDoctorVacationRepository vacationRepository,
             IAvailabilityService availabilityService,
             IUnitOfWork unitOfWork,
             INotificationService notificationService,
@@ -33,6 +35,7 @@ namespace MediCare.Services.Implementations
             _appointmentRepository = appointmentRepository;
             _doctorRepository = doctorRepository;
             _patientRepository = patientRepository;
+            _vacationRepository = vacationRepository;
             _availabilityService = availabilityService;
             _unitOfWork = unitOfWork;
             _notificationService = notificationService;
@@ -201,6 +204,128 @@ namespace MediCare.Services.Implementations
             throw new ForbiddenException("You are not allowed to view this appointment.");
         }
 
+        public async Task<AppointmentDto> ConfirmAsync(int userId, int appointmentId)
+        {
+            Appointment appointment = await GetAssignedAppointmentAsync(userId, appointmentId);
+            DateTime nowUtc = DateTime.UtcNow;
+
+            EnsurePendingAndNotExpired(appointment, nowUtc);
+
+            // a Confirmed appointment must not sit inside a vacation
+            //  Pending,doctor has to decide here
+            List<DoctorVacation> vacations = await _vacationRepository.GetOverlappingAsync(
+                appointment.DoctorId, appointment.AppointmentDate, appointment.AppointmentDate);
+
+            if (vacations.Count > 0)
+            {
+                throw new ConflictException("The appointment is inside a vacation period. Reject it or remove the vacation first.");
+            }
+
+            appointment.Status = AppointmentStatus.Confirmed;
+            await _appointmentRepository.UpdateAsync(appointment);
+
+            await SendNotificationAsync(
+                appointment.Patient.UserId,
+                NotificationType.AppointmentConfirmed,
+                "Appointment confirmed",
+                "Your appointment on " + FormatCairo(appointment.StartDateTimeUtc) + " (Cairo time) was confirmed.");
+
+            return MapToDto(appointment, nowUtc);
+        }
+
+        public async Task<AppointmentDto> RejectAsync(int userId, int appointmentId, RejectAppointmentDto dto)
+        {
+            if (dto == null || string.IsNullOrWhiteSpace(dto.Reason))
+            {
+                throw new BadRequestException("A rejection reason is required.");
+            }
+
+            Appointment appointment = await GetAssignedAppointmentAsync(userId, appointmentId);
+            DateTime nowUtc = DateTime.UtcNow;
+
+            EnsurePendingAndNotExpired(appointment, nowUtc);
+
+            appointment.Status = AppointmentStatus.Rejected;
+            appointment.RejectionReason = dto.Reason.Trim();
+            await _appointmentRepository.UpdateAsync(appointment);
+
+            await SendNotificationAsync(
+                appointment.Patient.UserId,
+                NotificationType.AppointmentRejected,
+                "Appointment rejected",
+                "Your appointment request for " + FormatCairo(appointment.StartDateTimeUtc)
+                    + " (Cairo time) was rejected. Open the appointment to see the reason.");
+
+            return MapToDto(appointment, nowUtc);
+        }
+
+        // only a Confirmed appointment, and only after its start time
+        public async Task<AppointmentDto> CompleteAsync(int userId, int appointmentId)
+        {
+            Appointment appointment = await GetAssignedAppointmentAsync(userId, appointmentId);
+            DateTime nowUtc = DateTime.UtcNow;
+
+            EnsureConfirmedAndStarted(appointment, nowUtc, "completed");
+
+            appointment.Status = AppointmentStatus.Completed;
+            await _appointmentRepository.UpdateAsync(appointment);
+
+            return MapToDto(appointment, nowUtc);
+        }
+
+        public async Task<AppointmentDto> NoShowAsync(int userId, int appointmentId)
+        {
+            Appointment appointment = await GetAssignedAppointmentAsync(userId, appointmentId);
+            DateTime nowUtc = DateTime.UtcNow;
+
+            EnsureConfirmedAndStarted(appointment, nowUtc, "marked as no-show");
+
+            appointment.Status = AppointmentStatus.NoShow;
+            await _appointmentRepository.UpdateAsync(appointment);
+
+            return MapToDto(appointment, nowUtc);
+        }
+
+        private async Task<Appointment> GetAssignedAppointmentAsync(int userId, int appointmentId)
+        {
+            Doctor doctor = await GetApprovedDoctorAsync(userId);
+
+            Appointment? appointment = await _appointmentRepository.GetByIdForUpdateAsync(appointmentId);
+            if (appointment == null || appointment.DoctorId != doctor.DoctorId)
+            {
+                throw new NotFoundException("The appointment was not found.");
+            }
+
+            return appointment;
+        }
+
+        // Lazy guard , an expired Pending request cannot be answered even if the background job has not run yet
+        private static void EnsurePendingAndNotExpired(Appointment appointment, DateTime nowUtc)
+        {
+            if (appointment.Status != AppointmentStatus.Pending)
+            {
+                throw new ConflictException("This request was already processed.");
+            }
+
+            if (AppointmentRules.IsPendingExpired(appointment.CreatedAtUtc, appointment.StartDateTimeUtc, nowUtc))
+            {
+                throw new ConflictException("This request has expired.");
+            }
+        }
+
+        private static void EnsureConfirmedAndStarted(Appointment appointment, DateTime nowUtc, string action)
+        {
+            if (appointment.Status != AppointmentStatus.Confirmed)
+            {
+                throw new ConflictException("Only a confirmed appointment can be " + action + ".");
+            }
+
+            if (nowUtc < appointment.StartDateTimeUtc)
+            {
+                throw new ConflictException("The appointment has not started yet.");
+            }
+        }
+
         private static AppointmentFilter BuildFilter(AppointmentQueryDto query)
         {
             if (query.From.HasValue && query.To.HasValue && query.To.Value < query.From.Value)
@@ -305,20 +430,29 @@ namespace MediCare.Services.Implementations
         // the text has no medical details no reason, no notes
         private async Task NotifyDoctorAsync(int doctorUserId, DateTime startUtc)
         {
+            await SendNotificationAsync(
+                doctorUserId,
+                NotificationType.AppointmentBooked,
+                "New appointment request",
+                "A patient requested an appointment on " + FormatCairo(startUtc) + " (Cairo time).");
+        }
+
+   
+        private async Task SendNotificationAsync(int userId, NotificationType type, string title, string message)
+        {
             try
             {
-                string when = CairoTime.FromUtc(startUtc).ToString("yyyy-MM-dd 'at' HH:mm", CultureInfo.InvariantCulture);
-
-                await _notificationService.CreateAsync(
-                    doctorUserId,
-                    NotificationType.AppointmentBooked,
-                    "New appointment request",
-                    "A patient requested an appointment on " + when + " (Cairo time).");
+                await _notificationService.CreateAsync(userId, type, title, message);
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "The booking notification for user {UserId} could not be created.", doctorUserId);
+                _logger.LogWarning(ex, "A notification of type {Type} for user {UserId} could not be created.", type, userId);
             }
+        }
+
+        private static string FormatCairo(DateTime utc)
+        {
+            return CairoTime.FromUtc(utc).ToString("yyyy-MM-dd 'at' HH:mm", CultureInfo.InvariantCulture);
         }
 
         private static string? CleanText(string? text)

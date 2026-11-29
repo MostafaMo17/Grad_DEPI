@@ -1,6 +1,7 @@
 ﻿using MediCare.Services.Dtos;
 using MediCare.Services.Entities;
 using MediCare.Services.Enums;
+using MediCare.Services.Exceptions;
 using MediCare.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
@@ -54,7 +55,27 @@ namespace MediCare.Data.Repositories
                 .FirstOrDefaultAsync(a => a.AppointmentId == appointmentId);
         }
 
+        public async Task<Appointment?> GetByIdForUpdateAsync(int appointmentId)
+        {
+            return await _dbContext.Appointments
+                .Include(a => a.Doctor).ThenInclude(d => d.User)
+                .Include(a => a.Doctor).ThenInclude(d => d.Specialization)
+                .Include(a => a.Patient).ThenInclude(p => p.User)
+                .FirstOrDefaultAsync(a => a.AppointmentId == appointmentId);
+        }
 
+        public async Task UpdateAsync(Appointment appointment)
+        {
+            try
+            {
+                await _dbContext.SaveChangesAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                // The RowVersion changed: the doctor, the patient or the expiry job changed 
+                throw new ConflictException("The appointment was changed by someone else. Please reload it and try again.");
+            }
+        }
         public async Task<int> CountAsync(AppointmentFilter filter)
         {
             return await ApplyFilter(filter).CountAsync();

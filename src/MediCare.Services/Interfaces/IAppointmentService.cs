@@ -12,5 +12,11 @@ namespace MediCare.Services.Interfaces
         Task<PagedResultDto<AppointmentDto>> GetDoctorAppointmentsAsync(int userId, AppointmentQueryDto query);
 
         Task<AppointmentDto> GetByIdAsync(int userId, string role, int appointmentId);
+       
+        // Doctor decisions, Each one returns the updated appointment
+        Task<AppointmentDto> ConfirmAsync(int userId, int appointmentId);
+        Task<AppointmentDto> RejectAsync(int userId, int appointmentId, RejectAppointmentDto dto);
+        Task<AppointmentDto> CompleteAsync(int userId, int appointmentId);
+        Task<AppointmentDto> NoShowAsync(int userId, int appointmentId);
     }
 }

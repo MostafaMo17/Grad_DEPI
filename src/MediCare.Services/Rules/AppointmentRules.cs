@@ -21,5 +21,22 @@ namespace MediCare.Services.Rules
             TimeSpan remaining = startUtc - nowUtc;
             return remaining > TimeSpan.FromHours(PatientChangeNoticeHours);
         }
+
+        public static DateTime GetPendingExpiryUtc(DateTime createdAtUtc, DateTime startUtc)
+        {
+            DateTime responseLimit = createdAtUtc.AddHours(PendingResponseHours);
+
+            if (startUtc < responseLimit)
+            {
+                return startUtc;
+            }
+
+            return responseLimit;
+        }
+
+        public static bool IsPendingExpired(DateTime createdAtUtc, DateTime startUtc, DateTime nowUtc)
+        {
+            return nowUtc >= GetPendingExpiryUtc(createdAtUtc, startUtc);
+        }
     }
 }

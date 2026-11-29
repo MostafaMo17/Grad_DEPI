@@ -61,5 +61,46 @@ namespace MediCare.API.Controllers
             AppointmentDto appointment = await _appointmentService.GetByIdAsync(User.GetUserId(), User.GetRole(), appointmentId);
             return Ok(appointment);
         }
+
+        // POST api/v1/appointments/5/confirm
+        // 404 not your appointment, 409 already processed / expired / inside a vacation
+        [HttpPost("{appointmentId:int}/confirm")]
+        [Authorize(Policy = "ApprovedDoctor")]
+        [ProducesResponseType(typeof(AppointmentDto), StatusCodes.Status200OK)]
+        public async Task<IActionResult> Confirm(int appointmentId)
+        {
+            AppointmentDto appointment = await _appointmentService.ConfirmAsync(User.GetUserId(), appointmentId);
+            return Ok(appointment);
+        }
+
+        // POST api/v1/appointments/5/reject  
+        [HttpPost("{appointmentId:int}/reject")]
+        [Authorize(Policy = "ApprovedDoctor")]
+        [ProducesResponseType(typeof(AppointmentDto), StatusCodes.Status200OK)]
+        public async Task<IActionResult> Reject(int appointmentId, [FromBody] RejectAppointmentDto dto)
+        {
+            AppointmentDto appointment = await _appointmentService.RejectAsync(User.GetUserId(), appointmentId, dto);
+            return Ok(appointment);
+        }
+
+        // POST api/v1/appointments/5/complete  (Confirmed appointments, after the start time)
+        [HttpPost("{appointmentId:int}/complete")]
+        [Authorize(Policy = "ApprovedDoctor")]
+        [ProducesResponseType(typeof(AppointmentDto), StatusCodes.Status200OK)]
+        public async Task<IActionResult> Complete(int appointmentId)
+        {
+            AppointmentDto appointment = await _appointmentService.CompleteAsync(User.GetUserId(), appointmentId);
+            return Ok(appointment);
+        }
+
+        // POST api/v1/appointments/5/no-show  (Confirmed appointments, after the start time)
+        [HttpPost("{appointmentId:int}/no-show")]
+        [Authorize(Policy = "ApprovedDoctor")]
+        [ProducesResponseType(typeof(AppointmentDto), StatusCodes.Status200OK)]
+        public async Task<IActionResult> NoShow(int appointmentId)
+        {
+            AppointmentDto appointment = await _appointmentService.NoShowAsync(User.GetUserId(), appointmentId);
+            return Ok(appointment);
+        }
     }
 }

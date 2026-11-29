@@ -28,5 +28,11 @@ namespace MediCare.Services.Interfaces
         // Lists with paging, The names are loaded (read only)
         Task<List<Appointment>> GetPageAsync(AppointmentFilter filter, int page, int pageSize);
         Task<int> CountAsync(AppointmentFilter filter);
+
+        Task<Appointment?> GetByIdForUpdateAsync(int appointmentId);
+
+        // Saves a change of an appointment loaded by GetByIdForUpdateAsync
+        // Throws ConflictException (409) if someone else changed it first (RowVersion)
+        Task UpdateAsync(Appointment appointment);
     }
 }
