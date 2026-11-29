@@ -1,10 +1,28 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Text;
+using System.Threading.Tasks;
+using MediCare.Services.Dtos;
 
 namespace MediCare.Services.Common
 {
-    internal class AppTime
+    // tine ---> cairo "Today"
+    public static class AppTime
     {
+        private static readonly TimeZoneInfo ClinicTimeZone = ResolveClinicTimeZone();
+
+        public static DateOnly Today =>
+            DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, ClinicTimeZone));
+
+        private static TimeZoneInfo ResolveClinicTimeZone()
+        {
+            try
+            {
+                return TimeZoneInfo.FindSystemTimeZoneById("Africa/Cairo");
+            }
+            catch (TimeZoneNotFoundException)
+            {
+                return TimeZoneInfo.FindSystemTimeZoneById("Egypt Standard Time");
+            }
+        }
     }
 }

@@ -1,6 +1,7 @@
 using MediCare.API.Middleware;
 using MediCare.API.Security;
 using MediCare.API.Services;
+using MediCare.Data.Repositories;
 using MediCare.Data;
 using MediCare.Data.Seeding;
 using MediCare.Services.Enums;
@@ -16,6 +17,7 @@ using System.Text;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 using MediCare.API.Hubs;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -91,6 +93,8 @@ builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<IRealTimeNotifier, SignalRNotifier>();
 
 builder.Services.AddScoped<IDoctorScheduleService, DoctorScheduleService>();
+builder.Services.AddScoped<IReportRepository, ReportRepository>();
+builder.Services.AddScoped<IReportService, ReportService>();
 
 #region // JWT settings 
 // Jwt:SigningKey is secret (User Secrets locally, environment variable Jwt__SigningKey in hosting)

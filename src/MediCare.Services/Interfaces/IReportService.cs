@@ -1,10 +1,15 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using System.Collections.Generic;
+using System.Threading.Tasks;
+using MediCare.Services.Dtos;
 
 namespace MediCare.Services.Interfaces
 {
-    internal class IReportService
+    public interface IReportService
     {
+        Task<DashboardSummaryDto> GetSummaryAsync();
+        Task<List<ChartPointDto>> GetAppointmentsByStatusAsync();
+        Task<List<ChartPointDto>> GetDailyAppointmentsAsync(int days);
+        Task<List<ChartPointDto>> GetDoctorsPerSpecializationAsync();
+        Task<List<TopDoctorDto>> GetTopDoctorsAsync(int count);
     }
 }
