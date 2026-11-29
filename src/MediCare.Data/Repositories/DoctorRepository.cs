@@ -20,5 +20,13 @@ namespace MediCare.Data.Repositories
                 .AsNoTracking()
                 .FirstOrDefaultAsync(d => d.UserId == userId);
         }
+
+        public async Task<Doctor?> GetByIdAsync(int doctorId)
+        {
+            return await _dbContext.Doctors
+                .AsNoTracking()
+                .Include(d => d.User)
+                .FirstOrDefaultAsync(d => d.DoctorId == doctorId);
+        }
     }
 }

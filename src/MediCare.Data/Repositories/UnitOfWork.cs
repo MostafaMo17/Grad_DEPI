@@ -1,7 +1,11 @@
-﻿using MediCare.Services.Interfaces;
+﻿using MediCare.Services.Exceptions;
+using MediCare.Services.Interfaces;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Text;
 
 namespace MediCare.Data.Repositories
@@ -40,6 +44,25 @@ namespace MediCare.Data.Repositories
                 await _transaction.RollbackAsync();
                 await _transaction.DisposeAsync();
                 _transaction = null;
+            }
+        }
+        // sp_getapplock with LockOwner 
+        public async Task AcquireDoctorLockAsync(int doctorId)
+        {
+            SqlParameter resourceParameter = new SqlParameter("@resource", "MediCare.Doctor." + doctorId);
+            SqlParameter resultParameter = new SqlParameter("@result", SqlDbType.Int);
+            resultParameter.Direction = ParameterDirection.Output;
+
+            await _dbContext.Database.ExecuteSqlRawAsync(
+                "EXEC @result = sp_getapplock @Resource = @resource, @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = 10000",
+                resultParameter,
+                resourceParameter);
+
+            // 0 or 1 = lock granted, A negative number = timeout, cancelled or deadlock.
+            int result = (int)resultParameter.Value;
+            if (result < 0)
+            {
+                throw new ConflictException("The doctor's schedule is busy right now. Please try again.");
             }
         }
     }

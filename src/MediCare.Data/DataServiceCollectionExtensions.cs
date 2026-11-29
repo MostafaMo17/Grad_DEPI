@@ -44,6 +44,8 @@ namespace MediCare.Data
             services.AddScoped<IPatientRepository, PatientRepository>();
             services.AddScoped<INotificationRepository, NotificationRepository>();
             services.AddScoped<ISpecializationRepository, SpecializationRepository>();
+            services.AddScoped<IDoctorVacationRepository, DoctorVacationRepository>();
+            services.AddScoped<IAppointmentRepository, AppointmentRepository>();
 
             services.AddScoped<IdentitySeeder>();
             services.AddScoped<SpecializationSeeder>();

@@ -4,6 +4,7 @@ using MediCare.Services.Enums;
 using MediCare.Services.Exceptions;
 using MediCare.Services.Interfaces;
 using MediCare.Services.Security;
+using MediCare.Services.Time;
 using Microsoft.AspNetCore.Identity;
 using System;
 using System.Collections.Generic;
@@ -40,7 +41,7 @@ namespace MediCare.Services.Implementations
 
         public async Task<LoginResponseDto> RegisterPatientAsync(RegisterPatientDto dto)
         {
-            DateOnly today = DateOnly.FromDateTime(DateTime.UtcNow);
+            DateOnly today = CairoTime.Today();
             if (dto.DateOfBirth == default(DateOnly) || dto.DateOfBirth > today)
             {
                 throw new BadRequestException("Date of birth is not valid.");
