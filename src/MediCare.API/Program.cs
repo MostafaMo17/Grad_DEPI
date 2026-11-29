@@ -16,6 +16,7 @@ using System.Text;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 using MediCare.API.Hubs;
+using MediCare.Data.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -92,6 +93,10 @@ builder.Services.AddScoped<IRealTimeNotifier, SignalRNotifier>();
 
 builder.Services.AddScoped<IDoctorScheduleService, DoctorScheduleService>();
 
+// MediCare.API/Program.cs
+// under the existing line: builder.Services.AddScoped<IDoctorScheduleService, DoctorScheduleService>();
+builder.Services.AddScoped<IAdminRepository, AdminRepository>();
+builder.Services.AddScoped<IAdminService, AdminService>();
 #region // JWT settings 
 // Jwt:SigningKey is secret (User Secrets locally, environment variable Jwt__SigningKey in hosting)
 
