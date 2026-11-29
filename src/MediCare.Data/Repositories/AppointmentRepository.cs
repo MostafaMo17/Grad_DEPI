@@ -1,4 +1,5 @@
-﻿using MediCare.Services.Entities;
+﻿using MediCare.Services.Dtos;
+using MediCare.Services.Entities;
 using MediCare.Services.Enums;
 using MediCare.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -51,6 +52,68 @@ namespace MediCare.Data.Repositories
                 .Include(a => a.Doctor).ThenInclude(d => d.Specialization)
                 .Include(a => a.Patient).ThenInclude(p => p.User)
                 .FirstOrDefaultAsync(a => a.AppointmentId == appointmentId);
+        }
+
+
+        public async Task<int> CountAsync(AppointmentFilter filter)
+        {
+            return await ApplyFilter(filter).CountAsync();
+        }
+
+        public async Task<List<Appointment>> GetPageAsync(AppointmentFilter filter, int page, int pageSize)
+        {
+            IQueryable<Appointment> query = ApplyFilter(filter);
+
+            if (filter.Ascending)
+            {
+                query = query.OrderBy(a => a.StartDateTimeUtc).ThenBy(a => a.AppointmentId);
+            }
+            else
+            {
+                query = query.OrderByDescending(a => a.StartDateTimeUtc).ThenByDescending(a => a.AppointmentId);
+            }
+
+            return await query
+                .AsNoTracking()
+                .Include(a => a.Doctor).ThenInclude(d => d.User)
+                .Include(a => a.Doctor).ThenInclude(d => d.Specialization)
+                .Include(a => a.Patient).ThenInclude(p => p.User)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+        }
+
+        // Counting and listing with same filter, so the total always matches the pages
+        private IQueryable<Appointment> ApplyFilter(AppointmentFilter filter)
+        {
+            IQueryable<Appointment> query = _dbContext.Appointments;
+
+            if (filter.PatientId.HasValue)
+            {
+                query = query.Where(a => a.PatientId == filter.PatientId.Value);
+            }
+
+            if (filter.DoctorId.HasValue)
+            {
+                query = query.Where(a => a.DoctorId == filter.DoctorId.Value);
+            }
+
+            if (filter.Status.HasValue)
+            {
+                query = query.Where(a => a.Status == filter.Status.Value);
+            }
+
+            if (filter.From.HasValue)
+            {
+                query = query.Where(a => a.AppointmentDate >= filter.From.Value);
+            }
+
+            if (filter.To.HasValue)
+            {
+                query = query.Where(a => a.AppointmentDate <= filter.To.Value);
+            }
+
+            return query;
         }
 
         // which appointments hold a doctor's time

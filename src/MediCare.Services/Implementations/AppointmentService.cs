@@ -7,6 +7,7 @@ using MediCare.Services.Interfaces;
 using MediCare.Services.Rules;
 using MediCare.Services.Time;
 using Microsoft.Extensions.Logging;
+using MediCare.Services.Security;
 
 namespace MediCare.Services.Implementations
 {
@@ -74,7 +75,6 @@ namespace MediCare.Services.Implementations
                 throw new NotFoundException("The doctor was not found.");
             }
 
-            // the start must be a slot of the doctor's schedule and not on a vacation day
             AvailabilitySlotDto? slot = await _availabilityService.FindScheduledSlotAsync(doctor.DoctorId, startUtc);
             if (slot == null)
             {
@@ -97,7 +97,6 @@ namespace MediCare.Services.Implementations
             DateTime pendingCreatedAfterUtc = nowUtc.AddHours(-AppointmentRules.PendingResponseHours);
 
             // the lock makes two booking requests for the same doctor run one after the other,
-            // so the overlap check below cannot be fooled by a request that has not been saved yet
             await _unitOfWork.BeginTransactionAsync();
             try
             {
@@ -133,6 +132,158 @@ namespace MediCare.Services.Implementations
             }
 
             return MapToDto(saved, nowUtc);
+        }
+
+        public async Task<PagedResultDto<AppointmentDto>> GetPatientAppointmentsAsync(int userId, AppointmentQueryDto query)
+        {
+            Patient patient = await GetPatientAsync(userId);
+
+            AppointmentFilter filter = BuildFilter(query);
+            filter.PatientId = patient.PatientId;
+
+            return await GetPageAsync(filter, query);
+        }
+
+        public async Task<PagedResultDto<AppointmentDto>> GetDoctorAppointmentsAsync(int userId, AppointmentQueryDto query)
+        {
+            Doctor doctor = await GetApprovedDoctorAsync(userId);
+
+            AppointmentFilter filter = BuildFilter(query);
+            filter.DoctorId = doctor.DoctorId;
+
+            return await GetPageAsync(filter, query);
+        }
+
+        public async Task<AppointmentDto> GetByIdAsync(int userId, string role, int appointmentId)
+        {
+            Appointment? appointment = await _appointmentRepository.GetByIdWithDetailsAsync(appointmentId);
+            if (appointment == null)
+            {
+                throw new NotFoundException("The appointment was not found.");
+            }
+
+            DateTime nowUtc = DateTime.UtcNow;
+
+            if (role == RoleNames.Patient)
+            {
+                Patient patient = await GetPatientAsync(userId);
+
+                if (appointment.PatientId != patient.PatientId)
+                {
+                    throw new NotFoundException("The appointment was not found.");
+                }
+
+                return MapToDto(appointment, nowUtc);
+            }
+
+            if (role == RoleNames.Doctor)
+            {
+                Doctor doctor = await GetApprovedDoctorAsync(userId);
+
+                if (appointment.DoctorId != doctor.DoctorId)
+                {
+                    throw new NotFoundException("The appointment was not found.");
+                }
+
+                AppointmentDto dto = MapToDto(appointment, nowUtc);
+
+                // only the assigned doctor sees age and allergies
+                dto.PatientAge = CalculateAge(appointment.Patient.DateOfBirth);
+                dto.PatientAllergies = appointment.Patient.Allergies;
+                return dto;
+            }
+
+            if (role == RoleNames.Admin)
+            {
+                return MapToDto(appointment, nowUtc);
+            }
+
+            throw new ForbiddenException("You are not allowed to view this appointment.");
+        }
+
+        private static AppointmentFilter BuildFilter(AppointmentQueryDto query)
+        {
+            if (query.From.HasValue && query.To.HasValue && query.To.Value < query.From.Value)
+            {
+                throw new BadRequestException("The 'to' date cannot be before the 'from' date.");
+            }
+
+            AppointmentFilter filter = new AppointmentFilter();
+            filter.Status = query.Status;
+            filter.From = query.From;
+            filter.To = query.To;
+            filter.Ascending = query.Ascending;
+            return filter;
+        }
+
+        private async Task<PagedResultDto<AppointmentDto>> GetPageAsync(AppointmentFilter filter, AppointmentQueryDto query)
+        {
+            int page = query.Page;
+            if (page < 1)
+            {
+                page = 1;
+            }
+
+            int pageSize = query.PageSize;
+            if (pageSize < 1)
+            {
+                pageSize = 20;
+            }
+
+            if (pageSize > 100)
+            {
+                pageSize = 100;
+            }
+
+            DateTime nowUtc = DateTime.UtcNow;
+
+            List<Appointment> appointments = await _appointmentRepository.GetPageAsync(filter, page, pageSize);
+            int totalCount = await _appointmentRepository.CountAsync(filter);
+
+            PagedResultDto<AppointmentDto> result = new PagedResultDto<AppointmentDto>();
+            foreach (Appointment appointment in appointments)
+            {
+                result.Items.Add(MapToDto(appointment, nowUtc));
+            }
+
+            result.Page = page;
+            result.PageSize = pageSize;
+            result.TotalCount = totalCount;
+            return result;
+        }
+
+        private async Task<Doctor> GetApprovedDoctorAsync(int userId)
+        {
+            if (userId <= 0)
+            {
+                throw new UnauthorizedException("A valid user account is required.");
+            }
+
+            Doctor? doctor = await _doctorRepository.GetByUserIdAsync(userId);
+            if (doctor == null)
+            {
+                throw new ForbiddenException("A doctor profile is required.");
+            }
+
+            if (doctor.ApprovalStatus != DoctorApprovalStatus.Approved)
+            {
+                throw new ForbiddenException("The doctor account must be approved.");
+            }
+
+            return doctor;
+        }
+
+        private static int CalculateAge(DateOnly dateOfBirth)
+        {
+            DateOnly today = CairoTime.Today();
+
+            int age = today.Year - dateOfBirth.Year;
+            if (dateOfBirth > today.AddYears(-age))
+            {
+                age--; // the birthday has not come yet this year
+            }
+
+            return age;
         }
 
         private async Task<Patient> GetPatientAsync(int userId)

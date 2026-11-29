@@ -6,5 +6,11 @@ namespace MediCare.Services.Interfaces
     {
         // Patient books a slot, The new appointment starts as Pending
         Task<AppointmentDto> CreateAsync(int userId, CreateAppointmentDto dto);
+      
+        Task<PagedResultDto<AppointmentDto>> GetPatientAppointmentsAsync(int userId, AppointmentQueryDto query);
+
+        Task<PagedResultDto<AppointmentDto>> GetDoctorAppointmentsAsync(int userId, AppointmentQueryDto query);
+
+        Task<AppointmentDto> GetByIdAsync(int userId, string role, int appointmentId);
     }
 }

@@ -29,5 +29,37 @@ namespace MediCare.API.Controllers
             AppointmentDto appointment = await _appointmentService.CreateAsync(User.GetUserId(), dto);
             return StatusCode(StatusCodes.Status201Created, appointment);
         }
+
+        // GET api/v1/appointments/me?status=Pending&from=2026-12-01&to=2026-12-31&ascending=true&page=1&pageSize=20
+        // A patient gets their own appointments, approved doctor gets the assigned to them
+        [HttpGet("me")]
+        [Authorize(Roles = RoleNames.Patient + "," + RoleNames.Doctor)]
+        [ProducesResponseType(typeof(PagedResultDto<AppointmentDto>), StatusCodes.Status200OK)]
+        public async Task<IActionResult> GetMine([FromQuery] AppointmentQueryDto query)
+        {
+            int userId = User.GetUserId();
+            PagedResultDto<AppointmentDto> result;
+
+            if (User.GetRole() == RoleNames.Doctor)
+            {
+                result = await _appointmentService.GetDoctorAppointmentsAsync(userId, query);
+            }
+            else
+            {
+                result = await _appointmentService.GetPatientAppointmentsAsync(userId, query);
+            }
+
+            return Ok(result);
+        }
+
+        // GET api/v1/appointments/5
+        [HttpGet("{appointmentId:int}")]
+        [Authorize]
+        [ProducesResponseType(typeof(AppointmentDto), StatusCodes.Status200OK)]
+        public async Task<IActionResult> GetById(int appointmentId)
+        {
+            AppointmentDto appointment = await _appointmentService.GetByIdAsync(User.GetUserId(), User.GetRole(), appointmentId);
+            return Ok(appointment);
+        }
     }
 }

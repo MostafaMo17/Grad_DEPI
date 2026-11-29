@@ -24,6 +24,10 @@ namespace MediCare.Services.Dtos
         public string? RejectionReason { get; set; }
         public DateTime CreatedAtUtc { get; set; }
 
+        // Only filled for the assigned doctor in the detail view 
+        public int? PatientAge { get; set; }
+        public string? PatientAllergies { get; set; }
+
         // Calculated by the server , the MVC never repeats the 24 hour rule
         public bool CanCancel { get; set; }
         public bool CanReschedule { get; set; }

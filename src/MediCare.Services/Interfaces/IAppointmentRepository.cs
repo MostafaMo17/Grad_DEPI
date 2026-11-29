@@ -1,4 +1,5 @@
-﻿using MediCare.Services.Entities;
+﻿using MediCare.Services.Dtos;
+using MediCare.Services.Entities;
 
 namespace MediCare.Services.Interfaces
 {
@@ -23,5 +24,9 @@ namespace MediCare.Services.Interfaces
 
         // One appointment with doctor, specialization and patient names loaded (read only)
         Task<Appointment?> GetByIdWithDetailsAsync(int appointmentId);
+
+        // Lists with paging, The names are loaded (read only)
+        Task<List<Appointment>> GetPageAsync(AppointmentFilter filter, int page, int pageSize);
+        Task<int> CountAsync(AppointmentFilter filter);
     }
 }
