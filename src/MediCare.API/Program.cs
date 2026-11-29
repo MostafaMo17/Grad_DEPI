@@ -91,6 +91,7 @@ builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<IRealTimeNotifier, SignalRNotifier>();
 
 builder.Services.AddScoped<IDoctorScheduleService, DoctorScheduleService>();
+builder.Services.AddScoped<IDoctorVacationService, DoctorVacationService>();
 
 #region // JWT settings 
 // Jwt:SigningKey is secret (User Secrets locally, environment variable Jwt__SigningKey in hosting)
