@@ -4,52 +4,47 @@
     ViewData["Title"] = "Specializations";
 }
 
-<div class="mc-page">
-    <div class="mc-page-header">
-        <div>
-            <h1 class="mc-page-title">Specializations</h1>
-            <p class="mc-muted">The list doctors choose from when they register.</p>
-        </div>
+<div class="ad-header">
+    <div>
+        <h1 class="ad-title">Specializations</h1>
+        <p class="ad-subtitle">The list doctors choose from when they register.</p>
     </div>
+</div>
 
-    @if (TempData["Success"] is string success)
-    {
-        <div class="alert alert-success">@success</div>
-    }
-    @if (TempData["Error"] is string failure)
-    {
-        <div class="alert alert-warning">@failure</div>
-    }
-    @if (Model.ErrorMessage != null)
-    {
-        <div class="alert alert-warning">@Model.ErrorMessage</div>
-    }
+<partial name="_AdminAlerts" model="Model.ErrorMessage" />
 
-    <form asp-action="CreateSpecialization" method="post" class="d-flex flex-wrap gap-2 mb-3">
-        <input name="name" class="form-control w-auto" placeholder="New specialization" maxlength="100" />
-        <button type="submit" class="btn mc-btn-primary">Add</button>
-    </form>
+<form asp-action="CreateSpecialization" method="post" class="ad-card ad-add">
+    <input name="name" class="ad-input" placeholder="New specialization, for example Neurology" maxlength="100" aria-label="New specialization" />
+    <button type="submit" class="ad-btn ad-btn-primary">Add specialization</button>
+</form>
 
-    <div class="mc-card p-0">
-        <table class="table align-middle mb-0">
+<div class="ad-card">
+    <div class="ad-table-wrap">
+        <table class="ad-table">
             <thead>
                 <tr>
                     <th scope="col">Specialization</th>
-                    <th scope="col" class="text-end">Doctors</th>
+                    <th scope="col" class="ad-right">Doctors</th>
                 </tr>
             </thead>
             <tbody>
                 @if (Model.Items.Count == 0)
                 {
                     <tr>
-                        <td colspan="2" class="text-center mc-muted py-4">No specializations yet.</td>
+                        <td colspan="2">
+                            <div class="ad-empty">
+                                <div class="ad-empty-icon"><svg viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z" /></svg></div>
+                                <strong>No specializations yet</strong>
+                                Add the first one above.
+                            </div>
+                        </td>
                     </tr>
                 }
                 @foreach (var item in Model.Items)
                 {
                     <tr>
-                        <td>@item.Name</td>
-                        <td class="text-end">@item.DoctorCount</td>
+                        <td class="ad-person-name">@item.Name</td>
+                        <td class="ad-right ad-num"><span class="ad-chip">@item.DoctorCount</span></td>
                     </tr>
                 }
             </tbody>
