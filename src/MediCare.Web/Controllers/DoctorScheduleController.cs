@@ -2,6 +2,8 @@
 using MediCare.Web.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using MediCare.Web.Models.Api;
+using MediCare.Web.ViewModels;
 
 namespace MediCare.Web.Controllers;
 
@@ -16,10 +18,12 @@ public class DoctorScheduleController : Controller
     };
 
     private readonly MediCareApiClient _apiClient;
+    private readonly AppointmentApiClient _appointmentClient;
 
-    public DoctorScheduleController(MediCareApiClient apiClient)
+    public DoctorScheduleController(MediCareApiClient apiClient, AppointmentApiClient appointmentClient)
     {
         _apiClient = apiClient;
+        _appointmentClient = appointmentClient;
     }
 
     private string Token => User.FindFirst("access_token")?.Value ?? string.Empty;
@@ -84,7 +88,7 @@ public class DoctorScheduleController : Controller
             });
         }
 
-        return View(model);
+        return await EditViewAsync(model);
     }
 
     [HttpPost]
@@ -105,7 +109,7 @@ public class DoctorScheduleController : Controller
 
         if (!ModelState.IsValid)
         {
-            return View(model);
+            return await EditViewAsync(model);
         }
 
         var days = model.Days
@@ -130,13 +134,13 @@ public class DoctorScheduleController : Controller
         catch (ApiException ex)
         {
             ModelState.AddModelError(string.Empty, ex.Message);
-            return View(model);
+            return await EditViewAsync(model);
         }
         catch (HttpRequestException)
         {
             ModelState.AddModelError(string.Empty,
                 "Cannot reach the API. Make sure MediCare.API is running.");
-            return View(model);
+            return await EditViewAsync(model);
         }
 
         TempData["Success"] = "Your weekly clinic hours were saved.";
@@ -165,5 +169,43 @@ public class DoctorScheduleController : Controller
     {
         TempData["Error"] = "Please sign in again.";
         return RedirectToAction("Login", "Account");
+    }
+
+    // The Edit page always shows the Time Off
+    private async Task<IActionResult> EditViewAsync(EditScheduleViewModel model)
+    {
+        model.TimeOff = await LoadTimeOffAsync();
+        return View("Edit", model);
+    }
+
+    private async Task<TimeOffViewModel> LoadTimeOffAsync()
+    {
+        TimeOffViewModel result = new TimeOffViewModel();
+
+        try
+        {
+            List<DoctorVacationDto> vacations = await _appointmentClient.GetVacationsAsync();
+
+            foreach (DoctorVacationDto vacation in vacations)
+            {
+                result.Items.Add(new TimeOffItemViewModel
+                {
+                    VacationId = vacation.VacationId,
+                    StartDate = vacation.StartDate,
+                    EndDate = vacation.EndDate,
+                    Reason = vacation.Reason
+                });
+            }
+        }
+        catch (ApiException ex) when (ex.StatusCode != 401 && ex.StatusCode != 403)
+        {
+            result.LoadError = ex.Message;
+        }
+        catch (HttpRequestException)
+        {
+            result.LoadError = "Cannot reach the API. Make sure MediCare.API is running.";
+        }
+
+        return result;
     }
 }

@@ -6,12 +6,6 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
-  <ItemGroup>
-    <Content Remove="Views\Shared\_DoctorLayout.cshtml" />
-  </ItemGroup>
 
-  <ItemGroup>
-    <None Include="Views\Shared\_DoctorLayout.cshtml" />
-  </ItemGroup>
 
 </Project>
