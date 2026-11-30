@@ -1,0 +1,63 @@
+﻿@model MediCare.Web.ViewModels.DoctorWeekViewModel
+@using MediCare.Web.Services
+@{
+    Layout = "_DoctorLayout";
+    ViewData["Title"] = "Week View";
+}
+
+<div class="mc-page">
+    <div class="mc-page-header">
+        <div>
+            <h1 class="mc-page-title">Week View</h1>
+            <p class="mc-muted">@Model.WeekStart.ToString("dd MMM yyyy") - @Model.WeekEnd.ToString("dd MMM yyyy") (Cairo time)</p>
+        </div>
+        <a class="mc-btn mc-btn-secondary" asp-action="Index">List View</a>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.LoadError))
+    {
+        <div class="mc-alert mc-alert--error">@Model.LoadError</div>
+    }
+    @if (Model.IsPartial)
+    {
+        <div class="mc-alert mc-alert--warning">This week has more appointments than can be shown here. Use the list view with date filters.</div>
+    }
+
+    <div class="mc-week-nav">
+        <a class="mc-btn mc-btn-secondary" asp-action="Week" asp-route-start="@Model.PreviousWeekStart.ToString("yyyy-MM-dd")">Previous week</a>
+        <a class="mc-btn mc-btn-secondary" asp-action="Week">This week</a>
+        <a class="mc-btn mc-btn-secondary" asp-action="Week" asp-route-start="@Model.NextWeekStart.ToString("yyyy-MM-dd")">Next week</a>
+    </div>
+
+    <div class="mc-week-grid" id="mc-week-grid">
+        @foreach (var day in Model.Days)
+        {
+            <section class="mc-week-day @(day.IsToday ? "mc-week-day--today" : "")">
+                <h2 class="mc-week-day-title">
+                    @day.Date.ToString("dddd dd MMM")
+                    @if (day.IsToday)
+                    {
+                        <span class="mc-today-badge">Today</span>
+                    }
+                </h2>
+
+                @if (day.Appointments.Count == 0)
+                {
+                    <p class="mc-muted mc-week-empty">No appointments</p>
+                }
+                else
+                {
+                    @foreach (var item in day.Appointments)
+                    {
+                        <div class="mc-week-item">
+                            <span class="mc-week-time">@CairoTime.FormatTime(item.StartDateTimeUtc) - @CairoTime.FormatTime(item.EndDateTimeUtc)</span>
+                            <span class="mc-week-patient">@item.PatientName</span>
+                            <span class="@AppointmentDisplay.StatusClass(item.Status)">@AppointmentDisplay.StatusText(item.Status)</span>
+                            <a class="mc-btn mc-btn-secondary" asp-action="Details" asp-route-id="@item.AppointmentId">View</a>
+                        </div>
+                    }
+                }
+            </section>
+        }
+    </div>
+</div>

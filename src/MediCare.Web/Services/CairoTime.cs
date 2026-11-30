@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Globalization;
 
 namespace MediCare.Web.Services;
 
@@ -18,5 +19,23 @@ public static class CairoTime
     public static string Format(DateTime utc)
     {
         return FromUtc(utc).ToString("dd MMM yyyy HH:mm");
+    }
+
+    // Today date in Cairo
+    public static DateOnly Today()
+    {
+        return DateOf(DateTime.UtcNow);
+    }
+
+    // The Cairo calendar date of a UTC 
+    public static DateOnly DateOf(DateTime utc)
+    {
+        return DateOnly.FromDateTime(FromUtc(utc));
+    }
+
+    // Example: 09:30
+    public static string FormatTime(DateTime utc)
+    {
+        return FromUtc(utc).ToString("HH:mm", CultureInfo.InvariantCulture);
     }
 }
