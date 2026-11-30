@@ -3,36 +3,64 @@
     ViewData["Title"] = "Login";
 }
 
-<h1>Login</h1>
+<div class="mc-login-screen">
+    <div class="mc-login-main">
+        <div class="mc-login-top-links">
+            <a asp-controller="Home" asp-action="Index">&larr; BACK TO ROLES</a>
+        </div>
 
-@if (Model.SessionExpired)
-{
-    <div class="mc-alert mc-alert--warning">Your session has ended. Please log in again.</div>
-}
+        <div class="mc-login-grid">
+            <div class="mc-login-hero">
+                <h1 class="mc-login-title">Medi<span class="mc-login-accent">Care</span></h1>
+                <p class="mc-login-lead">
+                    Sign in to manage your appointments, schedules, and clinical care in one calm space.
+                </p>
+                <div class="mc-standalone-accent" aria-hidden="true">
+                    <span class="mc-standalone-dot"></span>
+                    <span class="mc-standalone-line"></span>
+                </div>
+            </div>
 
-<form class="mc-form" asp-action="Login" method="post">
-    <input type="hidden" asp-for="ReturnUrl" />
-    <div class="mc-alert mc-alert--error" asp-validation-summary="ModelOnly"></div>
+            <div class="mc-login-panel">
+                <div class="mc-login-eyebrow">
+                    <span class="mc-login-dot"></span>
+                    <span>MEMBER SIGN IN</span>
+                </div>
 
-    <div class="mc-field">
-        <label asp-for="Email"></label>
-        <input asp-for="Email" autocomplete="username" />
-        <span class="mc-field-error" asp-validation-for="Email"></span>
+                @if (Model.SessionExpired)
+                {
+                    <div class="mc-alert mc-alert--warning">Your session has ended. Please log in again.</div>
+                }
+
+                <form class="mc-form mc-login-form" asp-action="Login" method="post">
+                    <input type="hidden" asp-for="ReturnUrl" />
+                    <div class="mc-alert mc-alert--error" asp-validation-summary="ModelOnly"></div>
+
+                    <div class="mc-field mc-underline-field">
+                        <label asp-for="Email"></label>
+                        <input asp-for="Email" autocomplete="username" />
+                        <span class="mc-field-error" asp-validation-for="Email"></span>
+                    </div>
+
+                    <div class="mc-field mc-underline-field">
+                        <label asp-for="Password"></label>
+                        <input asp-for="Password" autocomplete="current-password" />
+                        <span class="mc-field-error" asp-validation-for="Password"></span>
+                    </div>
+
+                    <button type="submit" class="mc-btn mc-signin-btn">Login</button>
+                </form>
+
+                <p class="mc-login-footer-link">
+                    <a asp-action="RegisterPatient">Register as a patient</a> |
+                    <a asp-action="RegisterDoctor">Register as a doctor</a>
+                </p>
+            </div>
+        </div>
     </div>
 
-    <div class="mc-field">
-        <label asp-for="Password"></label>
-        <input asp-for="Password" autocomplete="current-password" />
-        <span class="mc-field-error" asp-validation-for="Password"></span>
-    </div>
-
-    <button type="submit" class="mc-btn">Login</button>
-</form>
-
-<p>
-    <a asp-action="RegisterPatient">Register as a patient</a> |
-    <a asp-action="RegisterDoctor">Register as a doctor</a>
-</p>
+    <aside class="mc-login-rail" aria-hidden="true">MEDICARE</aside>
+</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
