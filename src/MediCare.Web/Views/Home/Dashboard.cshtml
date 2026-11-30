@@ -42,10 +42,16 @@ else
 
     @if (role == AppRoles.Patient)
     {
-        <p>The patient pages (doctors, appointments, records) will appear here.</p>
+        <ul class="mc-dashboard-links">
+            <li><a asp-controller="PatientAppointments" asp-action="Index">My Appointments</a></li>
+        </ul>
     }
     else if (role == AppRoles.Doctor)
     {
-        <p>The doctor pages (schedule, appointment requests, records) will appear here.</p>
+        <ul class="mc-dashboard-links">
+            <li><a asp-controller="DoctorAppointments" asp-action="Index">Appointment requests and list</a></li>
+            <li><a asp-controller="DoctorAppointments" asp-action="Week">Week view</a></li>
+            <li><a asp-controller="DoctorSchedule" asp-action="Index">Weekly clinic hours and time off</a></li>
+        </ul>
     }
 }

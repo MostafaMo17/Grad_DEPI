@@ -24,7 +24,15 @@
             @if (isAuthenticated)
             {
                 <a class="mc-nav-link" asp-controller="Home" asp-action="Dashboard">Dashboard</a>
-
+                @if (role == AppRoles.Patient)
+                {
+                    <a class="mc-nav-link" asp-controller="PatientAppointments" asp-action="Index">My Appointments</a>
+                }
+                else if (role == AppRoles.Doctor)
+                {
+                    <a class="mc-nav-link" asp-controller="DoctorAppointments" asp-action="Index">Appointments</a>
+                    <a class="mc-nav-link" asp-controller="DoctorSchedule" asp-action="Index">Schedule</a>
+                }
                 <a class="mc-nav-link" id="mc-notification-bell" asp-controller="Notifications" asp-action="Index">
                     Notifications <span id="mc-notification-count" class="mc-badge" hidden>0</span>
                 </a>

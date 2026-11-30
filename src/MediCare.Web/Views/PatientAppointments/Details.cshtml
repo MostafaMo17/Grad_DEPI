@@ -1,0 +1,85 @@
+﻿@model MediCare.Web.Models.Api.AppointmentDto
+@using MediCare.Web.Services
+@{
+    ViewData["Title"] = "Appointment Details";
+    bool isChangeable = Model.Status == "Pending" || Model.Status == "Confirmed";
+}
+
+<div class="mc-page">
+    <div class="mc-page-header">
+        <div>
+            <h1 class="mc-page-title">Appointment Details</h1>
+            <p class="mc-muted">Times are shown in Cairo time.</p>
+        </div>
+        <a class="mc-btn mc-btn-secondary" asp-action="Index">Back to my appointments</a>
+    </div>
+
+    @if (TempData["AppointmentSuccess"] is string appointmentSuccess)
+    {
+        <div class="mc-alert mc-alert--success">@appointmentSuccess</div>
+    }
+    @if (TempData["AppointmentError"] is string appointmentError)
+    {
+        <div class="mc-alert mc-alert--error">@appointmentError</div>
+    }
+
+    <div class="mc-card mc-appointment-detail" id="mc-appointment-detail">
+        <dl class="mc-detail-list">
+            <dt>Status</dt>
+            <dd><span class="@AppointmentDisplay.StatusClass(Model.Status)">@AppointmentDisplay.StatusText(Model.Status)</span></dd>
+
+            <dt>Date &amp; time</dt>
+            <dd>@CairoTime.Format(Model.StartDateTimeUtc) - @CairoTime.FormatTime(Model.EndDateTimeUtc)</dd>
+
+            <dt>Doctor</dt>
+            <dd>@Model.DoctorName</dd>
+
+            <dt>Specialization</dt>
+            <dd>@Model.SpecializationName</dd>
+
+            <dt>Location</dt>
+            <dd>@(string.IsNullOrWhiteSpace(Model.Location) ? "-" : Model.Location)</dd>
+
+            <dt>Reason for the visit</dt>
+            <dd>@(string.IsNullOrWhiteSpace(Model.Reason) ? "-" : Model.Reason)</dd>
+
+            <dt>Notes</dt>
+            <dd>@(string.IsNullOrWhiteSpace(Model.Notes) ? "-" : Model.Notes)</dd>
+
+            @if (!string.IsNullOrWhiteSpace(Model.RejectionReason))
+            {
+                <dt>Reason given by the doctor</dt>
+                <dd>@Model.RejectionReason</dd>
+            }
+
+            <dt>Requested on</dt>
+            <dd>@CairoTime.Format(Model.CreatedAtUtc)</dd>
+        </dl>
+    </div>
+
+    @if (Model.Status == "Pending")
+    {
+        <p class="mc-muted" id="mc-status-note">Waiting for the doctor to confirm or reject your request.</p>
+    }
+
+    @if (Model.CanReschedule || Model.CanCancel)
+    {
+        <div class="mc-card mc-appointment-actions" id="mc-appointment-actions">
+            @if (Model.CanReschedule)
+            {
+                <a class="mc-btn mc-btn-secondary" asp-action="Reschedule" asp-route-id="@Model.AppointmentId">Reschedule</a>
+            }
+            @if (Model.CanCancel)
+            {
+                <form asp-action="Cancel" asp-route-id="@Model.AppointmentId" method="post" class="mc-inline-form"
+                      onsubmit="return confirm('Cancel this appointment?');">
+                    <button type="submit" class="mc-btn mc-btn-danger">Cancel appointment</button>
+                </form>
+            }
+        </div>
+    }
+    else if (isChangeable)
+    {
+        <p class="mc-muted" id="mc-change-note">An appointment can be cancelled or rescheduled only more than 24 hours before it starts.</p>
+    }
+</div>
