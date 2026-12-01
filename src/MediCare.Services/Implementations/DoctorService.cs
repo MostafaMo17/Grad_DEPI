@@ -34,6 +34,22 @@ namespace MediCare.Services.Implementations
             }).ToList();
         }
 
+        public async Task<IReadOnlyList<DoctorDto>> GetAllDoctorsAsync()
+        {
+            var doctors = await _doctorRepository.GetAllDoctorsAsync();
+
+            return doctors.Select(d => new DoctorDto
+            {
+                DoctorId = d.DoctorId,
+                FullName = d.User.FullName,
+                Specialization = d.Specialization.Name,
+                LicenseNumber = d.LicenseNumber,
+                ConsultationFee = d.ConsultationFee,
+                ProfileImage = d.ProfileImage,
+                ApprovalStatus = d.ApprovalStatus.ToString()
+            }).ToList();
+        }
+
         public async Task<DoctorDto?> GetDoctorByIdAsync(int doctorId)
         {
             var doctor = await _doctorRepository.GetApprovedByIdAsync(doctorId);

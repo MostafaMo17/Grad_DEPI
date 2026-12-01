@@ -23,6 +23,14 @@ namespace MediCare.API.Controllers
             return Ok(doctors);
         }
 
+        [HttpGet("~/api/v1/admin/doctors")]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> GetAllDoctors()
+        {
+            var doctors = await _doctorService.GetAllDoctorsAsync();
+            return Ok(doctors);
+        }
+
         [HttpGet("{doctorId:int}")]
         public async Task<IActionResult> GetDoctorById(int doctorId)
         {

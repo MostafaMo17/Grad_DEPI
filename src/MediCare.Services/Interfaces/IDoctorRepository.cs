@@ -14,5 +14,6 @@ namespace MediCare.Services.Interfaces
         Task<Doctor?> GetApprovedByIdAsync(int doctorId);
 
         Task<IReadOnlyList<Doctor>> GetApprovedDoctorsAsync();
+        Task<IReadOnlyList<Doctor>> GetAllDoctorsAsync();
     }
 }

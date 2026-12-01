@@ -57,5 +57,14 @@ namespace MediCare.Data.Repositories
                 .Where(d => d.ApprovalStatus == DoctorApprovalStatus.Approved)
                 .ToListAsync();
         }
+
+        public async Task<IReadOnlyList<Doctor>> GetAllDoctorsAsync()
+        {
+            return await _dbContext.Doctors
+                .AsNoTracking()
+                .Include(d => d.Specialization)
+                .Include(d => d.User)
+                .ToListAsync();
+        }
     }
 }
