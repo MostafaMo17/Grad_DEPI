@@ -1,0 +1,53 @@
+﻿@model MediCare.Web.ViewModels.BookingFormViewModel
+@{
+    ViewData["Title"] = "Review Your Booking";
+}
+
+<div class="mc-page">
+    <div class="mc-page-header">
+        <div>
+            <h1 class="mc-page-title">Review Your Booking</h1>
+            <p class="mc-muted">Your request will be sent to the doctor for confirmation.</p>
+        </div>
+    </div>
+
+    <ol class="mc-steps">
+        <li class="mc-step">1. Choose a time</li>
+        <li class="mc-step">2. Your details</li>
+        <li class="mc-step mc-step--active">3. Review and confirm</li>
+    </ol>
+
+    <div class="mc-card mc-booking-summary" id="mc-booking-summary">
+        <dl class="mc-detail-list">
+            <dt>Doctor</dt>
+            <dd>Doctor #@Model.DoctorId</dd>
+
+            <dt>Date &amp; time</dt>
+            <dd>@Model.StartCairoText (Cairo time)</dd>
+
+            <dt>Reason for the visit</dt>
+            <dd>@(string.IsNullOrWhiteSpace(Model.Reason) ? "-" : Model.Reason)</dd>
+
+            <dt>Notes</dt>
+            <dd>@(string.IsNullOrWhiteSpace(Model.Notes) ? "-" : Model.Notes)</dd>
+        </dl>
+    </div>
+
+    <div class="mc-actions">
+        <form asp-action="Details" method="post" class="mc-inline-form">
+            <input type="hidden" name="DoctorId" value="@Model.DoctorId" />
+            <input type="hidden" name="StartUtc" value="@Model.StartUtcText" />
+            <input type="hidden" name="Reason" value="@Model.Reason" />
+            <input type="hidden" name="Notes" value="@Model.Notes" />
+            <button type="submit" class="mc-btn mc-btn-secondary">Back</button>
+        </form>
+
+        <form asp-action="Confirm" method="post" class="mc-inline-form">
+            <input type="hidden" name="DoctorId" value="@Model.DoctorId" />
+            <input type="hidden" name="StartUtc" value="@Model.StartUtcText" />
+            <input type="hidden" name="Reason" value="@Model.Reason" />
+            <input type="hidden" name="Notes" value="@Model.Notes" />
+            <button type="submit" class="mc-btn mc-btn-primary">Confirm booking</button>
+        </form>
+    </div>
+</div>
