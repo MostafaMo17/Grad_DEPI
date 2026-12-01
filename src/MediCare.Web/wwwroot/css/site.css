@@ -1,31 +1,125 @@
+/* === MediCare Theme Variables === */
+:root {
+    --mc-navy: #20233F;
+    --mc-pink: #D96C98;
+    --mc-bg: #FAF8F7;
+    --mc-font: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+
+/* === Base Typography & Page === */
 html {
-  font-size: 14px;
+    position: relative;
+    min-height: 100%;
+    font-size: 14px;
 }
 
 @media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
+    html {
+        font-size: 16px;
+    }
 }
 
 body {
-  margin-bottom: 60px;
+    font-family: var(--mc-font);
+    background-color: var(--mc-bg);
+    color: var(--mc-navy);
+    margin-bottom: 60px;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+.btn:focus,
+.btn:active:focus,
+.btn-link.nav-link:focus,
+.form-control:focus,
+.form-check-input:focus {
+    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+.form-floating > .form-control-plaintext::placeholder,
+.form-floating > .form-control::placeholder {
+    color: var(--bs-secondary-color);
+    text-align: end;
+}
+
+.form-floating > .form-control-plaintext:focus::placeholder,
+.form-floating > .form-control:focus::placeholder {
+    text-align: start;
+}
+
+/* === Header & Navigation === */
+.mc-header {
+    background-color: var(--mc-bg);
+    border-bottom: 1px solid rgba(32, 35, 63, 0.1);
+    padding: 0.85rem 1.5rem;
+}
+
+.mc-nav {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+}
+
+.mc-nav-link {
+    color: var(--mc-navy);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+    .mc-nav-link:hover {
+        color: var(--mc-pink);
+    }
+
+/* === Shared Buttons & Form Fields === */
+.mc-btn {
+    background-color: var(--mc-pink);
+    color: #FFFFFF;
+    border: none;
+    padding: 0.45rem 0.95rem;
+    border-radius: 6px;
+    font-weight: 600;
+}
+
+    .mc-btn:hover {
+        opacity: 0.9;
+    }
+
+.mc-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.mc-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+    .mc-field label {
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+
+    .mc-field input,
+    .mc-field select {
+        padding: 0.55rem 0.75rem;
+        border: 1px solid rgba(32, 35, 63, 0.22);
+        border-radius: 8px;
+        background-color: #FFFFFF;
+    }
+
+        .mc-field input:focus,
+        .mc-field select:focus {
+            outline: none;
+            border-color: var(--mc-pink);
+        }
+
+.mc-field-hint {
+    color: rgba(32, 35, 63, 0.7);
+    font-size: 0.8rem;
+}
+
+.mc-field-error {
+    color: #b02a52;
+    font-size: 0.82rem;
 }
