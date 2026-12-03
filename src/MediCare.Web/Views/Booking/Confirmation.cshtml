@@ -1,0 +1,41 @@
+﻿@model MediCare.Web.Models.Api.AppointmentDto
+@using MediCare.Web.Services
+@{
+    ViewData["Title"] = "Booking Request Sent";
+}
+
+<div class="mc-page">
+    <div class="mc-page-header">
+        <div>
+            <h1 class="mc-page-title">Your Request Was Sent</h1>
+            <p class="mc-muted">The doctor must confirm it. You will get a notification when they answer.</p>
+        </div>
+    </div>
+
+    <div class="mc-card mc-booking-confirmation" id="mc-booking-confirmation">
+        <dl class="mc-detail-list">
+            <dt>Reference</dt>
+            <dd>#@Model.AppointmentId</dd>
+
+            <dt>Status</dt>
+            <dd><span class="@AppointmentDisplay.StatusClass(Model.Status)">@AppointmentDisplay.StatusText(Model.Status)</span></dd>
+
+            <dt>Doctor</dt>
+            <dd>@Model.DoctorName (@Model.SpecializationName)</dd>
+
+            <dt>Location</dt>
+            <dd>@(string.IsNullOrWhiteSpace(Model.Location) ? "-" : Model.Location)</dd>
+
+            <dt>Date &amp; time</dt>
+            <dd>@CairoTime.Format(Model.StartDateTimeUtc) - @CairoTime.FormatTime(Model.EndDateTimeUtc) (Cairo time)</dd>
+
+            <dt>Reason for the visit</dt>
+            <dd>@(string.IsNullOrWhiteSpace(Model.Reason) ? "-" : Model.Reason)</dd>
+        </dl>
+    </div>
+
+    <div class="mc-actions">
+        <a class="mc-btn mc-btn-primary" asp-controller="PatientAppointments" asp-action="Details" asp-route-id="@Model.AppointmentId">View the appointment</a>
+        <a class="mc-btn mc-btn-secondary" asp-controller="PatientAppointments" asp-action="Index">My appointments</a>
+    </div>
+</div>

@@ -12,5 +12,9 @@ namespace MediCare.Services.Interfaces
         Task CommitAsync();
 
         Task RollbackAsync();
+
+        // double booking prevention
+        Task AcquireDoctorLockAsync(int doctorId);
+
     }
 }

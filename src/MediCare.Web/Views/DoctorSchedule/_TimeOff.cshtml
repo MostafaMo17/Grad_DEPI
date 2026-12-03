@@ -1,0 +1,73 @@
+﻿@model MediCare.Web.ViewModels.TimeOffViewModel
+
+<section class="mc-card mc-timeoff" id="mc-timeoff">
+    <div class="mc-page-header">
+        <div>
+            <h2 class="mc-section-title">Time Off</h2>
+            <p class="mc-muted">Days when you are not available. Patients cannot book these days.</p>
+        </div>
+    </div>
+
+    @if (TempData["TimeOffSuccess"] is string timeOffSaved)
+    {
+        <div class="mc-alert mc-alert--success">@timeOffSaved</div>
+    }
+    @if (TempData["TimeOffError"] is string timeOffError)
+    {
+        <div class="mc-alert mc-alert--error">@timeOffError</div>
+    }
+    @if (!string.IsNullOrEmpty(Model.LoadError))
+    {
+        <div class="mc-alert mc-alert--error">@Model.LoadError</div>
+    }
+
+    <form asp-controller="DoctorVacations" asp-action="Create" method="post" class="mc-form mc-timeoff-add">
+        <div class="mc-field">
+            <label class="mc-label" for="mc-timeoff-new-start">From</label>
+            <input type="date" id="mc-timeoff-new-start" name="StartDate" class="mc-input" required />
+        </div>
+        <div class="mc-field">
+            <label class="mc-label" for="mc-timeoff-new-end">To</label>
+            <input type="date" id="mc-timeoff-new-end" name="EndDate" class="mc-input" required />
+        </div>
+        <div class="mc-field">
+            <label class="mc-label" for="mc-timeoff-new-reason">Reason (optional)</label>
+            <input type="text" id="mc-timeoff-new-reason" name="Reason" class="mc-input" maxlength="300" />
+        </div>
+        <button type="submit" class="mc-btn mc-btn-primary">Add Time Off</button>
+    </form>
+
+    @if (Model.Items.Count == 0)
+    {
+        <p class="mc-muted mc-timeoff-empty" id="mc-timeoff-empty">You have no time off planned.</p>
+    }
+    else
+    {
+        <div class="mc-timeoff-list" id="mc-timeoff-list">
+            @foreach (var item in Model.Items)
+            {
+                <div class="mc-timeoff-row">
+                    <form asp-controller="DoctorVacations" asp-action="Update" asp-route-id="@item.VacationId" method="post" class="mc-form mc-timeoff-edit">
+                        <div class="mc-field">
+                            <label class="mc-label" for="mc-timeoff-start-@item.VacationId">From</label>
+                            <input type="date" id="mc-timeoff-start-@item.VacationId" name="StartDate" class="mc-input" value="@item.StartDate.ToString("yyyy-MM-dd")" required />
+                        </div>
+                        <div class="mc-field">
+                            <label class="mc-label" for="mc-timeoff-end-@item.VacationId">To</label>
+                            <input type="date" id="mc-timeoff-end-@item.VacationId" name="EndDate" class="mc-input" value="@item.EndDate.ToString("yyyy-MM-dd")" required />
+                        </div>
+                        <div class="mc-field">
+                            <label class="mc-label" for="mc-timeoff-reason-@item.VacationId">Reason</label>
+                            <input type="text" id="mc-timeoff-reason-@item.VacationId" name="Reason" class="mc-input" maxlength="300" value="@item.Reason" />
+                        </div>
+                        <button type="submit" class="mc-btn mc-btn-secondary">Save</button>
+                    </form>
+                    <form asp-controller="DoctorVacations" asp-action="Delete" asp-route-id="@item.VacationId" method="post" class="mc-timeoff-delete"
+                          onsubmit="return confirm('Delete this time off?');">
+                        <button type="submit" class="mc-btn mc-btn-danger">Delete</button>
+                    </form>
+                </div>
+            }
+        </div>
+    }
+</section>

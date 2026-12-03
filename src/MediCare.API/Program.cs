@@ -1,10 +1,10 @@
-
 using System.Text;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 using MediCare.API.Middleware;
 using MediCare.API.Security;
 using MediCare.API.Services;
+using MediCare.Data.Repositories;
 using MediCare.Data;
 using MediCare.Data.Seeding;
 using MediCare.Services.Enums;
@@ -13,9 +13,16 @@ using MediCare.Services.Interfaces;
 using MediCare.Services.Security;
 using MediCare.Services.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
+using System.Text;
+using System.Text.Json.Serialization;
+using System.Threading.RateLimiting;
+using MediCare.API.Hubs;
+using MediCare.Data.Repositories;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -29,39 +36,50 @@ builder.Services.AddControllers().AddJsonOptions(options =>
 
 #endregion
 
-#region OpenAPI
+#region //  Swagger 
 
-builder.Services.AddOpenApi(options =>
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(options =>
 {
-    options.AddDocumentTransformer((document, context, cancellationToken) =>
+    options.SwaggerDoc("v1", new OpenApiInfo { Title = "MediCare API", Version = "v1" });
+
+    // The token is sent in the header: Authorization: Bearer <token>
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
-        document.Components ??= new OpenApiComponents();
+        Name = "Authorization",
+        In = ParameterLocation.Header,
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        Description = "Log in, then paste the token here (without the word Bearer)."
+    });
 
-        document.Components.SecuritySchemes ??=
-            new Dictionary<string, IOpenApiSecurityScheme>();
-
-        document.Components.SecuritySchemes["Bearer"] =
-            new OpenApiSecurityScheme
-            {
-                Type = SecuritySchemeType.Http,
-                Scheme = "bearer",
-                BearerFormat = "JWT",
-                Description = "Enter your JWT token."
-            };
-
-        document.Security =
-        [
-            new OpenApiSecurityRequirement
-            {
-                [new OpenApiSecuritySchemeReference(
-                    "Bearer", document)] = new List<string>()
-            }
-        ];
-
-        return Task.CompletedTask;
+    // Apply the Bearer scheme to all endpoints 
+    options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
+    {
+        [new OpenApiSecuritySchemeReference("Bearer", document)] = new List<string>()
     });
 });
 
+#endregion
+
+#region // SignalR and CORS
+
+builder.Services.AddSignalR();
+
+// The browser connects to the hub directly
+string[] allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? new string[0];
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("MvcClient", policy =>
+    {
+        policy.WithOrigins(allowedOrigins)
+            .AllowAnyHeader()
+            .AllowAnyMethod()
+            .AllowCredentials();   // SignalR needs this
+    });
+});
 #endregion
 
 #region Database
@@ -79,16 +97,29 @@ builder.Services.AddDataLayer(connectionString);
 
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ITokenService, TokenService>();
-builder.Services.AddScoped<IDoctorService, DoctorService>();
-builder.Services.AddScoped<IMedicalRecordService, MedicalRecordService>();
+builder.Services.AddScoped<INotificationService, NotificationService>();
+builder.Services.AddScoped<IRealTimeNotifier, SignalRNotifier>();
 
-#endregion
+builder.Services.AddScoped<IDoctorScheduleService, DoctorScheduleService>();
+builder.Services.AddScoped<IReportRepository, ReportRepository>();
+builder.Services.AddScoped<IReportService, ReportService>();
+builder.Services.AddScoped<IDoctorVacationService, DoctorVacationService>();
+builder.Services.AddScoped<IAvailabilityService, AvailabilityService>();
+builder.Services.AddScoped<IAppointmentService, AppointmentService>();
+builder.Services.AddHostedService<AppointmentExpirationWorker>();
 
-#region JWT settings
+// MediCare.API/Program.cs
+// under the existing line: builder.Services.AddScoped<IDoctorScheduleService, DoctorScheduleService>();
+builder.Services.AddScoped<IAdminRepository, AdminRepository>();
+builder.Services.AddScoped<IAdminService, AdminService>();
+#region // JWT settings 
+// Jwt:SigningKey is secret (User Secrets locally, environment variable Jwt__SigningKey in hosting)
+
 
 string jwtKey = builder.Configuration["Jwt:SigningKey"]
     ?? string.Empty;
 
+// Stop if the key is missing or too weak
 if (Encoding.UTF8.GetByteCount(jwtKey) < 32)
 {
     throw new InvalidOperationException(
@@ -133,7 +164,11 @@ builder.Services.AddAuthentication(options =>
 
     options.Events = new JwtBearerEvents
     {
-        OnTokenValidated = JwtTokenEvents.OnTokenValidated
+        OnMessageReceived = JwtTokenEvents.OnMessageReceived,
+        OnTokenValidated = JwtTokenEvents.OnTokenValidated,
+        OnChallenge = JwtTokenEvents.OnChallenge,
+        OnForbidden = JwtTokenEvents.OnForbidden
+
     };
 });
 
@@ -143,6 +178,7 @@ builder.Services.AddAuthentication(options =>
 
 builder.Services.AddAuthorization(options =>
 {
+    // [Authorize(Policy = "ApprovedDoctor")]    
     options.AddPolicy("ApprovedDoctor", policy =>
     {
         policy.RequireRole(RoleNames.Doctor);
@@ -155,12 +191,26 @@ builder.Services.AddAuthorization(options =>
 
 #endregion
 
-#region Rate limiting
+#region //  Rate limiting 
+// login policy: at most 10 requests per minute from the same IP address. More requests get HTTP 429
 
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode =
         StatusCodes.Status429TooManyRequests;
+
+    // Return a JSON error body instead of an empty response
+    options.OnRejected = async (context, cancellationToken) =>
+    {
+        ProblemDetails problem = new ProblemDetails();
+        problem.Status = 429;
+        problem.Title = "Too many requests";
+        problem.Detail = "Too many requests. Please wait a minute and try again.";
+        problem.Extensions["traceId"] = context.HttpContext.TraceIdentifier;
+
+        context.HttpContext.Response.StatusCode = 429;
+        await context.HttpContext.Response.WriteAsJsonAsync(problem, cancellationToken);
+    };
 
     options.AddPolicy("login", httpContext =>
         RateLimitPartition.GetFixedWindowLimiter(
@@ -200,13 +250,13 @@ app.UseMiddleware<ExceptionHandlingMiddleware>();
 
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
-
+    app.UseStaticFiles(); // for the test pages in wwwroot/dev/ 
+    //app.MapOpenApi();
+    app.UseSwagger();
     app.UseSwaggerUI(options =>
     {
-        options.SwaggerEndpoint(
-            "/openapi/v1.json",
-            "MediCare API v1");
+        options.SwaggerEndpoint("/swagger/v1/swagger.json", "MediCare API v1");
+        options.EnablePersistAuthorization();   // keep the token after refreshing the page
     });
 }
 
@@ -214,11 +264,14 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseCors("MvcClient");
+
 app.UseRateLimiter();
 
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapHub<NotificationHub>("/hubs/notifications");
 
 app.Run();

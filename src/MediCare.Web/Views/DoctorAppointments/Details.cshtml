@@ -1,0 +1,93 @@
+﻿@model MediCare.Web.Models.Api.AppointmentDto
+@using MediCare.Web.Services
+@{
+    Layout = "_DoctorLayout";
+    ViewData["Title"] = "Appointment Details";
+}
+
+<div class="mc-page">
+    <div class="mc-page-header">
+        <div>
+            <h1 class="mc-page-title">Appointment Details</h1>
+            <p class="mc-muted">Times are shown in Cairo time.</p>
+        </div>
+        <a class="mc-btn mc-btn-secondary" asp-action="Index">Back to list</a>
+    </div>
+
+    @if (TempData["AppointmentSuccess"] is string appointmentSuccess)
+    {
+        <div class="mc-alert mc-alert--success">@appointmentSuccess</div>
+    }
+    @if (TempData["AppointmentError"] is string appointmentError)
+    {
+        <div class="mc-alert mc-alert--error">@appointmentError</div>
+    }
+
+    <div class="mc-card mc-appointment-detail" id="mc-appointment-detail">
+        <dl class="mc-detail-list">
+            <dt>Status</dt>
+            <dd><span class="@AppointmentDisplay.StatusClass(Model.Status)">@AppointmentDisplay.StatusText(Model.Status)</span></dd>
+
+            <dt>Date &amp; time</dt>
+            <dd>@CairoTime.Format(Model.StartDateTimeUtc) - @CairoTime.FormatTime(Model.EndDateTimeUtc)</dd>
+
+            <dt>Patient</dt>
+            <dd>@Model.PatientName</dd>
+
+            <dt>Age</dt>
+            <dd>@(Model.PatientAge.HasValue ? Model.PatientAge.Value.ToString() : "-")</dd>
+
+            <dt>Allergies</dt>
+            <dd>@(string.IsNullOrWhiteSpace(Model.PatientAllergies) ? "None recorded" : Model.PatientAllergies)</dd>
+
+            <dt>Reason for the visit</dt>
+            <dd>@(string.IsNullOrWhiteSpace(Model.Reason) ? "-" : Model.Reason)</dd>
+
+            <dt>Notes</dt>
+            <dd>@(string.IsNullOrWhiteSpace(Model.Notes) ? "-" : Model.Notes)</dd>
+
+            @if (!string.IsNullOrWhiteSpace(Model.RejectionReason))
+            {
+                <dt>Rejection reason</dt>
+                <dd>@Model.RejectionReason</dd>
+            }
+
+            <dt>Requested on</dt>
+            <dd>@CairoTime.Format(Model.CreatedAtUtc)</dd>
+        </dl>
+    </div>
+
+    @if (Model.Status == "Pending")
+    {
+        <div class="mc-card mc-decision" id="mc-decision-pending">
+            <h2 class="mc-section-title">Your decision</h2>
+
+            <form asp-action="Confirm" asp-route-id="@Model.AppointmentId" method="post" class="mc-inline-form">
+                <button type="submit" class="mc-btn mc-btn-primary">Confirm</button>
+            </form>
+
+            <form asp-action="Reject" asp-route-id="@Model.AppointmentId" method="post" class="mc-form mc-reject-form">
+                <div class="mc-field">
+                    <label class="mc-label" for="mc-reject-reason">Reason for rejecting (required)</label>
+                    <textarea id="mc-reject-reason" name="Reason" class="mc-input" rows="3" maxlength="500" required></textarea>
+                </div>
+                <button type="submit" class="mc-btn mc-btn-danger">Reject</button>
+            </form>
+        </div>
+    }
+    else if (Model.Status == "Confirmed")
+    {
+        <div class="mc-card mc-decision" id="mc-decision-confirmed">
+            <h2 class="mc-section-title">After the visit</h2>
+
+            <form asp-action="Complete" asp-route-id="@Model.AppointmentId" method="post" class="mc-inline-form">
+                <button type="submit" class="mc-btn mc-btn-primary">Mark as completed</button>
+            </form>
+
+            <form asp-action="NoShow" asp-route-id="@Model.AppointmentId" method="post" class="mc-inline-form"
+                  onsubmit="return confirm('Mark this appointment as no-show?');">
+                <button type="submit" class="mc-btn mc-btn-danger">Mark as no-show</button>
+            </form>
+        </div>
+    }
+</div>

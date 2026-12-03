@@ -1,0 +1,133 @@
+﻿@model AdminDoctorsViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Doctors";
+    string[] statuses = { "Pending", "Approved", "Rejected", "All" };
+    string Initials(string fullName)
+    {
+        var parts = fullName.Replace("Dr.", string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length == 0) return "?";
+        return parts.Length == 1 ? parts[0].Substring(0, 1).ToUpperInvariant()
+            : (parts[0].Substring(0, 1) + parts[^1].Substring(0, 1)).ToUpperInvariant();
+    }
+}
+
+<div class="ad-header">
+    <div>
+        <h1 class="ad-title">Doctors</h1>
+        <p class="ad-subtitle">Review registrations and approve or reject doctor accounts.</p>
+    </div>
+</div>
+
+<partial name="_AdminAlerts" model="Model.ErrorMessage" />
+
+<div class="ad-toolbar">
+    <div class="ad-tabs" role="tablist">
+        @foreach (var s in statuses)
+        {
+            <a class="ad-tab @(Model.Status == s ? "active" : "")" asp-action="Doctors" asp-route-status="@s" asp-route-search="@Model.Search">@s</a>
+        }
+    </div>
+    <form method="get" asp-action="Doctors" class="ad-search">
+        <input type="hidden" name="status" value="@Model.Status" />
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+        <input name="search" value="@Model.Search" class="ad-input" placeholder="Search by name or email" />
+        <button type="submit" class="ad-btn ad-btn-primary">Search</button>
+    </form>
+</div>
+
+<div class="ad-card">
+    <div class="ad-table-wrap">
+        <table class="ad-table">
+            <thead>
+                <tr>
+                    <th scope="col">Doctor</th>
+                    <th scope="col">Specialization</th>
+                    <th scope="col">License</th>
+                    <th scope="col">Fee</th>
+                    <th scope="col">Status</th>
+                    <th scope="col" class="ad-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Result.Items.Count == 0)
+                {
+                    <tr>
+                        <td colspan="6">
+                            <div class="ad-empty">
+                                <div class="ad-empty-icon"><svg viewBox="0 0 24 24"><path d="M4 21v-1a6 6 0 0 1 6-6h1" /><circle cx="10" cy="7" r="4" /><path d="M17 15v6M14 18h6" /></svg></div>
+                                <strong>No doctors in this list</strong>
+                                Try another status or clear the search.
+                            </div>
+                        </td>
+                    </tr>
+                }
+                @foreach (var doctor in Model.Result.Items)
+                {
+                    <tr>
+                        <td>
+                            <div class="ad-person">
+                                <span class="ad-avatar">@Initials(doctor.FullName)</span>
+                                <div>
+                                    <div class="ad-person-name">@doctor.FullName</div>
+                                    <div class="ad-person-sub">@doctor.Email</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td><span class="ad-chip">@doctor.Specialization</span></td>
+                        <td><span class="ad-mono">@doctor.LicenseNumber</span></td>
+                        <td class="ad-num">@doctor.ConsultationFee.ToString("0.##")</td>
+                        <td>
+                            <span class="ad-pill @(doctor.ApprovalStatus == "Approved" ? "ad-pill-approved" : doctor.ApprovalStatus == "Rejected" ? "ad-pill-rejected" : "ad-pill-pending")">@doctor.ApprovalStatus</span>
+                        </td>
+                        <td>
+                            <div class="ad-actions">
+                                @if (doctor.ApprovalStatus != "Approved")
+                                {
+                                    <form asp-action="ApproveDoctor" method="post">
+                                        <input type="hidden" name="id" value="@doctor.DoctorId" />
+                                        <input type="hidden" name="status" value="@Model.Status" />
+                                        <input type="hidden" name="search" value="@Model.Search" />
+                                        <input type="hidden" name="page" value="@Model.Page" />
+                                        <button type="submit" class="ad-btn ad-btn-primary ad-btn-sm">Approve</button>
+                                    </form>
+                                }
+                                @if (doctor.ApprovalStatus != "Rejected")
+                                {
+                                    <details class="ad-reject">
+                                        <summary class="ad-btn ad-btn-ghost-danger ad-btn-sm">Reject</summary>
+                                        <form asp-action="RejectDoctor" method="post" class="ad-reject-form">
+                                            <input type="hidden" name="id" value="@doctor.DoctorId" />
+                                            <input type="hidden" name="status" value="@Model.Status" />
+                                            <input type="hidden" name="search" value="@Model.Search" />
+                                            <input type="hidden" name="page" value="@Model.Page" />
+                                            <input name="reason" class="ad-input" placeholder="Reason (optional)" maxlength="500" />
+                                            <button type="submit" class="ad-btn ad-btn-ghost-danger ad-btn-sm">Confirm</button>
+                                        </form>
+                                    </details>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@if (Model.TotalPages > 1)
+{
+    <div class="ad-pager">
+        <span>Page @Model.Page of @Model.TotalPages</span>
+        <div class="ad-pager-links">
+            @if (Model.Page > 1)
+            {
+                <a class="ad-btn ad-btn-ghost ad-btn-sm" asp-action="Doctors" asp-route-status="@Model.Status" asp-route-search="@Model.Search" asp-route-page="@(Model.Page - 1)">Previous</a>
+            }
+            @if (Model.Page < Model.TotalPages)
+            {
+                <a class="ad-btn ad-btn-ghost ad-btn-sm" asp-action="Doctors" asp-route-status="@Model.Status" asp-route-search="@Model.Search" asp-route-page="@(Model.Page + 1)">Next</a>
+            }
+        </div>
+    </div>
+}
