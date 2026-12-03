@@ -1,0 +1,189 @@
+﻿@model List<MediCare.Web.Models.Api.PrescriptionApiDto>
+@{
+    ViewData["Title"] = "Prescriptions";
+    int medicalRecordId = ViewBag.MedicalRecordId is int id ? id : 0;
+    MediCare.Web.Models.Api.PrescriptionApiDto? current = ViewBag.CurrentPrescription as MediCare.Web.Models.Api.PrescriptionApiDto;
+    var list = Model ?? new List<MediCare.Web.Models.Api.PrescriptionApiDto>();
+}
+
+<style>
+    .mc-page {
+        background-color: #f8f7fc;
+        border-radius: 16px;
+        padding: 24px;
+        color: #1f1b2d;
+    }
+
+    .mc-card {
+        background: #ffffff;
+        border: 1px solid #ece8f3;
+        border-radius: 14px;
+        box-shadow: 0 2px 10px rgba(45, 26, 46, 0.03);
+    }
+
+    .mc-subcard {
+        background: #faf9fd;
+        border: 1px solid #efecf6;
+        border-radius: 10px;
+    }
+
+    .mc-btn-primary {
+        background-color: #7a2e63;
+        border-color: #7a2e63;
+        color: #ffffff;
+        border-radius: 8px;
+        padding: 8px 16px;
+        font-weight: 500;
+    }
+
+        .mc-btn-primary:hover {
+            background-color: #63224f;
+            border-color: #63224f;
+            color: #ffffff;
+        }
+
+    .mc-btn-ghost {
+        background-color: #ffffff;
+        border: 1px solid #dfd9ec;
+        color: #3a344c;
+        border-radius: 8px;
+        padding: 8px 16px;
+        font-weight: 500;
+    }
+
+        .mc-btn-ghost:hover {
+            background-color: #f5f3fa;
+            color: #1f1b2d;
+        }
+
+    .mc-badge-current {
+        display: inline-block;
+        background-color: #f6e9f2;
+        color: #7a2e63;
+        font-size: 0.72rem;
+        font-weight: 700;
+        padding: 4px 10px;
+        border-radius: 999px;
+    }
+
+    .mc-badge-muted {
+        display: inline-block;
+        background-color: #f2f0f7;
+        color: #5c5670;
+        font-size: 0.72rem;
+        font-weight: 600;
+        padding: 4px 10px;
+        border-radius: 999px;
+    }
+</style>
+
+<div class="mc-page">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+        <div>
+            <div class="text-uppercase fw-semibold mb-1" style="font-size: 0.72rem; letter-spacing: 0.06em; color: #7a2e63;">
+                CLINICAL RECORDS &bull; PRESCRIPTION HISTORY
+            </div>
+            <h2 class="fw-bold mb-1" style="font-size: 1.65rem;">Prescriptions</h2>
+            <p class="text-muted mb-0" style="font-size: 0.9rem;">
+                Medical Record #@medicalRecordId &bull; Issued versions &amp; active prescription
+            </p>
+        </div>
+
+        <div class="d-flex gap-2">
+            <a asp-controller="Home" asp-action="Index" class="btn mc-btn-ghost">Back</a>
+            <a asp-action="Create" asp-route-medicalRecordId="@medicalRecordId" class="btn mc-btn-primary">
+                + New Prescription Version
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success rounded-3">@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger rounded-3">@TempData["Error"]</div>
+    }
+
+    @if (current != null)
+    {
+        <div class="mc-card p-4 mb-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="mc-badge-current">CURRENT VERSION</span>
+                    <h5 class="fw-bold mb-0" style="font-size: 1.05rem;">Version @current.VersionNumber</h5>
+                </div>
+                <a asp-action="Details" asp-route-id="@current.PrescriptionId" class="btn btn-sm mc-btn-ghost">
+                    View Details
+                </a>
+            </div>
+            <p class="text-muted mb-0" style="font-size: 0.88rem;">
+                @(string.IsNullOrWhiteSpace(current.Notes) ? "No clinical notes recorded for this version." : current.Notes)
+            </p>
+        </div>
+    }
+
+    <div class="mc-card p-4">
+        <div class="d-flex justify-content-between align-items-center pb-3 mb-3 border-bottom">
+            <h5 class="fw-bold mb-0" style="font-size: 1.05rem;">All Versions (@list.Count)</h5>
+        </div>
+
+        @if (list.Count == 0)
+        {
+            <div class="mc-subcard p-4 text-center">
+                <p class="text-muted mb-3">No prescriptions found for Medical Record #@medicalRecordId.</p>
+                <a asp-action="Create" asp-route-medicalRecordId="@medicalRecordId" class="btn mc-btn-primary">
+                    Create First Prescription
+                </a>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr class="text-muted" style="font-size: 0.78rem; text-transform: uppercase;">
+                            <th>Version</th>
+                            <th>Prescription ID</th>
+                            <th>Notes</th>
+                            <th>Medications</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in list)
+                        {
+                            bool isCurrent = current != null && current.PrescriptionId == item.PrescriptionId;
+                            <tr>
+                                <td>
+                                    <span class="fw-bold">v@item.VersionNumber</span>
+                                    @if (isCurrent)
+                                    {
+                                        <span class="mc-badge-current ms-1">Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="mc-badge-muted ms-1">History</span>
+                                    }
+                                </td>
+                                <td>#@item.PrescriptionId</td>
+                                <td>
+                                    <span class="text-muted" style="font-size: 0.88rem;">
+                                        @(string.IsNullOrWhiteSpace(item.Notes) ? "-" : item.Notes)
+                                    </span>
+                                </td>
+                                <td>@(item.Items?.Count ?? 0)</td>
+                                <td class="text-end">
+                                    <a asp-action="Details" asp-route-id="@item.PrescriptionId" class="btn btn-sm mc-btn-ghost">
+                                        Details
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

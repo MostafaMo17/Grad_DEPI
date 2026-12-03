@@ -55,6 +55,17 @@ builder.Services.AddHttpClient<AdminApiClient>(client =>
 {
     client.BaseAddress = new Uri(apiBaseUrl);
 }).AddHttpMessageHandler<BearerTokenHandler>();
+
+builder.Services.AddHttpClient<PatientApiClient>(client =>
+{
+    client.BaseAddress = new Uri(apiBaseUrl);
+}).AddHttpMessageHandler<BearerTokenHandler>();
+
+builder.Services.AddHttpClient<PrescriptionApiClient>(client =>
+{
+    client.BaseAddress = new Uri(apiBaseUrl);
+}).AddHttpMessageHandler<BearerTokenHandler>();
+
 // Both the MVC authentication/notifications code and the doctor schedule
 // controller use the same typed API client instance.
 builder.Services.AddTransient<IMediCareApiClient>(serviceProvider =>
