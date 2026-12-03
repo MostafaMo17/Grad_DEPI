@@ -2,151 +2,259 @@
     ViewData["Title"] = "Home";
 }
 
-<div class="mc-role-screen" id="mcRoleScreen">
-    <div class="mc-role-top">
-        <div class="mc-role-brand">
-            <span class="mc-role-brand-dot" aria-hidden="true"></span>
-            <span>MediCare</span>
+<link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+
+<div class="hm-page" id="top">
+
+    <header class="hm-nav">
+        <div class="hm-nav-in">
+            <a class="hm-nav-brand" href="#top" aria-label="MediCare home">
+                <img src="~/Logo-no-bg.png" alt="MediCare" />
+            </a>
+            <nav class="hm-nav-links" aria-label="Main">
+                <a href="#top" class="on">Home</a>
+                <a href="#about">About</a>
+                <a href="#contact">Contact</a>
+            </nav>
+            <div class="hm-nav-cta">
+                <a class="hm-nav-login" asp-controller="Account" asp-action="Login">Login</a>
+                <a class="hm-btn hm-btn-primary hm-btn-sm" asp-controller="Home" asp-action="Roles">Get started</a>
+            </div>
         </div>
-        <div class="mc-role-tagline">
-            CLINIC MANAGEMENT<br />
-            &amp; APPOINTMENT SYSTEM
+    </header>
+
+    <!-- HERO -->
+    <section class="hm-hero">
+        <div class="hm-inner hm-hero-grid">
+            <div class="hm-hero-text">
+                <h1 class="hm-title">Find a doctor and book your visit in minutes.</h1>
+                <p class="hm-sub">MediCare puts patients, doctors and clinic admins in one place. Choose a specialty, pick an open time, and your doctor confirms the booking.</p>
+                <div class="hm-actions">
+                    <a class="hm-btn hm-btn-primary" asp-controller="Home" asp-action="Roles">Get started</a>
+                    <a class="hm-btn hm-btn-light" asp-controller="Account" asp-action="Login">Login</a>
+                </div>
+                <ul class="hm-trust">
+                    <li>
+                        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" /></svg>
+                        Doctors approved by the admin
+                    </li>
+                    <li>
+                        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" /></svg>
+                        Every booking confirmed by the doctor
+                    </li>
+                    <li>
+                        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" /></svg>
+                        Track your booking status online
+                    </li>
+                </ul>
+            </div>
+
+            <div class="hm-demo" aria-label="Booking preview">
+                <div class="hm-demo-head">
+                    <h2>Book an appointment</h2>
+                    <span class="hm-tag">Preview</span>
+                </div>
+
+                <div class="hm-field">
+                    <span class="hm-field-label">Specialty</span>
+                    <div class="hm-chips" id="hmSpecs">
+                        <button type="button" class="on">Cardiology</button>
+                        <button type="button">Pediatrics</button>
+                        <button type="button">Dermatology</button>
+                        <button type="button">General Practice</button>
+                    </div>
+                </div>
+
+                <div class="hm-field">
+                    <span class="hm-field-label">Available times</span>
+                    <div class="hm-slots" id="hmSlots">
+                        <button type="button">09:30 AM</button>
+                        <button type="button" class="on">11:15 AM</button>
+                        <button type="button">02:00 PM</button>
+                        <button type="button">03:45 PM</button>
+                        <button type="button">04:30 PM</button>
+                        <button type="button">05:15 PM</button>
+                    </div>
+                </div>
+
+                <p class="hm-demo-note">The appointment is confirmed once the doctor accepts it.</p>
+                <a class="hm-demo-btn" asp-controller="Home" asp-action="Roles">Book <span id="hmPicked">11:15 AM</span></a>
+            </div>
         </div>
-    </div>
+    </section>
 
-    <div class="mc-role-hero-wrap">
-        <h1 class="mc-role-title">
-            One line<br />
-            of <span class="mc-role-accent">care.</span>
-        </h1>
-
-        <div class="mc-role-path-label" id="mcRolePathAnchor">
-            <span class="mc-role-path-halo" id="mcRolePathHalo" aria-hidden="true">
-                <span class="mc-role-path-core"></span>
-            </span>
-            <span>CHOOSE YOUR PATH</span>
+    <!-- FEATURES -->
+    <section class="hm-features">
+        <div class="hm-inner hm-split">
+            <div class="hm-split-head">
+                <h2>Everything a visit needs, and nothing it doesn't.</h2>
+                <p>No phone calls and no waiting for a callback. You see what is open and book it yourself.</p>
+            </div>
+            <ul class="hm-rows">
+                <li>
+                    <span class="hm-icon">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l5 5" /></svg>
+                    </span>
+                    <div>
+                        <h3>Find the right specialist</h3>
+                        <p>Search doctors by specialty and read their details before you book.</p>
+                    </div>
+                </li>
+                <li>
+                    <span class="hm-icon">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 7v5l3.5 2" /></svg>
+                    </span>
+                    <div>
+                        <h3>See real availability</h3>
+                        <p>Open slots come straight from each doctor's schedule, so you pick what fits your day.</p>
+                    </div>
+                </li>
+                <li>
+                    <span class="hm-icon">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4" /></svg>
+                    </span>
+                    <div>
+                        <h3>Follow every appointment</h3>
+                        <p>Check whether your booking is pending, confirmed or rejected from your account.</p>
+                    </div>
+                </li>
+            </ul>
         </div>
-    </div>
+    </section>
 
-    <svg class="mc-role-connectors" id="mcRoleConnectors" aria-hidden="true">
-        <path class="mc-connector-navy" id="mcPathTop" d="M 0 0"></path>
-        <path class="mc-connector-navy" id="mcPathPatient" d="M 0 0"></path>
-        <path class="mc-connector-pink" id="mcPathDoctor" d="M 0 0"></path>
-    </svg>
+    <!-- HOW IT WORKS -->
+    <section class="hm-how">
+        <div class="hm-inner">
+            <h2 class="hm-h2">Book in three steps</h2>
+            <ol class="hm-steps">
+                <li><b>1</b><h3>Choose a specialty</h3><p>Start with what you need.</p></li>
+                <li><b>2</b><h3>Pick a time</h3><p>Select any open slot.</p></li>
+                <li><b>3</b><h3>Get confirmed</h3><p>The doctor accepts and you're set.</p></li>
+            </ol>
+        </div>
+    </section>
 
-    <div class="mc-role-cards">
-        <section class="mc-role-card mc-role-card--patient" aria-labelledby="mc-role-patient-title">
-            <div class="mc-role-card-inner">
-                <span class="mc-role-ring mc-role-ring--navy" id="mcPatientRing" aria-hidden="true"></span>
-                <div class="mc-role-card-content">
-                    <div class="mc-role-card-eyebrow">01 &mdash; FOR PATIENTS</div>
-                    <h2 id="mc-role-patient-title" class="mc-role-card-title">Patient</h2>
-                    <p class="mc-role-card-desc">Create an account or sign in.</p>
-                    <a class="mc-role-btn mc-role-btn--patient" asp-controller="Account" asp-action="RegisterPatient">
-                        Continue as patient &rarr;
-                    </a>
+    <!-- SPECIALTIES -->
+    <section class="hm-spec">
+        <div class="hm-inner">
+            <h2 class="hm-h2">Specialties</h2>
+            <ul class="hm-spec-list">
+                <li><strong>Cardiology</strong><span>Heart and blood pressure</span></li>
+                <li><strong>Neurology</strong><span>Brain, nerves and headaches</span></li>
+                <li><strong>Pediatrics</strong><span>Care for children</span></li>
+                <li><strong>Dermatology</strong><span>Skin, hair and nails</span></li>
+                <li><strong>Orthopedics</strong><span>Bones, joints and muscles</span></li>
+                <li><strong>General Practice</strong><span>First visits and check-ups</span></li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="hm-about" id="about">
+        <div class="hm-inner hm-about-grid">
+            <div>
+                <h2 class="hm-h2">One system for everyone in the clinic</h2>
+                <p>MediCare covers the whole appointment cycle in one web app. A patient looks for a doctor, picks an open slot and books it. The doctor sees the request and accepts or rejects it. The admin follows the clinic through reports and statistics.</p>
+                <p>It is a graduation project, built as a web app on top of its own API, so every screen works with the same live data.</p>
+            </div>
+            <div class="hm-roles">
+                <div class="hm-role">
+                    <h3>Patients</h3>
+                    <ul>
+                        <li>Browse doctors by specialty</li>
+                        <li>See each doctor's open times</li>
+                        <li>Book and follow your appointment</li>
+                    </ul>
+                </div>
+                <div class="hm-role">
+                    <h3>Doctors</h3>
+                    <ul>
+                        <li>Set a weekly clinic schedule</li>
+                        <li>Add vacations and days off</li>
+                        <li>Accept or reject booking requests</li>
+                    </ul>
+                </div>
+                <div class="hm-role">
+                    <h3>Admins</h3>
+                    <ul>
+                        <li>Manage doctors and accounts</li>
+                        <li>Clinic overview dashboard</li>
+                        <li>Reports and statistics</li>
+                    </ul>
                 </div>
             </div>
-        </section>
+        </div>
+    </section>
 
-        <section class="mc-role-card mc-role-card--doctor" aria-labelledby="mc-role-doctor-title">
-            <div class="mc-role-card-inner">
-                <span class="mc-role-ring mc-role-ring--pink" id="mcDoctorRing" aria-hidden="true"></span>
-                <div class="mc-role-card-content">
-                    <div class="mc-role-card-eyebrow mc-role-card-eyebrow--light">02 &mdash; FOR DOCTORS</div>
-                    <h2 id="mc-role-doctor-title" class="mc-role-card-title mc-role-card-title--light">Doctor</h2>
-                    <p class="mc-role-card-desc mc-role-card-desc--light">Sign in with your existing account.</p>
-                    <a class="mc-role-btn mc-role-btn--doctor" asp-controller="Account" asp-action="Login">
-                        Continue as doctor &rarr;
-                    </a>
-                </div>
+    <!-- TECH -->
+    <section class="hm-tech">
+        <div class="hm-inner">
+            <h2 class="hm-h2">How it's built</h2>
+            <dl class="hm-tech-grid">
+                <div><dt>Web (MVC)</dt><dd>ASP.NET MVC front end used by every role</dd></div>
+                <div><dt>REST API</dt><dd>ASP.NET API with JWT sign-in and role-based access</dd></div>
+                <div><dt>Services</dt><dd>Business logic, DTOs and interfaces kept separate</dd></div>
+                <div><dt>Data</dt><dd>Entity Framework Core, SQL Server and migrations</dd></div>
+            </dl>
+        </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section class="hm-contact" id="contact">
+        <div class="hm-inner hm-contact-in">
+            <h2 class="hm-h2">Questions about MediCare?</h2>
+            <p>MediCare is a graduation project built by a team of students. If you want to know more about how it works or how it was built, contact the project team.</p>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="hm-cta-band">
+        <div class="hm-inner hm-cta">
+            <div>
+                <h2>Ready to book your first visit?</h2>
+                <p>Create your account in a minute.</p>
             </div>
-        </section>
-    </div>
+            <a class="hm-btn hm-btn-white" asp-controller="Home" asp-action="Roles">Get started</a>
+        </div>
+    </section>
 </div>
 
-@section Scripts {
-    <script>
-        (function () {
-            const screen = document.getElementById("mcRoleScreen");
-            const halo = document.getElementById("mcRolePathHalo");
-            const patientRing = document.getElementById("mcPatientRing");
-            const doctorRing = document.getElementById("mcDoctorRing");
-            const pathTop = document.getElementById("mcPathTop");
-            const pathPatient = document.getElementById("mcPathPatient");
-            const pathDoctor = document.getElementById("mcPathDoctor");
-            const svg = document.getElementById("mcRoleConnectors");
+<script>
+    (function () {
+        function pick(groupId, onPick) {
+            var btns = document.querySelectorAll('#' + groupId + ' button');
+            btns.forEach(function (b) {
+                b.addEventListener('click', function () {
+                    btns.forEach(function (x) { x.classList.remove('on'); });
+                    b.classList.add('on');
+                    if (onPick) { onPick(b); }
+                });
+            });
+        }
 
-            if (!screen || !halo || !patientRing || !doctorRing || !pathTop || !pathPatient || !pathDoctor || !svg) {
-                return;
-            }
+        var picked = document.getElementById('hmPicked');
+        pick('hmSlots', function (b) { if (picked) { picked.textContent = b.textContent; } });
+        pick('hmSpecs');
 
-            function drawConnectors() {
-                if (window.innerWidth <= 900) {
-                    pathTop.setAttribute("d", "M 0 0");
-                    pathPatient.setAttribute("d", "M 0 0");
-                    pathDoctor.setAttribute("d", "M 0 0");
-                    return;
-                }
+        // Highlight the nav link of the section in view
+        var links = document.querySelectorAll('.hm-nav-links a');
+        function setActive(id) {
+            links.forEach(function (l) {
+                l.classList.toggle('on', l.getAttribute('href') === '#' + id);
+            });
+        }
+        links.forEach(function (l) {
+            l.addEventListener('click', function () { setActive(l.getAttribute('href').slice(1)); });
+        });
 
-                const sRect = screen.getBoundingClientRect();
-                const hRect = halo.getBoundingClientRect();
-                const pRect = patientRing.getBoundingClientRect();
-                const dRect = doctorRing.getBoundingClientRect();
-
-                svg.setAttribute("viewBox", `0 0 ${sRect.width} ${sRect.height}`);
-                svg.style.width = `${sRect.width}px`;
-                svg.style.height = `${sRect.height}px`;
-
-                // Center of CHOOSE YOUR PATH pink halo
-                const hubX = hRect.left - sRect.left + (hRect.width / 2);
-                const hubY = hRect.top - sRect.top + (hRect.height / 2);
-
-                // Heartbeat notch above hub
-                const beatTopY = Math.max(85, hubY - 170);
-                const dTop = [
-                    `M ${hubX} 0`,
-                    `L ${hubX} ${beatTopY}`,
-                    `L ${hubX - 28} ${beatTopY + 26}`,
-                    `L ${hubX + 22} ${beatTopY + 64}`,
-                    `L ${hubX} ${beatTopY + 86}`,
-                    `L ${hubX} ${hubY}`
-                ].join(" ");
-                pathTop.setAttribute("d", dTop);
-
-                // Patient ring target (top of ring so line meets cleanly)
-                const pX = pRect.left - sRect.left + (pRect.width / 2);
-                const pY = pRect.top - sRect.top + 1;
-
-                const pCtrl1X = hubX;
-                const pCtrl1Y = hubY + ((pY - hubY) * 0.52);
-                const pCtrl2X = pX;
-                const pCtrl2Y = hubY + ((pY - hubY) * 0.25);
-
-                const dPatient = [
-                    `M ${hubX} ${hubY}`,
-                    `C ${pCtrl1X} ${pCtrl1Y}, ${pCtrl2X} ${pCtrl2Y}, ${pX} ${pY}`
-                ].join(" ");
-                pathPatient.setAttribute("d", dPatient);
-
-                // Doctor ring target (top of ring so line meets cleanly)
-                const dX = dRect.left - sRect.left + (dRect.width / 2);
-                const dY = dRect.top - sRect.top + 1;
-
-                const dDoctor = [
-                    `M ${hubX} ${hubY}`,
-                    `C ${hubX} ${hubY + 85}, ${dX} ${hubY + 75}, ${dX} ${dY}`
-                ].join(" ");
-                pathDoctor.setAttribute("d", dDoctor);
-            }
-
-            window.addEventListener("load", drawConnectors);
-            window.addEventListener("resize", drawConnectors);
-            if (document.fonts && document.fonts.ready) {
-                document.fonts.ready.then(drawConnectors);
-            }
-            setTimeout(drawConnectors, 50);
-            setTimeout(drawConnectors, 250);
-        })();
-    </script>
-}
+        if ('IntersectionObserver' in window) {
+            var io = new IntersectionObserver(function (entries) {
+                entries.forEach(function (e) { if (e.isIntersecting) { setActive(e.target.id); } });
+            }, { rootMargin: '-45% 0px -50% 0px' });
+            ['top', 'about', 'contact'].forEach(function (id) {
+                var el = document.getElementById(id);
+                if (el) { io.observe(el); }
+            });
+        }
+    })();
+</script>
