@@ -1,7 +1,8 @@
-﻿using MediCare.Services.Entities;
+﻿
+using MediCare.Services.Entities;
+using MediCare.Services.Enums;
 using MediCare.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
-
 
 namespace MediCare.Data.Repositories
 {

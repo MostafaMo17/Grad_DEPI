@@ -71,6 +71,25 @@ builder.Services.AddHttpClient<AppointmentApiClient>(client =>
 builder.Services.AddTransient<IMediCareApiClient>(serviceProvider =>
     serviceProvider.GetRequiredService<MediCareApiClient>());
 
+// Session Configuration
+builder.Services.AddDistributedMemoryCache();
+
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromMinutes(30);
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+});
+
+// API HttpClient
+builder.Services.AddHttpClient("MediCareAPI", client =>
+{
+    client.BaseAddress = new Uri("https://localhost:7285/");
+});
+
+// Doctors API Client
+builder.Services.AddScoped<MediCare.Web.Services.DoctorsApiClient>();
+
 var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())

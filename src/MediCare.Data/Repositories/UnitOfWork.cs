@@ -1,4 +1,7 @@
-﻿using MediCare.Services.Exceptions;
+using MediCare.Services.Interfaces;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
+using MediCare.Services.Exceptions;
 using MediCare.Services.Interfaces;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
@@ -10,8 +13,6 @@ using System.Text;
 
 namespace MediCare.Data.Repositories
 {
-    // Uses the same AppDbContext (one per request) as Identity UserManager
-    // so everything they save inside the transaction is committed or rolled back together.
     public class UnitOfWork : IUnitOfWork
     {
         private readonly AppDbContext _dbContext;
@@ -46,6 +47,10 @@ namespace MediCare.Data.Repositories
                 _transaction = null;
             }
         }
+
+        public async Task<int> SaveChangesAsync()
+        {
+            return await _dbContext.SaveChangesAsync();
         // sp_getapplock with LockOwner 
         public async Task AcquireDoctorLockAsync(int doctorId)
         {
