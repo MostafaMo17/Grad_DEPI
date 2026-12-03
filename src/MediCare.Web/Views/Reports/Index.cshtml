@@ -1,0 +1,108 @@
+﻿@using System.Text.Json
+@model ReportsViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Reports";
+    string statusLabels = JsonSerializer.Serialize(Model.ByStatus.Select(x => x.Label));
+    string statusData = JsonSerializer.Serialize(Model.ByStatus.Select(x => x.Count));
+    string dailyLabels = JsonSerializer.Serialize(Model.Daily.Select(x => x.Label));
+    string dailyData = JsonSerializer.Serialize(Model.Daily.Select(x => x.Count));
+    string specLabels = JsonSerializer.Serialize(Model.DoctorsPerSpecialization.Select(x => x.Label));
+    string specData = JsonSerializer.Serialize(Model.DoctorsPerSpecialization.Select(x => x.Count));
+}
+
+<div class="ad-header">
+    <div>
+        <h1 class="ad-title">Reports &amp; statistics</h1>
+        <p class="ad-subtitle">A quick look at doctors, patients and appointments.</p>
+    </div>
+    <form method="get" asp-action="Index">
+        <select name="days" class="ad-input" onchange="this.form.submit()" aria-label="Period">
+            <option value="7" selected="@(Model.Days == 7)">Last 7 days</option>
+            <option value="30" selected="@(Model.Days == 30)">Last 30 days</option>
+            <option value="90" selected="@(Model.Days == 90)">Last 90 days</option>
+        </select>
+    </form>
+</div>
+
+<partial name="_AdminAlerts" model="Model.ErrorMessage" />
+
+<div class="rp-grid-4">
+    <div class="ad-card rp-stat"><span>Doctors</span><strong>@Model.Summary.TotalDoctors</strong></div>
+    <div class="ad-card rp-stat"><span>Patients</span><strong>@Model.Summary.TotalPatients</strong></div>
+    <div class="ad-card rp-stat"><span>All appointments</span><strong>@Model.Summary.TotalAppointments</strong></div>
+    <div class="ad-card rp-stat"><span>Today</span><strong>@Model.Summary.TodayAppointments</strong></div>
+</div>
+
+<div class="rp-grid-2">
+    <div class="ad-card rp-chart">
+        <h2>Appointments per day</h2>
+        <canvas id="dailyChart"></canvas>
+    </div>
+    <div class="ad-card rp-chart">
+        <h2>Appointments by status</h2>
+        <canvas id="statusChart"></canvas>
+    </div>
+</div>
+
+<div class="rp-grid-2">
+    <div class="ad-card rp-chart">
+        <h2>Doctors per specialization</h2>
+        <canvas id="specChart"></canvas>
+    </div>
+    <div class="ad-card rp-chart">
+        <h2>Top doctors (completed)</h2>
+        <table class="ad-table">
+            <thead>
+                <tr>
+                    <th scope="col">Doctor</th>
+                    <th scope="col">Specialization</th>
+                    <th scope="col" class="ad-right">Completed</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var d in Model.TopDoctors)
+                {
+                    <tr>
+                        <td>@d.DoctorName</td>
+                        <td>@d.Specialization</td>
+                        <td class="ad-right">@d.CompletedAppointments</td>
+                    </tr>
+                }
+                @if (!Model.TopDoctors.Any())
+                {
+                    <tr><td colspan="3">No completed appointments yet.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+    <script>
+        const berry = '#9a3963', navy = '#1f2140';
+        const palette = ['#9a3963', '#1f2140', '#0f8a5f', '#a86a0a', '#c0334d', '#6f6d8a'];
+
+        new Chart(document.getElementById('dailyChart'), {
+            type: 'line',
+            data: { labels: @Html.Raw(dailyLabels),
+                    datasets: [{ label: 'Appointments', data: @Html.Raw(dailyData),
+                                 borderColor: berry, backgroundColor: 'rgba(154,57,99,.12)', fill: true, tension: .3 }] },
+            options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+        });
+
+        new Chart(document.getElementById('statusChart'), {
+            type: 'doughnut',
+            data: { labels: @Html.Raw(statusLabels),
+                    datasets: [{ data: @Html.Raw(statusData), backgroundColor: palette }] }
+        });
+
+        new Chart(document.getElementById('specChart'), {
+            type: 'bar',
+            data: { labels: @Html.Raw(specLabels),
+                    datasets: [{ label: 'Doctors', data: @Html.Raw(specData), backgroundColor: navy }] },
+            options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+        });
+    </script>
+}

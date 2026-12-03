@@ -49,9 +49,13 @@ builder.Services.AddHttpClient<MediCareApiClient>(client =>
     client.BaseAddress = new Uri(apiBaseUrl);
 }).AddHttpMessageHandler<BearerTokenHandler>();
 
-// MediCare.Web/Program.cs
-// under the existing AddHttpClient<MediCareApiClient> block
 builder.Services.AddHttpClient<AdminApiClient>(client =>
+{
+    client.BaseAddress = new Uri(apiBaseUrl);
+}).AddHttpMessageHandler<BearerTokenHandler>();
+
+//Reports API
+builder.Services.AddHttpClient<ReportsApiClient>(client =>
 {
     client.BaseAddress = new Uri(apiBaseUrl);
 }).AddHttpMessageHandler<BearerTokenHandler>();
