@@ -3,104 +3,93 @@
     ViewData["Title"] = "Register as a doctor";
 }
 
-<div class="mc-auth-screen mc-auth-screen--doctor">
-    <div class="mc-auth-main">
-        <div class="mc-auth-top">
-            <a asp-action="Login" class="mc-back-link">← BACK TO LOGIN</a>
+<div class="pt-screen pt-doctor">
+    <section class="pt-hero">
+        <div class="pt-top">
+            <span class="pt-brand"><i></i>MediCare</span>
+            <a class="pt-back" asp-action="Login" asp-route-role="doctor">&larr; BACK TO LOGIN</a>
         </div>
 
-        <div class="mc-auth-grid">
-            <div class="mc-auth-hero">
-                <h1 class="mc-auth-title">
-                    Begin your<br />
-                    <span class="mc-auth-line-center"><span class="mc-auth-accent">practice.</span></span>
-                </h1>
-                <p class="mc-auth-lead">Set up your doctor profile to manage appointments, review patient visits, and organize clinical care.</p>
-                <div class="mc-standalone-accent" aria-hidden="true">
-                    <span class="mc-standalone-dot"></span>
-                    <span class="mc-standalone-line"></span>
-                </div>
-            </div>
+        <div class="pt-eyebrow">NEW DOCTOR</div>
+        <h1 class="pt-title">Join as a doctor.</h1>
+        <p class="pt-lead">The clinic admin reviews every doctor account before it goes live.</p>
+        <ul class="pt-points">
+            <li>Weekly schedule</li>
+            <li>Patient visits</li>
+            <li>Time off in one tap</li>
+        </ul>
+    </section>
 
-            <div class="mc-auth-panel">
-                <div class="mc-auth-eyebrow">
-                    <span class="mc-auth-dot"></span>
-                    <span>DOCTOR REGISTRATION</span>
-                </div>
+    <section class="pt-main">
+        <div class="pt-card">
+            <h2>Your details</h2>
+            <p class="pt-sub">Your account will be reviewed by the clinic admin before you can use the doctor pages.</p>
 
-                <h2 class="mc-auth-heading">Register as a doctor.</h2>
-                <p class="mc-auth-subnote">Your account will be reviewed by the clinic admin before you can use the doctor pages.</p>
+            <form asp-action="RegisterDoctor" method="post">
+                <div class="mc-alert mc-alert--error" asp-validation-summary="ModelOnly"></div>
 
-                <form class="mc-form mc-auth-form" asp-action="RegisterDoctor" method="post">
-                    <div class="mc-alert mc-alert--error" asp-validation-summary="ModelOnly"></div>
-
-                    <div class="mc-auth-fields-grid">
-                        <div class="mc-field mc-underline-field">
-                            <label asp-for="FullName"></label>
-                            <input asp-for="FullName" placeholder="Dr. Full name" />
-                            <span class="mc-field-error" asp-validation-for="FullName"></span>
-                        </div>
-
-                        <div class="mc-field mc-underline-field">
-                            <label asp-for="Email"></label>
-                            <input asp-for="Email" autocomplete="username" placeholder="doctor@email.com" />
-                            <span class="mc-field-error" asp-validation-for="Email"></span>
-                        </div>
-
-                        <div class="mc-field mc-underline-field">
-                            <label asp-for="PhoneNumber"></label>
-                            <input asp-for="PhoneNumber" placeholder="Your phone number" />
-                            <span class="mc-field-error" asp-validation-for="PhoneNumber"></span>
-                        </div>
-
-                        <div class="mc-field mc-underline-field">
-                            <label asp-for="SpecializationId"></label>
-                            <select asp-for="SpecializationId" asp-items="SpecializationList.GetItems()">
-                                <option value="0">Select</option>
-                            </select>
-                            <span class="mc-field-error" asp-validation-for="SpecializationId"></span>
-                        </div>
-
-                        <div class="mc-field mc-underline-field">
-                            <label asp-for="LicenseNumber"></label>
-                            <input asp-for="LicenseNumber" placeholder="Medical license number" />
-                            <span class="mc-field-error" asp-validation-for="LicenseNumber"></span>
-                        </div>
-
-                        <div class="mc-field mc-underline-field">
-                            <label asp-for="ConsultationFee"></label>
-                            <input asp-for="ConsultationFee" placeholder="Consultation fee" />
-                            <span class="mc-field-error" asp-validation-for="ConsultationFee"></span>
-                        </div>
-
-                        <div class="mc-field mc-underline-field">
-                            <label asp-for="Password"></label>
-                            <input asp-for="Password" autocomplete="new-password" placeholder="Create a password" />
-                            <span class="mc-field-hint">At least 6 characters with an uppercase letter, a lowercase letter, a digit and a symbol.</span>
-                            <span class="mc-field-error" asp-validation-for="Password"></span>
-                        </div>
-
-                        <div class="mc-field mc-underline-field">
-                            <label asp-for="ConfirmPassword"></label>
-                            <input asp-for="ConfirmPassword" autocomplete="new-password" placeholder="Repeat password" />
-                            <span class="mc-field-error" asp-validation-for="ConfirmPassword"></span>
-                        </div>
+                <div class="pt-grid">
+                    <div class="pt-field">
+                        <label asp-for="FullName"></label>
+                        <input asp-for="FullName" placeholder="Dr. Full name" />
+                        <span class="mc-field-error" asp-validation-for="FullName"></span>
                     </div>
 
-                    <div class="mc-auth-actions">
-                        <button type="submit" class="mc-btn mc-signin-btn">Create account →</button>
-                        <span class="mc-auth-switch">
-                            Already registered? <a asp-action="Login">Sign in</a>
-                        </span>
+                    <div class="pt-field">
+                        <label asp-for="Email"></label>
+                        <input asp-for="Email" autocomplete="username" placeholder="doctor@email.com" />
+                        <span class="mc-field-error" asp-validation-for="Email"></span>
                     </div>
-                </form>
 
-                <p class="mc-auth-note">DOCTOR ACCOUNTS REQUIRE ADMIN APPROVAL BEFORE ACCESSING PORTAL TOOLS.</p>
-            </div>
+                    <div class="pt-field">
+                        <label asp-for="PhoneNumber"></label>
+                        <input asp-for="PhoneNumber" placeholder="Your phone number" />
+                        <span class="mc-field-error" asp-validation-for="PhoneNumber"></span>
+                    </div>
+
+                    <div class="pt-field">
+                        <label asp-for="SpecializationId"></label>
+                        <select asp-for="SpecializationId" asp-items="SpecializationList.GetItems()">
+                            <option value="0">Select</option>
+                        </select>
+                        <span class="mc-field-error" asp-validation-for="SpecializationId"></span>
+                    </div>
+
+                    <div class="pt-field">
+                        <label asp-for="LicenseNumber"></label>
+                        <input asp-for="LicenseNumber" placeholder="Medical license number" />
+                        <span class="mc-field-error" asp-validation-for="LicenseNumber"></span>
+                    </div>
+
+                    <div class="pt-field">
+                        <label asp-for="ConsultationFee"></label>
+                        <input asp-for="ConsultationFee" placeholder="Consultation fee" />
+                        <span class="mc-field-error" asp-validation-for="ConsultationFee"></span>
+                    </div>
+
+                    <div class="pt-field">
+                        <label asp-for="Password"></label>
+                        <input asp-for="Password" autocomplete="new-password" placeholder="Create a password" />
+                        <span class="mc-field-hint">At least 6 characters with an uppercase letter, a lowercase letter, a digit and a symbol.</span>
+                        <span class="mc-field-error" asp-validation-for="Password"></span>
+                    </div>
+
+                    <div class="pt-field">
+                        <label asp-for="ConfirmPassword"></label>
+                        <input asp-for="ConfirmPassword" autocomplete="new-password" placeholder="Repeat password" />
+                        <span class="mc-field-error" asp-validation-for="ConfirmPassword"></span>
+                    </div>
+                </div>
+
+                <div class="pt-actions">
+                    <button type="submit" class="pt-btn">Create account &rarr;</button>
+                    <span class="pt-switch">Already registered? <a asp-action="Login" asp-route-role="doctor">Sign in</a></span>
+                </div>
+            </form>
+
+            <p class="pt-note">Doctor accounts require admin approval before accessing portal tools.</p>
         </div>
-    </div>
-
-    <aside class="mc-login-rail" aria-hidden="true">MEDICARE DOCTOR PORTAL</aside>
+    </section>
 </div>
 
 @section Scripts {
