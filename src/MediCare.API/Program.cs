@@ -1,11 +1,12 @@
+using MediCare.API.Hubs;
 using System.Text;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 using MediCare.API.Middleware;
 using MediCare.API.Security;
 using MediCare.API.Services;
-using MediCare.Data.Repositories;
 using MediCare.Data;
+using MediCare.Data.Repositories;
 using MediCare.Data.Seeding;
 using MediCare.Services.Enums;
 using MediCare.Services.Implementations;
@@ -20,9 +21,6 @@ using Microsoft.OpenApi;
 using System.Text;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
-using MediCare.API.Hubs;
-using MediCare.Data.Repositories;
-
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -43,7 +41,6 @@ builder.Services.AddSwaggerGen(options =>
 {
     options.SwaggerDoc("v1", new OpenApiInfo { Title = "MediCare API", Version = "v1" });
 
-    // The token is sent in the header: Authorization: Bearer <token>
     options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
         Name = "Authorization",
@@ -54,7 +51,6 @@ builder.Services.AddSwaggerGen(options =>
         Description = "Log in, then paste the token here (without the word Bearer)."
     });
 
-    // Apply the Bearer scheme to all endpoints 
     options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
     {
         [new OpenApiSecuritySchemeReference("Bearer", document)] = new List<string>()
@@ -67,7 +63,6 @@ builder.Services.AddSwaggerGen(options =>
 
 builder.Services.AddSignalR();
 
-// The browser connects to the hub directly
 string[] allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? new string[0];
 
 builder.Services.AddCors(options =>
@@ -77,7 +72,7 @@ builder.Services.AddCors(options =>
         policy.WithOrigins(allowedOrigins)
             .AllowAnyHeader()
             .AllowAnyMethod()
-            .AllowCredentials();   // SignalR needs this
+            .AllowCredentials();
     });
 });
 #endregion
@@ -108,8 +103,6 @@ builder.Services.AddScoped<IAvailabilityService, AvailabilityService>();
 builder.Services.AddScoped<IAppointmentService, AppointmentService>();
 builder.Services.AddHostedService<AppointmentExpirationWorker>();
 
-// MediCare.API/Program.cs
-// under the existing line: builder.Services.AddScoped<IDoctorScheduleService, DoctorScheduleService>();
 builder.Services.AddScoped<IAdminRepository, AdminRepository>();
 builder.Services.AddScoped<IAdminService, AdminService>();
 #endregion
@@ -117,11 +110,14 @@ builder.Services.AddScoped<IAdminService, AdminService>();
 #region // JWT settings 
 // Jwt:SigningKey is secret (User Secrets locally, environment variable Jwt__SigningKey in hosting)
 
+builder.Services.AddScoped<IPatientService, PatientService>();
+builder.Services.AddScoped<IPrescriptionService, PrescriptionService>();
+
+#region // JWT settings 
 
 string jwtKey = builder.Configuration["Jwt:SigningKey"]
     ?? string.Empty;
 
-// Stop if the key is missing or too weak
 if (Encoding.UTF8.GetByteCount(jwtKey) < 32)
 {
     throw new InvalidOperationException(
@@ -170,7 +166,6 @@ builder.Services.AddAuthentication(options =>
         OnTokenValidated = JwtTokenEvents.OnTokenValidated,
         OnChallenge = JwtTokenEvents.OnChallenge,
         OnForbidden = JwtTokenEvents.OnForbidden
-
     };
 });
 
@@ -180,7 +175,6 @@ builder.Services.AddAuthentication(options =>
 
 builder.Services.AddAuthorization(options =>
 {
-    // [Authorize(Policy = "ApprovedDoctor")]    
     options.AddPolicy("ApprovedDoctor", policy =>
     {
         policy.RequireRole(RoleNames.Doctor);
@@ -194,14 +188,12 @@ builder.Services.AddAuthorization(options =>
 #endregion
 
 #region //  Rate limiting 
-// login policy: at most 10 requests per minute from the same IP address. More requests get HTTP 429
 
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode =
         StatusCodes.Status429TooManyRequests;
 
-    // Return a JSON error body instead of an empty response
     options.OnRejected = async (context, cancellationToken) =>
     {
         ProblemDetails problem = new ProblemDetails();
@@ -252,13 +244,12 @@ app.UseMiddleware<ExceptionHandlingMiddleware>();
 
 if (app.Environment.IsDevelopment())
 {
-    app.UseStaticFiles(); // for the test pages in wwwroot/dev/ 
-    //app.MapOpenApi();
+    app.UseStaticFiles();
     app.UseSwagger();
     app.UseSwaggerUI(options =>
     {
         options.SwaggerEndpoint("/swagger/v1/swagger.json", "MediCare API v1");
-        options.EnablePersistAuthorization();   // keep the token after refreshing the page
+        options.EnablePersistAuthorization();
     });
 }
 
