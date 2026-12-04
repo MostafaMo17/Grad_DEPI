@@ -1,14 +1,32 @@
-﻿@model NotificationDto
+@model NotificationDto
 @{
-    // The "mark as read" form sends the current filter and page, so the user returns to the same list.
-    string unreadOnly = Context.Request.Query["unreadOnly"].ToString().Equals("true", StringComparison.OrdinalIgnoreCase)
+    string unreadOnly = ViewContext.HttpContext.Request.Query["unreadOnly"].ToString().Equals("true", StringComparison.OrdinalIgnoreCase)
         ? "true" : "false";
-    int page = int.TryParse(Context.Request.Query["page"].ToString(), out int parsedPage) ? parsedPage : 1;
+    int page = int.TryParse(ViewContext.HttpContext.Request.Query["page"].ToString(), out int parsedPage) ? parsedPage : 1;
+    string type = (Model.Type ?? string.Empty).ToLowerInvariant();
+    string icon = type switch
+    {
+        "appointmentconfirmed" or "doctorapproved" => "✓",
+        "appointmentrejected" or "doctorrejected" or "appointmentcancelled" => "!",
+        "appointmentreminder" => "◷",
+        "appointmentrescheduled" => "↻",
+        "prescriptionissued" => "+",
+        _ => "•"
+    };
 }
-<li class="mc-notification @(Model.IsRead ? "" : "mc-notification--unread")" data-id="@Model.NotificationId">
-    <strong class="mc-notification-title">@Model.Title</strong>
-    <span class="mc-notification-message">@Model.Message</span>
-    <time class="mc-notification-time" datetime="@Model.CreatedAtUtc.ToString("o")">@CairoTime.Format(Model.CreatedAtUtc)</time>
+<li class="mc-notification @(Model.IsRead ? "" : "mc-notification--unread")" data-id="@Model.NotificationId" data-read="@Model.IsRead.ToString().ToLowerInvariant()">
+    <span class="mc-notification-icon" aria-hidden="true">@icon</span>
+    <div class="mc-notification-content">
+        <div class="mc-notification-title-row">
+            <strong class="mc-notification-title">@Model.Title</strong>
+            @if (!Model.IsRead)
+            {
+                <span class="mc-notification-unread-label"><span aria-hidden="true"></span> New</span>
+            }
+        </div>
+        <span class="mc-notification-message">@Model.Message</span>
+        <time class="mc-notification-time" datetime="@Model.CreatedAtUtc.ToString("o")">@CairoTime.Format(Model.CreatedAtUtc) <span>· Cairo time</span></time>
+    </div>
 
     @if (!Model.IsRead)
     {
@@ -16,7 +34,9 @@
             <input type="hidden" name="id" value="@Model.NotificationId" />
             <input type="hidden" name="unreadOnly" value="@unreadOnly" />
             <input type="hidden" name="page" value="@(page)" />
-            <button type="submit" class="mc-btn mc-btn--small">Mark as read</button>
+            <button type="submit" class="mc-notification-read" aria-label="Mark @Model.Title as read" title="Mark as read">
+                <span>Mark as read</span><span aria-hidden="true">✓</span>
+            </button>
         </form>
     }
 </li>

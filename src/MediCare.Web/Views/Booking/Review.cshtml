@@ -6,24 +6,30 @@
 <div class="mc-page">
     <div class="mc-page-header">
         <div>
-            <h1 class="mc-page-title">Review Your Booking</h1>
-            <p class="mc-muted">Your request will be sent to the doctor for confirmation.</p>
+            <span class="mc-eyebrow">Step 03 · final review</span>
+            <h1 class="mc-page-title">Review your appointment</h1>
+            <p class="mc-muted">Please check these details before sending your request.</p>
         </div>
     </div>
 
     <ol class="mc-steps">
-        <li class="mc-step">1. Choose a time</li>
-        <li class="mc-step">2. Your details</li>
-        <li class="mc-step mc-step--active">3. Review and confirm</li>
+        <li class="mc-step mc-step--complete"><span class="mc-step-number">✓</span><span>Choose a time</span></li>
+        <li class="mc-step mc-step--complete"><span class="mc-step-number">✓</span><span>Your details</span></li>
+        <li class="mc-step mc-step--active" aria-current="step"><span class="mc-step-number">03</span><span>Review and confirm</span></li>
     </ol>
 
     <div class="mc-card mc-booking-summary" id="mc-booking-summary">
+        <div class="mc-review-heading">
+            <span class="mc-aside-icon" aria-hidden="true">✚</span>
+            <div><span class="mc-eyebrow">Appointment request</span><h2>Visit summary</h2></div>
+            <span class="mc-review-tag">Ready to submit</span>
+        </div>
         <dl class="mc-detail-list">
             <dt>Doctor</dt>
-            <dd>Doctor #@Model.DoctorId</dd>
+            <dd>@Model.DoctorName@if (!string.IsNullOrWhiteSpace(Model.Specialization)) { <span> · @Model.Specialization</span> }</dd>
 
             <dt>Date &amp; time</dt>
-            <dd>@Model.StartCairoText (Cairo time)</dd>
+        <dd><strong>@Model.StartCairoText</strong> <span class="mc-context-zone">Cairo time</span></dd>
 
             <dt>Reason for the visit</dt>
             <dd>@(string.IsNullOrWhiteSpace(Model.Reason) ? "-" : Model.Reason)</dd>
@@ -47,7 +53,7 @@
             <input type="hidden" name="StartUtc" value="@Model.StartUtcText" />
             <input type="hidden" name="Reason" value="@Model.Reason" />
             <input type="hidden" name="Notes" value="@Model.Notes" />
-            <button type="submit" class="mc-btn mc-btn-primary">Confirm booking</button>
+            <button type="submit" class="mc-btn mc-btn-primary mc-confirm-booking">Send booking request <span aria-hidden="true">→</span></button>
         </form>
     </div>
 </div>

@@ -1,44 +1,114 @@
-﻿@model MediCare.Web.ViewModels.BookingSelectViewModel
+@model MediCare.Web.ViewModels.BookingSelectViewModel
 @{
-    ViewData["Title"] = "Book an Appointment";
+    ViewData["Title"] = "Choose an Appointment Time";
 }
 
-<div class="mc-page">
-    <div class="mc-page-header">
-        <div>
-            <h1 class="mc-page-title">Book an Appointment</h1>
-            <p class="mc-muted">Doctor #@Model.DoctorId. Times are shown in Cairo time.</p>
-        </div>
-    </div>
+<div class="mc-page mc-booking-page">
+    <nav class="mc-breadcrumb" aria-label="Breadcrumb">
+        <a asp-controller="PatientDoctors" asp-action="Index">Find a doctor</a>
+        <span aria-hidden="true">/</span>
+        <a asp-controller="PatientDoctors" asp-action="Details" asp-route-id="@Model.DoctorId">@Model.DoctorName</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Choose a time</span>
+    </nav>
 
-    <ol class="mc-steps">
-        <li class="mc-step mc-step--active">1. Choose a time</li>
-        <li class="mc-step">2. Your details</li>
-        <li class="mc-step">3. Review and confirm</li>
+    <header class="mc-booking-hero">
+        <div>
+            <span class="mc-eyebrow">Your care, on your schedule</span>
+            <h1 class="mc-page-title">Choose a time for your visit</h1>
+            <p class="mc-muted">Select a date to see the available appointment times.</p>
+        </div>
+        <span class="mc-calendar-zone"><span aria-hidden="true">◷</span> All times in Cairo</span>
+    </header>
+
+    <ol class="mc-steps" aria-label="Booking progress">
+        <li class="mc-step mc-step--active" aria-current="step"><span class="mc-step-number">01</span><span>Choose a time</span></li>
+        <li class="mc-step"><span class="mc-step-number">02</span><span>Your details</span></li>
+        <li class="mc-step"><span class="mc-step-number">03</span><span>Review and confirm</span></li>
     </ol>
 
-    @if (TempData["BookingError"] is string bookingError)
-    {
-        <div class="mc-alert mc-alert--error" id="mc-booking-error">@bookingError</div>
-    }
+    <div class="mc-booking-workspace mc-booking-workspace--modern">
+        <section class="mc-card mc-calendar-panel" aria-labelledby="mc-calendar-title">
+            <div class="mc-calendar-panel-heading">
+                <div class="mc-calendar-heading-icon" aria-hidden="true">▦</div>
+                <div>
+                    <span class="mc-eyebrow">Step 1 of 3</span>
+                    <h2 id="mc-calendar-title">Select a date</h2>
+                    <p class="mc-muted">Days with available visits are marked.</p>
+                </div>
+            </div>
 
-    <div id="mc-calendar-error" class="mc-alert mc-alert--error" hidden></div>
+            @if (TempData["BookingError"] is string bookingError)
+            {
+                <div class="mc-alert mc-alert--error" id="mc-booking-error" role="alert">@bookingError</div>
+            }
 
-    <div id="mc-calendar" class="mc-calendar"
-         data-slots-url="@Url.Action("Slots", "Booking")"
-         data-doctor-id="@Model.DoctorId"
-         data-today="@Model.Today"></div>
+            <div id="mc-calendar-error" class="mc-alert mc-alert--error" role="alert" hidden></div>
+            <div id="mc-calendar-loading" class="mc-calendar-loading" role="status" hidden>
+                <span class="mc-loading-spinner" aria-hidden="true"></span>
+                <span>Checking this month’s availability…</span>
+            </div>
 
-    <form asp-action="Details" method="get" class="mc-form mc-booking-select" id="mc-booking-select">
-        <input type="hidden" name="doctorId" value="@Model.DoctorId" />
-        <input type="hidden" name="startUtc" id="mc-selected-start" value="" />
-        <p id="mc-selected-text" class="mc-muted">Click a free time on the calendar to choose it.</p>
-        <button type="submit" id="mc-continue-button" class="mc-btn mc-btn-primary" disabled>Continue</button>
-    </form>
+            <div class="mc-booking-calendar-shell">
+                <div id="mc-calendar" class="mc-calendar mc-calendar--month"
+                     data-slots-url="@Url.Action("Slots", "Booking")"
+                     data-doctor-id="@Model.DoctorId"
+                     data-today="@Model.Today"></div>
+            </div>
+
+            <section class="mc-slot-picker" aria-labelledby="mc-slot-picker-title">
+                <div class="mc-slot-picker-heading">
+                    <div>
+                        <span class="mc-eyebrow">Available appointments</span>
+                        <h3 id="mc-slot-picker-title">Choose a time</h3>
+                    </div>
+                    <span id="mc-slot-count" class="mc-slot-count" aria-live="polite">Select a date</span>
+                </div>
+                <p id="mc-slot-hint" class="mc-slot-hint" aria-live="polite">Tap an available day on the calendar to see its times.</p>
+                <div id="mc-slot-options" class="mc-slot-options" role="group" aria-label="Available appointment times"></div>
+            </section>
+
+            <form asp-action="Details" method="get" class="mc-form mc-booking-select mc-booking-select--modern" id="mc-booking-select">
+                <input type="hidden" name="doctorId" value="@Model.DoctorId" />
+                <input type="hidden" name="startUtc" id="mc-selected-start" value="" />
+                <div class="mc-selection-mark" aria-hidden="true">✓</div>
+                <div class="mc-selection-copy">
+                    <span class="mc-selection-kicker">Your selection</span>
+                    <p id="mc-selected-text" aria-live="polite">Choose a date and time to continue.</p>
+                </div>
+                <button type="submit" id="mc-continue-button" class="mc-btn mc-btn-primary" disabled>Continue <span aria-hidden="true">→</span></button>
+            </form>
+        </section>
+
+        <aside class="mc-booking-aside">
+            <article class="mc-card mc-booking-doctor mc-booking-doctor--modern">
+                <span class="mc-doctor-avatar mc-booking-avatar" aria-hidden="true">@Model.DoctorName.Trim().FirstOrDefault()</span>
+                <span class="mc-eyebrow">Appointment with</span>
+                <h2>@Model.DoctorName</h2>
+                @if (!string.IsNullOrWhiteSpace(Model.Specialization))
+                {
+                    <p class="mc-muted">@Model.Specialization</p>
+                }
+                @if (!string.IsNullOrWhiteSpace(Model.Location))
+                {
+                    <p class="mc-booking-clinic"><span aria-hidden="true">⌖</span> @Model.Location</p>
+                }
+                <a class="mc-aside-profile-link" asp-controller="PatientDoctors" asp-action="Details" asp-route-id="@Model.DoctorId">View doctor profile <span aria-hidden="true">↗</span></a>
+            </article>
+            <article class="mc-card mc-booking-note mc-booking-note--modern">
+                <span class="mc-note-icon" aria-hidden="true">i</span>
+                <div>
+                    <h3>What happens next?</h3>
+                    <p>Share a short note, review your visit, then send the request. The doctor will confirm the appointment.</p>
+                </div>
+            </article>
+            <div class="mc-booking-trust"><span aria-hidden="true">⌑</span> Your health details stay private</div>
+        </aside>
+    </div>
 </div>
 
 @section Scripts {
-    <!-- FullCalendar, a fixed version, only on the booking page. TODO: serve it from our own files before production (now: CDN). -->
+    <!-- Fixed FullCalendar version, loaded only on the booking page. -->
     <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
     <script src="~/js/booking-calendar.js" asp-append-version="true"></script>
 }

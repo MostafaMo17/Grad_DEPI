@@ -11,12 +11,13 @@ public interface IMediCareApiClient
     Task<LoginResponseDto> RegisterDoctorAsync(RegisterDoctorRequestDto request);
     Task<UserDto> GetMeAsync();
 
+    Task<List<DoctorApiDto>> GetApprovedDoctorsAsync();
+    Task<DoctorApiDto> GetApprovedDoctorAsync(int doctorId);
+
     Task<PagedResultDto<NotificationDto>> GetNotificationsAsync(bool unreadOnly, int page, int pageSize);
     Task<int> GetUnreadCountAsync();
     Task MarkNotificationAsReadAsync(int notificationId);
     Task MarkAllNotificationsAsReadAsync();
     Task<HubTokenDto> GetHubTokenAsync();
 
-    // TEMPORARY (development only): creates a test notification for the logged in user
-    Task CreateTestNotificationAsync();
 }

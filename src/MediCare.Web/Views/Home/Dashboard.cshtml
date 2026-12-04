@@ -43,6 +43,7 @@ else
     @if (role == AppRoles.Patient)
     {
         <ul class="mc-dashboard-links">
+            <li><a asp-controller="PatientDoctors" asp-action="Index">Find a doctor and book</a></li>
             <li><a asp-controller="PatientAppointments" asp-action="Index">My Appointments</a></li>
         </ul>
     }

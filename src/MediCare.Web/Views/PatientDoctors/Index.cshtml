@@ -1,0 +1,126 @@
+@model MediCare.Web.ViewModels.PatientDoctorsListViewModel
+@{
+    ViewData["Title"] = "Find a Doctor";
+}
+
+<div class="mc-page mc-doctor-directory">
+    <header class="mc-directory-hero">
+        <div class="mc-directory-copy">
+            <span class="mc-eyebrow">MediCare · Patient care</span>
+            <h1 class="mc-page-title">Find a doctor <span>&amp; book your visit</span></h1>
+            <p class="mc-muted">Browse our approved doctors by name or specialty, then choose a time that works for you.</p>
+        </div>
+        <div class="mc-directory-count" aria-label="Available doctors">
+            <span class="mc-directory-count-value">@Model.Doctors.Count</span>
+            <span>available doctors</span>
+        </div>
+    </header>
+
+    <form asp-action="Index" method="get" class="mc-directory-search" role="search">
+        <label class="visually-hidden" for="doctor-search">Search by doctor name or specialty</label>
+        <span class="mc-search-icon" aria-hidden="true">⌕</span>
+        <input id="doctor-search" type="search" name="search" value="@Model.Search" placeholder="Search doctor name or specialty..." />
+        <button class="mc-btn mc-btn-primary" type="submit">Search doctors</button>
+        @if (!string.IsNullOrWhiteSpace(Model.Search))
+        {
+            <a class="mc-directory-reset" asp-action="Index">Clear</a>
+        }
+    </form>
+
+    @if (!string.IsNullOrWhiteSpace(Model.LoadError))
+    {
+        <div class="mc-alert mc-alert--error" role="alert">@Model.LoadError</div>
+    }
+    else if (Model.Doctors.Count == 0)
+    {
+        <section class="mc-card mc-directory-empty" aria-live="polite">
+            <span class="mc-empty-mark" aria-hidden="true">✦</span>
+            <h2>No doctors found</h2>
+            <p class="mc-muted">Try another name or specialty, or clear your search.</p>
+            @if (!string.IsNullOrWhiteSpace(Model.Search))
+            {
+                <a class="mc-btn mc-btn-secondary" asp-action="Index">Show all doctors</a>
+            }
+        </section>
+    }
+    else
+    {
+        <div class="mc-directory-results" aria-live="polite">
+            <div class="mc-directory-toolbar">
+                <div class="mc-specialty-filters" role="group" aria-label="Filter doctors by specialty">
+                    <button type="button" class="mc-specialty-filter is-active" data-specialty="all" aria-pressed="true">All specialties</button>
+                    @foreach (string specialty in Model.Doctors
+                        .Where(doctor => !string.IsNullOrWhiteSpace(doctor.Specialization))
+                        .Select(doctor => doctor.Specialization)
+                        .Distinct(StringComparer.OrdinalIgnoreCase)
+                        .OrderBy(value => value))
+                    {
+                        <button type="button" class="mc-specialty-filter" data-specialty="@specialty" aria-pressed="false">@specialty</button>
+                    }
+                </div>
+                <div class="mc-directory-tools">
+                    <label class="visually-hidden" for="mc-doctor-sort">Sort doctors</label>
+                    <select id="mc-doctor-sort" class="mc-directory-sort" aria-label="Sort doctors">
+                        <option value="recommended">Recommended</option>
+                        <option value="name">Name A to Z</option>
+                        <option value="fee-low">Fee: low to high</option>
+                        <option value="fee-high">Fee: high to low</option>
+                    </select>
+                    <div class="mc-view-switch" role="group" aria-label="Doctor display layout">
+                        <button type="button" class="mc-view-button is-active" data-view="grid" aria-label="Grid view" aria-pressed="true">
+                            <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="6" height="6" rx="1"/><rect x="12" y="2" width="6" height="6" rx="1"/><rect x="2" y="12" width="6" height="6" rx="1"/><rect x="12" y="12" width="6" height="6" rx="1"/></svg>
+                        </button>
+                        <button type="button" class="mc-view-button" data-view="list" aria-label="List view" aria-pressed="false">
+                            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4h11M7 10h11M7 16h11"/><circle cx="3" cy="4" r=".7"/><circle cx="3" cy="10" r=".7"/><circle cx="3" cy="16" r=".7"/></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <p class="mc-results-label"><span class="mc-results-dot" aria-hidden="true"></span> Showing <strong id="mc-visible-doctor-count">@Model.Doctors.Count</strong> of @Model.Doctors.Count available @(Model.Doctors.Count == 1 ? "doctor" : "doctors")</p>
+            <div class="mc-doctor-grid" id="mc-doctor-grid" data-view="grid">
+                @foreach (var doctor in Model.Doctors)
+                {
+                    <article class="mc-card mc-doctor-card" data-name="@doctor.FullName" data-specialty="@doctor.Specialization" data-fee="@doctor.ConsultationFee.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-doctor-card>
+                        <div class="mc-doctor-card-head">
+                            @if (!string.IsNullOrWhiteSpace(doctor.ProfileImage))
+                            {
+                                <img class="mc-doctor-avatar" src="@doctor.ProfileImage" alt="Dr. @doctor.FullName" loading="lazy" />
+                            }
+                            else
+                            {
+                                <span class="mc-doctor-avatar mc-doctor-avatar--fallback" aria-hidden="true">@(!string.IsNullOrWhiteSpace(doctor.FullName) ? doctor.FullName[..1].ToUpperInvariant() : "D")</span>
+                            }
+                            <div class="mc-doctor-heading">
+                                <span class="mc-specialty-chip">@doctor.Specialization</span>
+                                <h2>@doctor.FullName</h2>
+                                <span class="mc-doctor-verified"><span aria-hidden="true">✓</span> Approved clinician</span>
+                                @if (!string.IsNullOrWhiteSpace(doctor.Location))
+                                {
+                                    <span class="mc-doctor-location"><span aria-hidden="true">⌖</span> @doctor.Location</span>
+                                }
+                            </div>
+                        </div>
+                        <div class="mc-doctor-fee">
+                            <span class="mc-fee-label">Consultation fee</span>
+                            <strong>@doctor.ConsultationFee.ToString("N2") <span>EGP</span></strong>
+                        </div>
+                        <div class="mc-doctor-card-actions">
+                            <a class="mc-btn mc-btn-secondary" asp-action="Details" asp-route-id="@doctor.DoctorId">View profile</a>
+                            <a class="mc-btn mc-btn-primary" asp-controller="Booking" asp-action="Book" asp-route-doctorId="@doctor.DoctorId">Book appointment</a>
+                        </div>
+                    </article>
+                }
+            </div>
+            <section class="mc-card mc-directory-empty mc-directory-empty--filtered" id="mc-directory-filter-empty" hidden aria-live="polite">
+                <span class="mc-empty-mark" aria-hidden="true">⌕</span>
+                <h2>No matching doctors</h2>
+                <p class="mc-muted">Try a different search or specialty.</p>
+                <button type="button" class="mc-btn mc-btn-secondary" id="mc-reset-doctor-filters">Reset filters</button>
+            </section>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="~/js/patient-doctors.js" asp-append-version="true"></script>
+}

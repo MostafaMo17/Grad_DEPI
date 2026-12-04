@@ -10,10 +10,11 @@
 <div class="mc-page">
     <div class="mc-page-header">
         <div>
+            <span class="mc-eyebrow">Doctor workspace · patient care</span>
             <h1 class="mc-page-title">My Appointments</h1>
-            <p class="mc-muted">Times are shown in Cairo time.</p>
+            <p class="mc-muted">Review requests and keep your clinic day moving. Times are shown in Cairo time.</p>
         </div>
-        <a class="mc-btn mc-btn-secondary" asp-action="Week">Week View</a>
+        <a class="mc-btn mc-btn-secondary" asp-action="Week"><span aria-hidden="true">▦</span> Week view</a>
     </div>
 
     @if (TempData["AppointmentSuccess"] is string appointmentSuccess)
@@ -70,6 +71,7 @@
     }
     else
     {
+        <div class="mc-table-wrap">
         <table class="mc-table" id="mc-appointments-table">
             <thead>
                 <tr>
@@ -101,6 +103,7 @@
                 }
             </tbody>
         </table>
+        </div>
 
         <div class="mc-pager">
             @if (Model.Page > 1)
