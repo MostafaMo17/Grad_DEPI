@@ -11,8 +11,13 @@
 <div class="mc-page">
     <div class="mc-page-header">
         <div>
+            <span class="mc-eyebrow">Your care, in one place</span>
             <h1 class="mc-page-title">My Appointments</h1>
-            <p class="mc-muted">Times are shown in Cairo time.</p>
+            <p class="mc-muted">Keep track of upcoming visits and manage your requests. Times are shown in Cairo time.</p>
+        </div>
+        <div class="mc-page-header-actions">
+            <span class="mc-header-count"><strong>@Model.TotalCount</strong> appointments</span>
+            <a class="mc-btn mc-btn-primary" asp-controller="PatientDoctors" asp-action="Index"><span aria-hidden="true">+</span> Book a visit</a>
         </div>
     </div>
 

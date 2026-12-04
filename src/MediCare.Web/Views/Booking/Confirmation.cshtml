@@ -7,16 +7,18 @@
 <div class="mc-page">
     <div class="mc-page-header">
         <div>
-            <h1 class="mc-page-title">Your Request Was Sent</h1>
-            <p class="mc-muted">The doctor must confirm it. You will get a notification when they answer.</p>
+            <span class="mc-eyebrow">Request received</span>
+            <h1 class="mc-page-title">Your next step is in good hands.</h1>
+            <p class="mc-muted">Your appointment request is with the doctor. We’ll notify you when they respond.</p>
         </div>
     </div>
 
     <div class="mc-card mc-booking-confirmation" id="mc-booking-confirmation">
+        <div class="mc-confirmation-banner">
+            <span class="mc-confirmation-check" aria-hidden="true">✓</span>
+            <div><strong>Request sent successfully</strong><span>Reference #@Model.AppointmentId</span></div>
+        </div>
         <dl class="mc-detail-list">
-            <dt>Reference</dt>
-            <dd>#@Model.AppointmentId</dd>
-
             <dt>Status</dt>
             <dd><span class="@AppointmentDisplay.StatusClass(Model.Status)">@AppointmentDisplay.StatusText(Model.Status)</span></dd>
 

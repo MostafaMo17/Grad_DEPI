@@ -1,50 +1,96 @@
-﻿@model NotificationsViewModel
-@inject IWebHostEnvironment HostEnvironment
+@model NotificationsViewModel
 @{
     ViewData["Title"] = "Notifications";
+    string unreadRoute = Model.UnreadOnly ? "true" : "false";
 }
 
-<h1>Notifications</h1>
+<div class="mc-page mc-notifications-page" data-notification-unread-only="@unreadRoute" data-notification-page="@Model.Page">
+    <header class="mc-notification-hero">
+        <div class="mc-notification-hero-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></svg>
+            @if (Model.UnreadCount > 0)
+            {
+                <span class="mc-notification-hero-dot" aria-hidden="true"></span>
+            }
+        </div>
+        <div class="mc-notification-hero-copy">
+            <span class="mc-eyebrow">Your care updates</span>
+            <h1 class="mc-page-title">Notifications</h1>
+            <p class="mc-muted">Appointment updates and important messages, all in one place.</p>
+        </div>
+        <div class="mc-notification-hero-stats" aria-label="Notification summary">
+            <div><strong id="mc-notification-unread-total">@Model.UnreadCount</strong><span>unread</span></div>
+            <div><strong id="mc-notification-filter-count">@Model.FilteredCount</strong><span>@(Model.UnreadOnly ? "unread shown" : "in this view")</span></div>
+        </div>
+    </header>
 
-<p>
-    <a asp-action="Index">All</a> |
-    <a asp-action="Index" asp-route-unreadOnly="true">Unread only</a>
-</p>
+    <section class="mc-notification-board" aria-label="Your notifications">
+        <div class="mc-notification-toolbar">
+            <nav class="mc-notification-tabs" aria-label="Notification filters">
+                <a class="@(Model.UnreadOnly ? "" : "is-active")" asp-action="Index" aria-current="@(Model.UnreadOnly ? null : "page")">All notifications <span id="mc-notification-all-count">@Model.TotalCount</span></a>
+                <a class="@(Model.UnreadOnly ? "is-active" : "")" asp-action="Index" asp-route-unreadOnly="true" aria-current="@(Model.UnreadOnly ? "page" : null)">Unread <span id="mc-notification-unread-tab">@Model.UnreadCount</span></a>
+            </nav>
 
-<form class="mc-inline-form" asp-action="MarkAllRead" method="post">
-    <button type="submit" class="mc-btn">Mark all as read</button>
-</form>
+            @if (Model.UnreadCount > 0)
+            {
+                <form asp-action="MarkAllRead" method="post" class="mc-notification-mark-all">
+                    <button type="submit" class="mc-btn mc-btn-secondary"><span aria-hidden="true">✓</span> Mark all as read</button>
+                </form>
+            }
+        </div>
 
-@if (HostEnvironment.IsDevelopment())
-{
-    <form class="mc-inline-form" asp-action="CreateTest" method="post">
-        <button type="submit" class="mc-btn">Create a test notification (development only)</button>
-    </form>
-}
-
-@if (Model.Items.Count == 0)
-{
-    <p id="mc-notification-empty">You have no notifications.</p>
-}
-
-<ul id="mc-notification-list" class="mc-notification-list">
-    @foreach (NotificationDto item in Model.Items)
-    {
-        <partial name="_NotificationItem" model="item" />
-    }
-</ul>
-
-@if (Model.TotalPages > 1)
-{
-    <nav class="mc-pager">
-        @if (Model.HasPrevious)
+        @if (Model.Items.Count == 0)
         {
-            <a asp-action="Index" asp-route-unreadOnly="@Model.UnreadOnly" asp-route-page="@(Model.Page - 1)">Previous</a>
+            <div id="mc-notification-empty" class="mc-notification-empty">
+                <div class="mc-notification-empty-icon" aria-hidden="true">✓</div>
+                <h2>@(Model.UnreadOnly ? "You’re all caught up" : "No notifications yet")</h2>
+                <p>@(Model.UnreadOnly ? "New unread updates will appear here when they arrive." : "When there is an update about your care, you’ll find it here.")</p>
+                @if (Model.UnreadOnly)
+                {
+                    <a class="mc-btn mc-btn-secondary" asp-action="Index">View all notifications</a>
+                }
+            </div>
         }
-        <span>Page @Model.Page of @Model.TotalPages</span>
-        @if (Model.HasNext)
+
+        <div id="mc-notification-list-heading" class="mc-notification-list-heading" hidden="@(Model.Items.Count == 0)">
+                <div><h2>@(Model.UnreadOnly ? "Unread updates" : "Recent updates")</h2><p>Latest activity for your account</p></div>
+                <span id="mc-notification-filter-label">@Model.FilteredCount @(Model.FilteredCount == 1 ? "notification" : "notifications")</span>
+        </div>
+
+        <form id="mc-notification-token" class="mc-notification-token" aria-hidden="true">
+            @Html.AntiForgeryToken()
+        </form>
+        <ul id="mc-notification-list" class="mc-notification-list" hidden="@(Model.Items.Count == 0)">
+            @foreach (NotificationDto item in Model.Items)
+            {
+                <partial name="_NotificationItem" model="item" />
+            }
+        </ul>
+
+        @if (Model.Items.Count > 0)
         {
-            <a asp-action="Index" asp-route-unreadOnly="@Model.UnreadOnly" asp-route-page="@(Model.Page + 1)">Next</a>
+            @if (Model.TotalPages > 1)
+            {
+                <nav class="mc-pager mc-notification-pager" aria-label="Notification pages">
+                    @if (Model.HasPrevious)
+                    {
+                        <a asp-action="Index" asp-route-unreadOnly="@Model.UnreadOnly" asp-route-page="@(Model.Page - 1)"><span aria-hidden="true">←</span> Previous</a>
+                    }
+                    else
+                    {
+                        <span class="mc-pager-disabled"><span aria-hidden="true">←</span> Previous</span>
+                    }
+                    <span class="mc-page-indicator">Page <strong>@Model.Page</strong> of @Model.TotalPages</span>
+                    @if (Model.HasNext)
+                    {
+                        <a asp-action="Index" asp-route-unreadOnly="@Model.UnreadOnly" asp-route-page="@(Model.Page + 1)">Next <span aria-hidden="true">→</span></a>
+                    }
+                    else
+                    {
+                        <span class="mc-pager-disabled">Next <span aria-hidden="true">→</span></span>
+                    }
+                </nav>
+            }
         }
-    </nav>
-}
+    </section>
+</div>

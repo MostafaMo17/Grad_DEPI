@@ -13,6 +13,7 @@
 
     const badge = document.getElementById("mc-notification-count");
     const toastContainer = document.getElementById("mc-toast-container");
+    const notificationPage = document.querySelector(".mc-notifications-page");
     let unreadCount = 0;
 
     function goToLogin() {
@@ -42,11 +43,19 @@
         badge.hidden = unreadCount <= 0;
     }
 
+    function updateUnreadCounters() {
+        const total = document.getElementById("mc-notification-unread-total");
+        const tab = document.getElementById("mc-notification-unread-tab");
+        if (total) total.textContent = String(unreadCount);
+        if (tab) tab.textContent = String(unreadCount);
+    }
+
     async function loadUnreadCount() {
         const data = await getJson("/Notifications/UnreadCount");
         if (data) {
             unreadCount = data.count;
             showCount();
+            updateUnreadCounters();
         }
     }
 
@@ -84,19 +93,65 @@
         if (!list) {
             return;
         }
+        if (list.querySelector('[data-id="' + notification.notificationId + '"]')) {
+            return;
+        }
 
         const empty = document.getElementById("mc-notification-empty");
         if (empty) {
             empty.remove();
         }
 
+        list.hidden = false;
+        const listHeading = document.getElementById("mc-notification-list-heading");
+        if (listHeading) {
+            listHeading.hidden = false;
+        }
+
+        const filterCount = document.getElementById("mc-notification-filter-count");
+        const filterLabel = document.getElementById("mc-notification-filter-label");
+        const allCount = document.getElementById("mc-notification-all-count");
+        const unreadTab = document.getElementById("mc-notification-unread-tab");
+        if (notificationPage) {
+            const allValue = Number(allCount?.textContent || 0) + 1;
+            if (allCount) allCount.textContent = String(allValue);
+            if (unreadTab) unreadTab.textContent = String(Number(unreadTab.textContent || 0) + 1);
+
+            const currentValue = Number(filterCount?.textContent || 0) + 1;
+            if (filterCount) filterCount.textContent = String(currentValue);
+            if (filterLabel) filterLabel.textContent = currentValue + (currentValue === 1 ? " notification" : " notifications");
+        }
+
         const item = document.createElement("li");
         item.className = "mc-notification mc-notification--unread";
         item.dataset.id = notification.notificationId;
+        item.dataset.read = "false";
+
+        const icon = document.createElement("span");
+        icon.className = "mc-notification-icon";
+        icon.setAttribute("aria-hidden", "true");
+        icon.textContent = notification.type === "AppointmentConfirmed" || notification.type === "DoctorApproved" ? "✓"
+            : notification.type === "AppointmentRejected" || notification.type === "DoctorRejected" || notification.type === "AppointmentCancelled" ? "!"
+                : notification.type === "AppointmentReminder" ? "◷"
+                    : notification.type === "AppointmentRescheduled" ? "↻"
+                        : notification.type === "PrescriptionIssued" ? "+" : "•";
+
+        const content = document.createElement("div");
+        content.className = "mc-notification-content";
+
+        const titleRow = document.createElement("div");
+        titleRow.className = "mc-notification-title-row";
 
         const title = document.createElement("strong");
         title.className = "mc-notification-title";
         title.textContent = notification.title;
+
+        const unreadLabel = document.createElement("span");
+        unreadLabel.className = "mc-notification-unread-label";
+        const unreadDot = document.createElement("span");
+        unreadDot.setAttribute("aria-hidden", "true");
+        unreadLabel.append(unreadDot, document.createTextNode(" New"));
+        titleRow.append(title, unreadLabel);
 
         const message = document.createElement("span");
         message.className = "mc-notification-message";
@@ -105,11 +160,45 @@
         const time = document.createElement("time");
         time.className = "mc-notification-time";
         time.dateTime = notification.createdAtUtc;
-        time.textContent = formatTime(notification.createdAtUtc);
+        time.append(document.createTextNode(formatTime(notification.createdAtUtc) + " "));
+        const zone = document.createElement("span");
+        zone.textContent = "· Cairo time";
+        time.appendChild(zone);
 
-        item.appendChild(title);
-        item.appendChild(message);
-        item.appendChild(time);
+        content.append(titleRow, message, time);
+
+        const form = document.createElement("form");
+        form.className = "mc-notification-form";
+        form.action = "/Notifications/MarkRead";
+        form.method = "post";
+        const token = document.querySelector("#mc-notification-token input[name='__RequestVerificationToken']")
+            || document.querySelector(".mc-notification-form input[name='__RequestVerificationToken']");
+        const values = {
+            __RequestVerificationToken: token?.value || "",
+            id: notification.notificationId,
+            unreadOnly: notificationPage?.dataset.notificationUnreadOnly || "false",
+            page: notificationPage?.dataset.notificationPage || "1"
+        };
+        Object.keys(values).forEach(function (name) {
+            const input = document.createElement("input");
+            input.type = "hidden";
+            input.name = name;
+            input.value = String(values[name]);
+            form.appendChild(input);
+        });
+        const markRead = document.createElement("button");
+        markRead.type = "submit";
+        markRead.className = "mc-notification-read";
+        markRead.setAttribute("aria-label", "Mark " + notification.title + " as read");
+        markRead.title = "Mark as read";
+        markRead.append(document.createTextNode("Mark as read "));
+        const check = document.createElement("span");
+        check.setAttribute("aria-hidden", "true");
+        check.textContent = "✓";
+        markRead.appendChild(check);
+        form.appendChild(markRead);
+
+        item.append(icon, content, form);
         list.prepend(item);
     }
 
@@ -147,6 +236,7 @@
         connection.on("ReceiveNotification", function (notification) {
             unreadCount += 1;
             showCount();
+            updateUnreadCounters();
             showToast(notification);
             addToList(notification);
         });

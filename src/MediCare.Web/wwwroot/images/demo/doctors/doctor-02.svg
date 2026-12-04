@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Illustrated doctor portrait">
+  <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#d9eaf3"/><stop offset="1" stop-color="#e7e1f4"/></linearGradient></defs>
+  <rect width="240" height="240" rx="44" fill="url(#bg)"/><circle cx="42" cy="45" r="29" fill="#fff" opacity=".42"/>
+  <path d="M28 240c8-52 38-79 92-79s84 27 92 79" fill="#e7f4f7"/><path d="M88 162h64l23 78H65z" fill="#fff"/>
+  <path d="M102 151h36v38c-10 10-26 10-36 0z" fill="#8d5945"/><ellipse cx="120" cy="99" rx="42" ry="53" fill="#a96e55"/>
+  <path d="M78 94c-5-44 14-67 46-67 29 0 48 20 43 58-16-8-25-22-29-33-17 16-37 22-60 22z" fill="#201f24"/>
+  <path d="M94 99q8-7 16 0m20 0q8-7 16 0" fill="none" stroke="#302522" stroke-width="4" stroke-linecap="round"/><path d="M105 124q15 8 30 0" fill="none" stroke="#6c3e39" stroke-width="4" stroke-linecap="round"/>
+  <path d="M101 181l19 15 19-15m-19 15v43" fill="none" stroke="#438699" stroke-width="5"/><circle cx="120" cy="210" r="12" fill="none" stroke="#438699" stroke-width="4"/>
+</svg>

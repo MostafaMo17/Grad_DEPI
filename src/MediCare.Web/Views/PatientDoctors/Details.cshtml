@@ -48,6 +48,10 @@
                     <span>License number</span>
                     <strong>@(string.IsNullOrWhiteSpace(Model.Doctor.LicenseNumber) ? "Not provided" : Model.Doctor.LicenseNumber)</strong>
                 </div>
+                <div class="mc-profile-fact">
+                    <span>Clinic location</span>
+                    <strong>@(string.IsNullOrWhiteSpace(Model.Doctor.Location) ? "Not provided" : Model.Doctor.Location)</strong>
+                </div>
             </div>
             <div class="mc-profile-actions">
                 <a class="mc-btn mc-btn-primary" asp-controller="Booking" asp-action="Book" asp-route-doctorId="@Model.Doctor.DoctorId">Choose an appointment time</a>

@@ -15,12 +15,9 @@ public class NotificationsController : Controller
     private const int PageSize = 20;
 
     private readonly IMediCareApiClient _api;
-    private readonly IWebHostEnvironment _environment;
-
-    public NotificationsController(IMediCareApiClient api, IWebHostEnvironment environment)
+    public NotificationsController(IMediCareApiClient api)
     {
         _api = api;
-        _environment = environment;
     }
 
     // Pages 
@@ -33,13 +30,23 @@ public class NotificationsController : Controller
             page = 1;
         }
 
-        PagedResultDto<NotificationDto> result = await _api.GetNotificationsAsync(unreadOnly, page, PageSize);
+        Task<PagedResultDto<NotificationDto>> resultTask = _api.GetNotificationsAsync(unreadOnly, page, PageSize);
+        Task<int> unreadCountTask = _api.GetUnreadCountAsync();
+        Task<PagedResultDto<NotificationDto>> allNotificationsTask = unreadOnly
+            ? _api.GetNotificationsAsync(false, 1, 1)
+            : resultTask;
+
+        await Task.WhenAll(resultTask, unreadCountTask, allNotificationsTask);
+        PagedResultDto<NotificationDto> result = await resultTask;
+        PagedResultDto<NotificationDto> allNotifications = await allNotificationsTask;
 
         NotificationsViewModel model = new NotificationsViewModel();
         model.Items = result.Items;
         model.Page = result.Page;
         model.PageSize = result.PageSize;
-        model.TotalCount = result.TotalCount;
+        model.TotalCount = allNotifications.TotalCount;
+        model.FilteredCount = result.TotalCount;
+        model.UnreadCount = await unreadCountTask;
         model.UnreadOnly = unreadOnly;
         return View(model);
     }
@@ -67,20 +74,6 @@ public class NotificationsController : Controller
     public async Task<IActionResult> MarkAllRead()
     {
         await _api.MarkAllNotificationsAsReadAsync();
-        return RedirectToAction(nameof(Index));
-    }
-
-    // TEMPORARY (development only): creates a test notification
-    // Deleted with the API's dev-test endpoint
-    [HttpPost]
-    public async Task<IActionResult> CreateTest()
-    {
-        if (!_environment.IsDevelopment())
-        {
-            return NotFound();
-        }
-
-        await _api.CreateTestNotificationAsync();
         return RedirectToAction(nameof(Index));
     }
 

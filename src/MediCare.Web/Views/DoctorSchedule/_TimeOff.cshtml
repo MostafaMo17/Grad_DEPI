@@ -6,6 +6,7 @@
             <h2 class="mc-section-title">Time Off</h2>
             <p class="mc-muted">Days when you are not available. Patients cannot book these days.</p>
         </div>
+        <span class="mc-header-count"><strong>@Model.Items.Count</strong> planned @(Model.Items.Count == 1 ? "period" : "periods")</span>
     </div>
 
     @if (TempData["TimeOffSuccess"] is string timeOffSaved)

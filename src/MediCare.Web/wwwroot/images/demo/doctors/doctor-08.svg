@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Illustrated doctor portrait">
+  <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#d9eee6"/><stop offset="1" stop-color="#dfe8f6"/></linearGradient></defs>
+  <rect width="240" height="240" rx="44" fill="url(#bg)"/><circle cx="43" cy="43" r="31" fill="#fff" opacity=".4"/>
+  <path d="M28 240c8-53 39-79 92-79s84 26 92 79" fill="#eef5f3"/><path d="M85 164h70l20 76H65z" fill="#fff"/>
+  <path d="M102 154h36v36c-10 10-26 10-36 0z" fill="#ad785c"/><ellipse cx="120" cy="102" rx="42" ry="52" fill="#c18b6d"/>
+  <path d="M78 91c3-43 18-64 46-64 29 0 44 19 40 53-16-2-29-12-37-28-12 17-28 29-49 39z" fill="#27242a"/>
+  <path d="M94 101q8-6 15 0m22 0q8-6 15 0" fill="none" stroke="#382e2b" stroke-width="4" stroke-linecap="round"/><path d="M107 125q13 8 26 0" fill="none" stroke="#81544b" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="102" cy="102" r="12" fill="none" stroke="#3a5260" stroke-width="3"/><circle cx="138" cy="102" r="12" fill="none" stroke="#3a5260" stroke-width="3"/><path d="M114 102h12" stroke="#3a5260" stroke-width="3"/>
+  <path d="M100 180l20 16 20-16m-20 16v42" fill="none" stroke="#469a83" stroke-width="5"/><circle cx="120" cy="211" r="12" fill="none" stroke="#469a83" stroke-width="4"/>
+</svg>
