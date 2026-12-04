@@ -1,0 +1,76 @@
+﻿@using System.Security.Claims
+@{
+    string current = ViewContext.RouteData.Values["action"]?.ToString() ?? string.Empty;
+    string controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
+    string name = User.Identity?.Name ?? "Admin";
+    string initial = string.IsNullOrWhiteSpace(name) ? "A" : name.Trim().Substring(0, 1).ToUpperInvariant();
+    string Active(string c, string a) => (controller == c && current == a) ? "active" : string.Empty;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - MediCare Admin</title>
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+</head>
+<body class="ad-body">
+    <div class="ad-shell">
+        <aside class="ad-sidebar">
+            <a class="ad-brand" asp-controller="Home" asp-action="Dashboard">
+                <span class="ad-brand-mark">
+                    <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
+                </span>
+                <span>
+                    <span class="ad-brand-name">MediCare</span><br />
+                    <span class="ad-brand-sub">Admin console</span>
+                </span>
+            </a>
+
+            <div class="ad-nav-label">Manage</div>
+            <nav class="ad-nav">
+                <a class="@Active("Home", "Dashboard")" asp-controller="Home" asp-action="Dashboard">
+                    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5" /><rect x="14" y="3" width="7" height="5" rx="1.5" /><rect x="14" y="12" width="7" height="9" rx="1.5" /><rect x="3" y="16" width="7" height="5" rx="1.5" /></svg>
+                    Dashboard
+                </a>
+                <a class="@Active("Admin", "Doctors")" asp-controller="Admin" asp-action="Doctors">
+                    <svg viewBox="0 0 24 24"><path d="M4 21v-1a6 6 0 0 1 6-6h1" /><circle cx="10" cy="7" r="4" /><path d="M17 15v6M14 18h6" /></svg>
+                    Doctors
+                </a>
+                <a class="@Active("Admin", "Patients")" asp-controller="Admin" asp-action="Patients">
+                    <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2" /><circle cx="10" cy="7" r="4" /><path d="M21 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /></svg>
+                    Patients
+                </a>
+                <a class="@Active("Admin", "Specializations")" asp-controller="Admin" asp-action="Specializations">
+                    <svg viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z" /><circle cx="7.5" cy="7.5" r="1.2" /></svg>
+                    Specializations
+                </a>
+                <a class="@Active("Reports", "Index")" asp-controller="Reports" asp-action="Index">
+                    <svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg>
+                    Reports
+                </a>
+            </nav>
+
+            <div class="ad-user">
+                <span class="ad-avatar-sm">@initial</span>
+                <div class="ad-user-text">
+                    <div class="ad-user-name">@name</div>
+                    <div class="ad-user-role">Administrator</div>
+                </div>
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    <button type="submit" class="ad-signout">Sign out</button>
+                </form>
+            </div>
+        </aside>
+
+        <main class="ad-main">
+            <div class="ad-container">
+                @RenderBody()
+            </div>
+        </main>
+    </div>
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

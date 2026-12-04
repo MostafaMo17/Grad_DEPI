@@ -1,0 +1,82 @@
+﻿@model MediCare.Web.ViewModels.RescheduleViewModel
+@using MediCare.Web.Services
+@{
+    ViewData["Title"] = "Reschedule Appointment";
+}
+
+<div class="mc-page">
+    <div class="mc-page-header">
+        <div>
+            <h1 class="mc-page-title">Reschedule Appointment</h1>
+            <p class="mc-muted">Times are shown in Cairo time.</p>
+        </div>
+        <a class="mc-btn mc-btn-secondary" asp-action="Details" asp-route-id="@Model.Appointment.AppointmentId">Back to the appointment</a>
+    </div>
+
+    @if (TempData["AppointmentError"] is string appointmentError)
+    {
+        <div class="mc-alert mc-alert--error">@appointmentError</div>
+    }
+    @if (!string.IsNullOrEmpty(Model.LoadError))
+    {
+        <div class="mc-alert mc-alert--error">@Model.LoadError</div>
+    }
+
+    <div class="mc-card mc-appointment-detail">
+        <dl class="mc-detail-list">
+            <dt>Doctor</dt>
+            <dd>@Model.Appointment.DoctorName (@Model.Appointment.SpecializationName)</dd>
+            <dt>Current time</dt>
+            <dd>@CairoTime.Format(Model.Appointment.StartDateTimeUtc) - @CairoTime.FormatTime(Model.Appointment.EndDateTimeUtc)</dd>
+            <dt>Status</dt>
+            <dd><span class="@AppointmentDisplay.StatusClass(Model.Appointment.Status)">@AppointmentDisplay.StatusText(Model.Appointment.Status)</span></dd>
+        </dl>
+    </div>
+
+    @if (!Model.Appointment.CanReschedule)
+    {
+        <div class="mc-alert mc-alert--warning" id="mc-cannot-reschedule">
+            This appointment cannot be rescheduled. Rescheduling is possible only for pending or confirmed appointments, more than 24 hours before they start.
+        </div>
+    }
+    else
+    {
+        <div class="mc-week-nav">
+            @if (Model.CanGoPrevious)
+            {
+                <a class="mc-btn mc-btn-secondary" asp-action="Reschedule" asp-route-id="@Model.Appointment.AppointmentId"
+                   asp-route-start="@Model.PreviousStart.ToString("yyyy-MM-dd")">Earlier dates</a>
+            }
+            <span class="mc-muted">@Model.RangeStart.ToString("dd MMM yyyy") - @Model.RangeEnd.ToString("dd MMM yyyy")</span>
+            <a class="mc-btn mc-btn-secondary" asp-action="Reschedule" asp-route-id="@Model.Appointment.AppointmentId"
+               asp-route-start="@Model.NextStart.ToString("yyyy-MM-dd")">Later dates</a>
+        </div>
+
+        @if (Model.Days.Count == 0 && string.IsNullOrEmpty(Model.LoadError))
+        {
+            <p class="mc-muted mc-empty" id="mc-no-slots">No free times in these dates. Try later dates.</p>
+        }
+        else if (Model.Days.Count > 0)
+        {
+            <form asp-action="Reschedule" asp-route-id="@Model.Appointment.AppointmentId" method="post" class="mc-form mc-slots-form" id="mc-slots-form">
+                @foreach (var day in Model.Days)
+                {
+                    <fieldset class="mc-slot-day">
+                        <legend class="mc-slot-day-title">@day.Date.ToString("dddd dd MMM")</legend>
+                        @foreach (var slot in day.Slots)
+                        {
+                            string slotValue = slot.StartDateTimeUtc.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", System.Globalization.CultureInfo.InvariantCulture);
+                            string slotId = "mc-slot-" + slot.StartDateTimeUtc.ToString("yyyyMMddHHmm");
+
+                            <span class="mc-slot">
+                                <input type="radio" name="newStart" id="@slotId" value="@slotValue" required />
+                                <label for="@slotId">@CairoTime.FormatTime(slot.StartDateTimeUtc) - @CairoTime.FormatTime(slot.EndDateTimeUtc)</label>
+                            </span>
+                        }
+                    </fieldset>
+                }
+                <button type="submit" class="mc-btn mc-btn-primary">Move appointment to this time</button>
+            </form>
+        }
+    }
+</div>

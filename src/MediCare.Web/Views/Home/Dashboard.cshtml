@@ -1,0 +1,57 @@
+﻿@using System.Security.Claims
+@{
+    ViewData["Title"] = "Dashboard";
+    string role = User.FindFirst(ClaimTypes.Role)?.Value ?? string.Empty;
+    if (role == AppRoles.Admin)
+    {
+        Layout = "_AdminLayout";
+    }
+}
+
+@if (role == AppRoles.Admin)
+{
+    <div class="ad-header">
+        <div>
+            <h1 class="ad-title">Welcome, @User.Identity?.Name</h1>
+            <p class="ad-subtitle">Manage doctors, patients and specializations.</p>
+        </div>
+    </div>
+
+    <div class="ad-grid">
+        <a class="ad-card ad-tile" asp-controller="Admin" asp-action="Doctors">
+            <div class="ad-tile-icon"><svg viewBox="0 0 24 24"><path d="M4 21v-1a6 6 0 0 1 6-6h1" /><circle cx="10" cy="7" r="4" /><path d="M17 15v6M14 18h6" /></svg></div>
+            <h2>Doctors</h2>
+            <p>Review new registrations, approve or reject accounts.</p>
+        </a>
+        <a class="ad-card ad-tile" asp-controller="Admin" asp-action="Patients">
+            <div class="ad-tile-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2" /><circle cx="10" cy="7" r="4" /><path d="M21 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /></svg></div>
+            <h2>Patients</h2>
+            <p>See everyone who registered and how often they book.</p>
+        </a>
+        <a class="ad-card ad-tile" asp-controller="Admin" asp-action="Specializations">
+            <div class="ad-tile-icon"><svg viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z" /><circle cx="7.5" cy="7.5" r="1.2" /></svg></div>
+            <h2>Specializations</h2>
+            <p>Add and review the specializations doctors pick from.</p>
+        </a>
+    </div>
+}
+else
+{
+    <h1>Welcome, @User.Identity?.Name</h1>
+    <p>You are logged in as: <strong>@role</strong></p>
+
+    @if (role == AppRoles.Patient)
+    {
+        <ul class="mc-dashboard-links">
+            <li><a asp-controller="PatientAppointments" asp-action="Index">My Appointments</a></li>
+        </ul>
+    }
+    else if (role == AppRoles.Doctor)
+    {
+        <ul class="mc-dashboard-links">
+            <li><a asp-controller="DoctorAppointments" asp-action="Index">Appointment requests and list</a></li>
+            <li><a asp-controller="DoctorAppointments" asp-action="Week">Week view</a></li>
+            <li><a asp-controller="DoctorSchedule" asp-action="Index">Weekly clinic hours and time off</a></li>
+        </ul>
+    }
+}

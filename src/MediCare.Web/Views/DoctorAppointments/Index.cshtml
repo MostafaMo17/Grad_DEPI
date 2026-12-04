@@ -1,0 +1,121 @@
+﻿@model MediCare.Web.ViewModels.DoctorAppointmentsListViewModel
+@using MediCare.Web.Services
+@{
+    Layout = "_DoctorLayout";
+    ViewData["Title"] = "My Appointments";
+    string today = CairoTime.Today().ToString("yyyy-MM-dd");
+    string[] statuses = { "Pending", "Confirmed", "Rejected", "Cancelled", "Completed", "NoShow" };
+}
+
+<div class="mc-page">
+    <div class="mc-page-header">
+        <div>
+            <h1 class="mc-page-title">My Appointments</h1>
+            <p class="mc-muted">Times are shown in Cairo time.</p>
+        </div>
+        <a class="mc-btn mc-btn-secondary" asp-action="Week">Week View</a>
+    </div>
+
+    @if (TempData["AppointmentSuccess"] is string appointmentSuccess)
+    {
+        <div class="mc-alert mc-alert--success">@appointmentSuccess</div>
+    }
+    @if (TempData["AppointmentError"] is string appointmentError)
+    {
+        <div class="mc-alert mc-alert--error">@appointmentError</div>
+    }
+    @if (!string.IsNullOrEmpty(Model.LoadError))
+    {
+        <div class="mc-alert mc-alert--error">@Model.LoadError</div>
+    }
+
+    <div class="mc-quick-filters">
+        <a class="mc-quick-link" asp-action="Index" asp-route-from="@today" asp-route-to="@today">Today</a>
+        <a class="mc-quick-link" asp-action="Index" asp-route-status="Pending">Pending requests</a>
+        <a class="mc-quick-link" asp-action="Index">All</a>
+    </div>
+
+    <form asp-action="Index" method="get" class="mc-form mc-filter-form">
+        <div class="mc-field">
+            <label class="mc-label" for="mc-filter-status">Status</label>
+            <select id="mc-filter-status" name="status" class="mc-input">
+                <option value="">All</option>
+                @foreach (string statusName in statuses)
+                {
+                    <option value="@statusName" selected="@(Model.Status == statusName)">@AppointmentDisplay.StatusText(statusName)</option>
+                }
+            </select>
+        </div>
+        <div class="mc-field">
+            <label class="mc-label" for="mc-filter-from">From</label>
+            <input type="date" id="mc-filter-from" name="from" class="mc-input" value="@(Model.From?.ToString("yyyy-MM-dd"))" />
+        </div>
+        <div class="mc-field">
+            <label class="mc-label" for="mc-filter-to">To</label>
+            <input type="date" id="mc-filter-to" name="to" class="mc-input" value="@(Model.To?.ToString("yyyy-MM-dd"))" />
+        </div>
+        <div class="mc-field">
+            <label class="mc-label" for="mc-filter-sort">Order</label>
+            <select id="mc-filter-sort" name="oldestFirst" class="mc-input">
+                <option value="false" selected="@(!Model.OldestFirst)">Newest first</option>
+                <option value="true" selected="@Model.OldestFirst">Oldest first</option>
+            </select>
+        </div>
+        <button type="submit" class="mc-btn mc-btn-primary">Filter</button>
+    </form>
+
+    @if (Model.Items.Count == 0 && string.IsNullOrEmpty(Model.LoadError))
+    {
+        <p class="mc-muted mc-empty" id="mc-appointments-empty">No appointments match these filters.</p>
+    }
+    else
+    {
+        <table class="mc-table" id="mc-appointments-table">
+            <thead>
+                <tr>
+                    <th>Date &amp; time</th>
+                    <th>Patient</th>
+                    <th>Reason</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Items)
+                {
+                    <tr class="mc-appointment-row">
+                        <td>@CairoTime.Format(item.StartDateTimeUtc)</td>
+                        <td>@item.PatientName</td>
+                        <td>@item.Reason</td>
+                        <td><span class="@AppointmentDisplay.StatusClass(item.Status)">@AppointmentDisplay.StatusText(item.Status)</span></td>
+                        <td class="mc-actions">
+                            <a class="mc-btn mc-btn-secondary" asp-action="Details" asp-route-id="@item.AppointmentId">View</a>
+                            @if (item.Status == "Pending")
+                            {
+                                <form asp-action="Confirm" asp-route-id="@item.AppointmentId" method="post" class="mc-inline-form">
+                                    <button type="submit" class="mc-btn mc-btn-primary">Confirm</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <div class="mc-pager">
+            @if (Model.Page > 1)
+            {
+                <a class="mc-btn mc-btn-secondary" asp-action="Index" asp-route-status="@Model.Status"
+                   asp-route-from="@(Model.From?.ToString("yyyy-MM-dd"))" asp-route-to="@(Model.To?.ToString("yyyy-MM-dd"))"
+                   asp-route-oldestFirst="@Model.OldestFirst" asp-route-page="@(Model.Page - 1)">Previous</a>
+            }
+            <span class="mc-muted">Page @Model.Page of @Model.TotalPages (@Model.TotalCount appointments)</span>
+            @if (Model.Page < Model.TotalPages)
+            {
+                <a class="mc-btn mc-btn-secondary" asp-action="Index" asp-route-status="@Model.Status"
+                   asp-route-from="@(Model.From?.ToString("yyyy-MM-dd"))" asp-route-to="@(Model.To?.ToString("yyyy-MM-dd"))"
+                   asp-route-oldestFirst="@Model.OldestFirst" asp-route-page="@(Model.Page + 1)">Next</a>
+            }
+        </div>
+    }
+</div>

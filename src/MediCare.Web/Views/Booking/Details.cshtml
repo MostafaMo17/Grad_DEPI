@@ -1,0 +1,38 @@
+﻿@model MediCare.Web.ViewModels.BookingFormViewModel
+@{
+    ViewData["Title"] = "Appointment Details";
+}
+
+<div class="mc-page">
+    <div class="mc-page-header">
+        <div>
+            <h1 class="mc-page-title">Your Details</h1>
+            <p class="mc-muted">Doctor #@Model.DoctorId - @Model.StartCairoText (Cairo time)</p>
+        </div>
+    </div>
+
+    <ol class="mc-steps">
+        <li class="mc-step">1. Choose a time</li>
+        <li class="mc-step mc-step--active">2. Your details</li>
+        <li class="mc-step">3. Review and confirm</li>
+    </ol>
+
+    <form asp-action="Review" method="post" class="mc-form mc-booking-details" id="mc-booking-details">
+        <input type="hidden" name="DoctorId" value="@Model.DoctorId" />
+        <input type="hidden" name="StartUtc" value="@Model.StartUtcText" />
+
+        <div class="mc-field">
+            <label class="mc-label" for="mc-booking-reason">Reason for the visit (optional)</label>
+            <textarea id="mc-booking-reason" name="Reason" class="mc-input" rows="3" maxlength="500">@Model.Reason</textarea>
+        </div>
+        <div class="mc-field">
+            <label class="mc-label" for="mc-booking-notes">Notes for the doctor (optional)</label>
+            <textarea id="mc-booking-notes" name="Notes" class="mc-input" rows="3" maxlength="500">@Model.Notes</textarea>
+        </div>
+
+        <div class="mc-actions">
+            <a class="mc-btn mc-btn-secondary" asp-action="Book" asp-route-doctorId="@Model.DoctorId">Choose another time</a>
+            <button type="submit" class="mc-btn mc-btn-primary">Continue to review</button>
+        </div>
+    </form>
+</div>

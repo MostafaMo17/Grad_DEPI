@@ -26,14 +26,13 @@ namespace MediCare.Data.Repositories
         {
             return await _dbContext.Doctors
                 .AsNoTracking()
-                .Include(d => d.Specialization)
                 .Include(d => d.User)
                 .FirstOrDefaultAsync(d => d.DoctorId == doctorId);
         }
-
         public async Task<Doctor?> GetByIdForUpdateAsync(int doctorId)
         {
             return await _dbContext.Doctors
+                .Include(d => d.User)
                 .FirstOrDefaultAsync(d => d.DoctorId == doctorId);
         }
 
@@ -41,19 +40,18 @@ namespace MediCare.Data.Repositories
         {
             return await _dbContext.Doctors
                 .AsNoTracking()
-                .Include(d => d.Specialization)
                 .Include(d => d.User)
-                .FirstOrDefaultAsync(d =>
-                    d.DoctorId == doctorId &&
-                    d.ApprovalStatus == DoctorApprovalStatus.Approved);
+                .Include(d => d.Specialization)
+                .FirstOrDefaultAsync(d => d.DoctorId == doctorId
+                    && d.ApprovalStatus == DoctorApprovalStatus.Approved);
         }
 
         public async Task<IReadOnlyList<Doctor>> GetApprovedDoctorsAsync()
         {
             return await _dbContext.Doctors
                 .AsNoTracking()
-                .Include(d => d.Specialization)
                 .Include(d => d.User)
+                .Include(d => d.Specialization)
                 .Where(d => d.ApprovalStatus == DoctorApprovalStatus.Approved)
                 .ToListAsync();
         }
@@ -62,8 +60,8 @@ namespace MediCare.Data.Repositories
         {
             return await _dbContext.Doctors
                 .AsNoTracking()
-                .Include(d => d.Specialization)
                 .Include(d => d.User)
+                .Include(d => d.Specialization)
                 .ToListAsync();
         }
     }
