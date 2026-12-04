@@ -6,6 +6,16 @@
 
     // The browser connects to the API's SignalR hub directly (see notifications.js).
     string hubUrl = (Configuration["Api:PublicUrl"] ?? string.Empty).TrimEnd('/') + "/hubs/notifications";
+
+    string currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
+    string currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? string.Empty;
+    string NavClass(string controller, string? action = null)
+    {
+        bool controllerMatches = string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase);
+        bool actionMatches = string.IsNullOrWhiteSpace(action)
+            || string.Equals(currentAction, action, StringComparison.OrdinalIgnoreCase);
+        return controllerMatches && actionMatches ? "active" : string.Empty;
+    }
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -21,39 +31,50 @@
     <link rel="stylesheet" href="~/css/Auth.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/medicare.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/auth-themes.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/clinical.css" asp-append-version="true" />
 </head>
 <body class="mc-app-body" data-hub-url="@hubUrl">
     <header class="mc-header">
-        <nav class="mc-nav">
-            <a class="mc-nav-link" asp-controller="Home" asp-action="Index">MediCare</a>
+        <nav class="mc-nav @(isAuthenticated ? "mc-nav--auth" : "mc-nav--guest")" aria-label="Main navigation">
+            <a class="mc-nav-brand @NavClass("Home", "Index")" asp-controller="Home" asp-action="Index">MediCare</a>
+
+            <div class="mc-nav-menu">
+                @if (isAuthenticated)
+                {
+                    <a class="mc-nav-link @NavClass("Home", "Dashboard")" asp-controller="Home" asp-action="Dashboard">Dashboard</a>
+                    @if (role == AppRoles.Patient)
+                    {
+                        <a class="mc-nav-link @NavClass("PatientDoctors")" asp-controller="PatientDoctors" asp-action="Index">Find a doctor</a>
+                        <a class="mc-nav-link @NavClass("PatientAppointments")" asp-controller="PatientAppointments" asp-action="Index">My Appointments</a>
+                        <a class="mc-nav-link @NavClass("MedicalRecords")" asp-controller="MedicalRecords" asp-action="Index">Medical Records</a>
+                        <a class="mc-nav-link @NavClass("Patients")" asp-controller="Patients" asp-action="Profile">My Profile</a>
+                    }
+                    else if (role == AppRoles.Doctor)
+                    {
+                        <a class="mc-nav-link @NavClass("DoctorAppointments")" asp-controller="DoctorAppointments" asp-action="Index">Appointments</a>
+                        <a class="mc-nav-link @NavClass("DoctorSchedule")" asp-controller="DoctorSchedule" asp-action="Index">Schedule</a>
+                        <a class="mc-nav-link @NavClass("MedicalRecords")" asp-controller="MedicalRecords" asp-action="Index">Medical Records</a>
+                    }
+                    <a class="mc-nav-link mc-nav-notification @NavClass("Notifications")" id="mc-notification-bell" asp-controller="Notifications" asp-action="Index">
+                        Notifications <span id="mc-notification-count" class="mc-badge" hidden>0</span>
+                    </a>
+                }
+                else
+                {
+                    <a class="mc-nav-link @NavClass("Account", "Login")" asp-controller="Account" asp-action="Login">Login</a>
+                    <a class="mc-nav-link @NavClass("Account", "RegisterPatient")" asp-controller="Account" asp-action="RegisterPatient">Register as patient</a>
+                    <a class="mc-nav-link @NavClass("Account", "RegisterDoctor")" asp-controller="Account" asp-action="RegisterDoctor">Register as doctor</a>
+                }
+            </div>
 
             @if (isAuthenticated)
             {
-                <a class="mc-nav-link" asp-controller="Home" asp-action="Dashboard">Dashboard</a>
-                @if (role == AppRoles.Patient)
-                {
-                    <a class="mc-nav-link" asp-controller="PatientDoctors" asp-action="Index">Find a doctor</a>
-                    <a class="mc-nav-link" asp-controller="PatientAppointments" asp-action="Index">My Appointments</a>
-                }
-                else if (role == AppRoles.Doctor)
-                {
-                    <a class="mc-nav-link" asp-controller="DoctorAppointments" asp-action="Index">Appointments</a>
-                    <a class="mc-nav-link" asp-controller="DoctorSchedule" asp-action="Index">Schedule</a>
-                }
-                <a class="mc-nav-link" id="mc-notification-bell" asp-controller="Notifications" asp-action="Index">
-                    Notifications <span id="mc-notification-count" class="mc-badge" hidden>0</span>
-                </a>
-
-                <form class="mc-logout-form" asp-controller="Account" asp-action="Logout" method="post">
-                    <span class="mc-user-name">@User.Identity?.Name (@role)</span>
-                    <button type="submit" class="mc-btn">Logout</button>
-                </form>
-            }
-            else
-            {
-                <a class="mc-nav-link" asp-controller="Account" asp-action="Login">Login</a>
-                <a class="mc-nav-link" asp-controller="Account" asp-action="RegisterPatient">Register as patient</a>
-                <a class="mc-nav-link" asp-controller="Account" asp-action="RegisterDoctor">Register as doctor</a>
+                <div class="mc-nav-actions">
+                    <form class="mc-logout-form" asp-controller="Account" asp-action="Logout" method="post">
+                        <span class="mc-user-name">@User.Identity?.Name (@role)</span>
+                        <button type="submit" class="mc-btn mc-nav-logout">Logout</button>
+                    </form>
+                </div>
             }
         </nav>
     </header>

@@ -45,28 +45,230 @@ body {
     text-align: start;
 }
 
-/* === Header & Navigation === */
+/* === Top Navigation === */
 .mc-header {
-    background-color: var(--mc-bg);
-    border-bottom: 1px solid rgba(32, 35, 63, 0.1);
-    padding: 0.85rem 1.5rem;
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+    background-color: #f8f7fc;
+    border-bottom: 1px solid #e9e4f1;
+    box-shadow: 0 1px 0 rgba(31, 27, 45, 0.02), 0 8px 24px rgba(45, 26, 46, 0.035);
+    padding: 0.65rem 1.5rem;
 }
 
-.mc-nav {
-    display: flex;
-    align-items: center;
-    gap: 1.25rem;
-}
-
-.mc-nav-link {
-    color: var(--mc-navy);
-    text-decoration: none;
-    font-weight: 500;
-}
-
-    .mc-nav-link:hover {
-        color: var(--mc-pink);
+    .mc-header .mc-nav {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        width: 100%;
+        max-width: 1180px;
+        min-height: 46px;
+        margin: 0 auto;
     }
+
+    .mc-header .mc-nav-brand {
+        display: inline-flex;
+        flex: 0 0 auto;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.35rem 0.35rem 0.35rem 0;
+        color: #7a2e63;
+        font-size: 1.2rem;
+        font-weight: 800;
+        letter-spacing: -0.04em;
+        line-height: 1;
+        text-decoration: none;
+        transition: color 0.18s ease, opacity 0.18s ease;
+    }
+
+        .mc-header .mc-nav-brand::after {
+            content: "";
+            width: 7px;
+            height: 7px;
+            border-radius: 999px;
+            background: #7a2e63;
+            box-shadow: 0 0 0 4px rgba(122, 46, 99, 0.1);
+        }
+
+        .mc-header .mc-nav-brand:hover,
+        .mc-header .mc-nav-brand:focus-visible,
+        .mc-header .mc-nav-brand.active {
+            color: #63224f;
+            outline: 0;
+        }
+
+    .mc-header .mc-nav-menu {
+        display: flex;
+        flex: 1 1 auto;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.22rem;
+        min-width: 0;
+    }
+
+    .mc-header .mc-nav-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        border-radius: 9px;
+        padding: 0.5rem 0.72rem;
+        color: #3a344c;
+        font-size: 0.86rem;
+        font-weight: 600;
+        line-height: 1.2;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+    }
+
+        .mc-header .mc-nav-link:hover,
+        .mc-header .mc-nav-link:focus-visible {
+            background-color: #f3edf5;
+            color: #7a2e63;
+            outline: 0;
+        }
+
+        .mc-header .mc-nav-link.active {
+            background-color: #f6e9f2;
+            color: #7a2e63;
+            box-shadow: inset 0 0 0 1px rgba(122, 46, 99, 0.07);
+        }
+
+        .mc-header .mc-nav-link:active {
+            transform: translateY(1px);
+        }
+
+    .mc-header .mc-nav-actions {
+        display: flex;
+        flex: 0 0 auto;
+        align-items: center;
+        gap: 0.9rem;
+        margin-left: auto;
+    }
+
+    .mc-header .mc-logout-form {
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+        margin: 0;
+    }
+
+    .mc-header .mc-user-name {
+        max-width: 230px;
+        overflow: hidden;
+        color: #6b647e;
+        font-size: 0.78rem;
+        font-weight: 600;
+        line-height: 1.35;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .mc-header .mc-btn,
+    .mc-header .mc-nav-logout {
+        min-height: 38px;
+        border: 1px solid #7a2e63;
+        border-radius: 9px;
+        background: #7a2e63;
+        padding: 0.48rem 0.85rem;
+        color: #ffffff;
+        font: inherit;
+        font-size: 0.82rem;
+        font-weight: 700;
+        line-height: 1.2;
+        box-shadow: 0 4px 10px rgba(122, 46, 99, 0.12);
+        transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+        .mc-header .mc-btn:hover,
+        .mc-header .mc-btn:focus-visible,
+        .mc-header .mc-nav-logout:hover,
+        .mc-header .mc-nav-logout:focus-visible {
+            border-color: #63224f;
+            background: #63224f;
+            color: #ffffff;
+            outline: 0;
+            transform: translateY(-1px);
+        }
+
+    .mc-header .mc-badge {
+        display: inline-flex;
+        min-width: 20px;
+        height: 20px;
+        align-items: center;
+        justify-content: center;
+        border-radius: 999px;
+        background: #7a2e63;
+        padding: 0 0.35rem;
+        color: #ffffff;
+        font-size: 0.67rem;
+        font-weight: 800;
+        line-height: 1;
+    }
+
+        .mc-header .mc-badge[hidden] {
+            display: none !important;
+        }
+
+@media (max-width: 991.98px) {
+    .mc-header {
+        padding: 0.6rem 1rem;
+    }
+
+        .mc-header .mc-nav {
+            flex-wrap: wrap;
+            gap: 0.65rem;
+        }
+
+        .mc-header .mc-nav-menu {
+            order: 3;
+            flex: 1 0 100%;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            overscroll-behavior-x: contain;
+            padding: 0.1rem 0 0.15rem;
+            scrollbar-width: none;
+            -webkit-overflow-scrolling: touch;
+        }
+
+            .mc-header .mc-nav-menu::-webkit-scrollbar {
+                display: none;
+            }
+
+        .mc-header .mc-nav-actions {
+            margin-left: auto;
+        }
+}
+
+@media (max-width: 575.98px) {
+    .mc-header {
+        padding: 0.55rem 0.75rem;
+    }
+
+        .mc-header .mc-nav-brand {
+            font-size: 1.12rem;
+        }
+
+        .mc-header .mc-nav-actions {
+            gap: 0.55rem;
+        }
+
+        .mc-header .mc-logout-form {
+            gap: 0.45rem;
+        }
+
+        .mc-header .mc-user-name {
+            max-width: 38vw;
+            font-size: 0.72rem;
+        }
+
+        .mc-header .mc-btn,
+        .mc-header .mc-nav-logout {
+            min-height: 34px;
+            padding: 0.4rem 0.68rem;
+            font-size: 0.76rem;
+        }
+}
 
 /* === Shared Buttons & Form Fields === */
 .mc-btn {

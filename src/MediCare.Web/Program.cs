@@ -70,6 +70,11 @@ builder.Services.AddHttpClient<PrescriptionApiClient>(client =>
     client.BaseAddress = new Uri(apiBaseUrl);
 }).AddHttpMessageHandler<BearerTokenHandler>();
 
+builder.Services.AddHttpClient<MedicalRecordApiClient>(client =>
+{
+    client.BaseAddress = new Uri(apiBaseUrl);
+}).AddHttpMessageHandler<BearerTokenHandler>();
+
 builder.Services.AddHttpClient<AppointmentApiClient>(client =>
 {
     client.BaseAddress = new Uri(apiBaseUrl);

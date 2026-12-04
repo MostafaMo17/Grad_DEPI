@@ -1,0 +1,175 @@
+@model MediCare.Web.Models.Api.MedicalRecordApiDto
+@{
+    ViewData["Title"] = $"Medical Record #{Model.MedicalRecordId}";
+    bool isDoctor = User.IsInRole(AppRoles.Doctor);
+    if (isDoctor)
+    {
+        Layout = "_DoctorLayout";
+    }
+    else if (User.IsInRole(AppRoles.Admin))
+    {
+        Layout = "_AdminLayout";
+    }
+    var prescriptions = Model.Prescriptions ?? new List<MediCare.Web.Models.Api.PrescriptionApiDto>();
+}
+
+<div class="p3-page">
+    <div class="p3-head">
+        <div>
+            <div class="p3-eyebrow">Clinical Record &bull; Appointment #@Model.AppointmentId</div>
+            <h1 class="p3-title">Medical Record #@Model.MedicalRecordId</h1>
+            <p class="p3-subtitle">Created @CairoTime.Format(Model.CreatedAtUtc)</p>
+        </div>
+
+        <div class="p3-actions">
+            <a asp-action="Index" class="p3-btn p3-btn--ghost">All Records</a>
+            @if (isDoctor)
+            {
+                <a asp-action="Edit" asp-route-id="@Model.MedicalRecordId" class="p3-btn p3-btn--ghost">
+                    Edit Record
+                </a>
+            }
+            <a asp-controller="Prescriptions" asp-action="ByMedicalRecord"
+               asp-route-medicalRecordId="@Model.MedicalRecordId"
+               class="p3-btn p3-btn--primary">
+                View Prescriptions
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="p3-alert p3-alert--success">@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="p3-alert p3-alert--danger">@TempData["Error"]</div>
+    }
+
+    <section class="p3-card">
+        <div class="p3-section-head">
+            <div>
+                <h2 class="p3-card-title">Visit Summary</h2>
+                <p class="p3-card-copy">The core identifiers for this clinical record.</p>
+            </div>
+            <span class="p3-badge">Record #@Model.MedicalRecordId</span>
+        </div>
+
+        <div class="p3-info-grid">
+            <div class="p3-info">
+                <div class="p3-label">Patient</div>
+                <div class="p3-value">@Model.PatientName</div>
+            </div>
+            <div class="p3-info">
+                <div class="p3-label">Doctor</div>
+                <div class="p3-value">@Model.DoctorName</div>
+            </div>
+            <div class="p3-info">
+                <div class="p3-label">Appointment ID</div>
+                <div class="p3-value">#@Model.AppointmentId</div>
+            </div>
+            <div class="p3-info">
+                <div class="p3-label">Record ID</div>
+                <div class="p3-value">#@Model.MedicalRecordId</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="p3-card mt-3">
+        <div class="p3-section-head">
+            <div>
+                <h2 class="p3-card-title">Clinical Notes</h2>
+                <p class="p3-card-copy">Symptoms, diagnosis, and the treatment plan captured during the visit.</p>
+            </div>
+        </div>
+
+        <div class="p3-stack">
+            <div>
+                <div class="p3-label">Symptoms</div>
+                <div class="p3-note @(string.IsNullOrWhiteSpace(Model.Symptoms) ? "p3-note--empty" : "")">
+                    @(string.IsNullOrWhiteSpace(Model.Symptoms) ? "No symptoms recorded." : Model.Symptoms)
+                </div>
+            </div>
+
+            <div>
+                <div class="p3-label">Diagnosis</div>
+                <div class="p3-note @(string.IsNullOrWhiteSpace(Model.Diagnosis) ? "p3-note--empty" : "")">
+                    @(string.IsNullOrWhiteSpace(Model.Diagnosis) ? "No diagnosis recorded." : Model.Diagnosis)
+                </div>
+            </div>
+
+            <div>
+                <div class="p3-label">Treatment Notes</div>
+                <div class="p3-note @(string.IsNullOrWhiteSpace(Model.TreatmentNotes) ? "p3-note--empty" : "")">
+                    @(string.IsNullOrWhiteSpace(Model.TreatmentNotes) ? "No treatment notes recorded." : Model.TreatmentNotes)
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="p3-card mt-3">
+        <div class="p3-section-head">
+            <div>
+                <h2 class="p3-card-title">Prescriptions</h2>
+                <p class="p3-card-copy">Every version issued against this medical record.</p>
+            </div>
+            <a asp-controller="Prescriptions" asp-action="ByMedicalRecord"
+               asp-route-medicalRecordId="@Model.MedicalRecordId"
+               class="p3-btn p3-btn--soft p3-btn--sm">
+                Open Prescription History
+            </a>
+        </div>
+
+        @if (prescriptions.Count == 0)
+        {
+            <div class="p3-empty">
+                <div class="p3-empty-mark">Rx</div>
+                <h2 class="p3-empty-title">No prescriptions yet</h2>
+                <p class="p3-empty-copy">No prescriptions have been issued for this record yet.</p>
+            </div>
+        }
+        else
+        {
+            <div class="p3-table-wrap">
+                <table class="p3-table">
+                    <thead>
+                        <tr>
+                            <th>Version</th>
+                            <th>Status</th>
+                            <th>Issued</th>
+                            <th>Medications</th>
+                            <th class="p3-align-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var prescription in prescriptions)
+                        {
+                            <tr>
+                                <td class="p3-cell-strong">v@prescription.VersionNumber</td>
+                                <td>
+                                    @if (prescription.IsCurrent)
+                                    {
+                                        <span class="p3-badge">Current</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="p3-badge p3-badge--muted">History</span>
+                                    }
+                                </td>
+                                <td class="p3-cell-muted">@CairoTime.Format(prescription.IssuedAtUtc)</td>
+                                <td>@(prescription.Items?.Count ?? 0)</td>
+                                <td class="p3-align-right">
+                                    <a asp-controller="Prescriptions" asp-action="Details"
+                                       asp-route-id="@prescription.PrescriptionId"
+                                       class="p3-btn p3-btn--ghost p3-btn--sm">
+                                        Details
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</div>

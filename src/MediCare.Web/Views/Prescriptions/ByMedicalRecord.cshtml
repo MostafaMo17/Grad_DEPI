@@ -4,148 +4,105 @@
     int medicalRecordId = ViewBag.MedicalRecordId is int id ? id : 0;
     MediCare.Web.Models.Api.PrescriptionApiDto? current = ViewBag.CurrentPrescription as MediCare.Web.Models.Api.PrescriptionApiDto;
     var list = Model ?? new List<MediCare.Web.Models.Api.PrescriptionApiDto>();
+    bool isDoctor = User.IsInRole(AppRoles.Doctor);
 }
 
-<style>
-    .mc-page {
-        background-color: #f8f7fc;
-        border-radius: 16px;
-        padding: 24px;
-        color: #1f1b2d;
-    }
-
-    .mc-card {
-        background: #ffffff;
-        border: 1px solid #ece8f3;
-        border-radius: 14px;
-        box-shadow: 0 2px 10px rgba(45, 26, 46, 0.03);
-    }
-
-    .mc-subcard {
-        background: #faf9fd;
-        border: 1px solid #efecf6;
-        border-radius: 10px;
-    }
-
-    .mc-btn-primary {
-        background-color: #7a2e63;
-        border-color: #7a2e63;
-        color: #ffffff;
-        border-radius: 8px;
-        padding: 8px 16px;
-        font-weight: 500;
-    }
-
-        .mc-btn-primary:hover {
-            background-color: #63224f;
-            border-color: #63224f;
-            color: #ffffff;
-        }
-
-    .mc-btn-ghost {
-        background-color: #ffffff;
-        border: 1px solid #dfd9ec;
-        color: #3a344c;
-        border-radius: 8px;
-        padding: 8px 16px;
-        font-weight: 500;
-    }
-
-        .mc-btn-ghost:hover {
-            background-color: #f5f3fa;
-            color: #1f1b2d;
-        }
-
-    .mc-badge-current {
-        display: inline-block;
-        background-color: #f6e9f2;
-        color: #7a2e63;
-        font-size: 0.72rem;
-        font-weight: 700;
-        padding: 4px 10px;
-        border-radius: 999px;
-    }
-
-    .mc-badge-muted {
-        display: inline-block;
-        background-color: #f2f0f7;
-        color: #5c5670;
-        font-size: 0.72rem;
-        font-weight: 600;
-        padding: 4px 10px;
-        border-radius: 999px;
-    }
-</style>
-
-<div class="mc-page">
-    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+<div class="p3-page p3-prescription-page">
+    <div class="p3-head">
         <div>
-            <div class="text-uppercase fw-semibold mb-1" style="font-size: 0.72rem; letter-spacing: 0.06em; color: #7a2e63;">
-                CLINICAL RECORDS &bull; PRESCRIPTION HISTORY
-            </div>
-            <h2 class="fw-bold mb-1" style="font-size: 1.65rem;">Prescriptions</h2>
-            <p class="text-muted mb-0" style="font-size: 0.9rem;">
-                Medical Record #@medicalRecordId &bull; Issued versions &amp; active prescription
+            <div class="p3-eyebrow">Clinical Records &bull; Prescription History</div>
+            <h1 class="p3-title">Prescriptions</h1>
+            <p class="p3-subtitle">
+                Medical Record #@medicalRecordId &bull; Issued versions and the active prescription.
             </p>
         </div>
 
-        <div class="d-flex gap-2">
-            <a asp-controller="Home" asp-action="Index" class="btn mc-btn-ghost">Back</a>
-            <a asp-action="Create" asp-route-medicalRecordId="@medicalRecordId" class="btn mc-btn-primary">
-                + New Prescription Version
-            </a>
+        <div class="p3-actions p3-print-hide">
+            <a asp-controller="Home" asp-action="Index" class="p3-btn p3-btn--ghost">Back</a>
+            @if (isDoctor)
+            {
+                <a asp-action="Create" asp-route-medicalRecordId="@medicalRecordId" class="p3-btn p3-btn--primary">
+                    + New Prescription Version
+                </a>
+            }
         </div>
     </div>
 
     @if (TempData["Success"] != null)
     {
-        <div class="alert alert-success rounded-3">@TempData["Success"]</div>
+        <div class="p3-alert p3-alert--success">@TempData["Success"]</div>
     }
     @if (TempData["Error"] != null)
     {
-        <div class="alert alert-danger rounded-3">@TempData["Error"]</div>
+        <div class="p3-alert p3-alert--danger">@TempData["Error"]</div>
     }
 
     @if (current != null)
     {
-        <div class="mc-card p-4 mb-4">
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-                <div class="d-flex align-items-center gap-2">
-                    <span class="mc-badge-current">CURRENT VERSION</span>
-                    <h5 class="fw-bold mb-0" style="font-size: 1.05rem;">Version @current.VersionNumber</h5>
+        <section class="p3-card p3-current-card">
+            <div class="p3-current-top">
+                <div class="p3-current-version">
+                    <span class="p3-badge">Current Version</span>
+                    <h2>Version @current.VersionNumber</h2>
                 </div>
-                <a asp-action="Details" asp-route-id="@current.PrescriptionId" class="btn btn-sm mc-btn-ghost">
+                <a asp-action="Details" asp-route-id="@current.PrescriptionId" class="p3-btn p3-btn--soft p3-btn--sm p3-print-hide">
                     View Details
                 </a>
             </div>
-            <p class="text-muted mb-0" style="font-size: 0.88rem;">
+
+            <div class="p3-info-grid">
+                <div class="p3-info">
+                    <div class="p3-label">Prescription ID</div>
+                    <div class="p3-value">#@current.PrescriptionId</div>
+                </div>
+                <div class="p3-info">
+                    <div class="p3-label">Issued</div>
+                    <div class="p3-value">@CairoTime.Format(current.IssuedAtUtc)</div>
+                </div>
+                <div class="p3-info">
+                    <div class="p3-label">Medications</div>
+                    <div class="p3-value">@(current.Items?.Count ?? 0)</div>
+                </div>
+            </div>
+
+            <p class="p3-current-note">
                 @(string.IsNullOrWhiteSpace(current.Notes) ? "No clinical notes recorded for this version." : current.Notes)
             </p>
-        </div>
+        </section>
     }
 
-    <div class="mc-card p-4">
-        <div class="d-flex justify-content-between align-items-center pb-3 mb-3 border-bottom">
-            <h5 class="fw-bold mb-0" style="font-size: 1.05rem;">All Versions (@list.Count)</h5>
+    <section class="p3-card mt-3">
+        <div class="p3-section-head">
+            <div>
+                <h2 class="p3-card-title">All Versions</h2>
+                <p class="p3-card-copy">Version history is kept in read-only order for a clear audit trail.</p>
+            </div>
+            <span class="p3-badge p3-badge--outline">@list.Count total</span>
         </div>
 
         @if (list.Count == 0)
         {
-            <div class="mc-subcard p-4 text-center">
-                <p class="text-muted mb-3">No prescriptions found for Medical Record #@medicalRecordId.</p>
-                <a asp-action="Create" asp-route-medicalRecordId="@medicalRecordId" class="btn mc-btn-primary">
-                    Create First Prescription
-                </a>
+            <div class="p3-empty">
+                <div class="p3-empty-mark">Rx</div>
+                <h2 class="p3-empty-title">No prescriptions yet</h2>
+                <p class="p3-empty-copy">No prescriptions found for Medical Record #@medicalRecordId.</p>
+                @if (isDoctor)
+                {
+                    <a asp-action="Create" asp-route-medicalRecordId="@medicalRecordId" class="p3-btn p3-btn--primary p3-print-hide">
+                        Create First Prescription
+                    </a>
+                }
             </div>
         }
         else
         {
-            <div class="table-responsive">
-                <table class="table align-middle mb-0">
+            <div class="p3-table-wrap">
+                <table class="p3-table">
                     <thead>
-                        <tr class="text-muted" style="font-size: 0.78rem; text-transform: uppercase;">
+                        <tr>
                             <th>Version</th>
                             <th>Prescription ID</th>
+                            <th>Issued</th>
                             <th>Notes</th>
                             <th>Medications</th>
                             <th class="text-end">Action</th>
@@ -157,25 +114,26 @@
                             bool isCurrent = current != null && current.PrescriptionId == item.PrescriptionId;
                             <tr>
                                 <td>
-                                    <span class="fw-bold">v@item.VersionNumber</span>
+                                    <span class="p3-cell-strong">v@item.VersionNumber</span>
                                     @if (isCurrent)
                                     {
-                                        <span class="mc-badge-current ms-1">Active</span>
+                                        <span class="p3-badge ms-1">Active</span>
                                     }
                                     else
                                     {
-                                        <span class="mc-badge-muted ms-1">History</span>
+                                        <span class="p3-badge p3-badge--muted ms-1">History</span>
                                     }
                                 </td>
-                                <td>#@item.PrescriptionId</td>
+                                <td class="p3-cell-muted">#@item.PrescriptionId</td>
+                                <td class="p3-cell-muted">@CairoTime.Format(item.IssuedAtUtc)</td>
                                 <td>
-                                    <span class="text-muted" style="font-size: 0.88rem;">
+                                    <span class="p3-cell-clamp">
                                         @(string.IsNullOrWhiteSpace(item.Notes) ? "-" : item.Notes)
                                     </span>
                                 </td>
                                 <td>@(item.Items?.Count ?? 0)</td>
                                 <td class="text-end">
-                                    <a asp-action="Details" asp-route-id="@item.PrescriptionId" class="btn btn-sm mc-btn-ghost">
+                                    <a asp-action="Details" asp-route-id="@item.PrescriptionId" class="p3-btn p3-btn--ghost p3-btn--sm p3-print-hide">
                                         Details
                                     </a>
                                 </td>
@@ -185,5 +143,5 @@
                 </table>
             </div>
         }
-    </div>
+    </section>
 </div>

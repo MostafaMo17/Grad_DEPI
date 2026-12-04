@@ -4,154 +4,92 @@
     string displayName = string.IsNullOrWhiteSpace(Model.FullName) ? $"Patient #{Model.PatientId}" : Model.FullName;
 }
 
-<style>
-    .mc-page {
-        background-color: #f8f7fc;
-        border-radius: 16px;
-        padding: 24px;
-        color: #1f1b2d;
-    }
-
-    .mc-card {
-        background: #ffffff;
-        border: 1px solid #ece8f3;
-        border-radius: 14px;
-        box-shadow: 0 2px 10px rgba(45, 26, 46, 0.03);
-    }
-
-    .mc-box {
-        background: #faf9fd;
-        border: 1px solid #efecf6;
-        border-radius: 10px;
-        padding: 12px 14px;
-    }
-
-    .mc-micro-label {
-        font-size: 0.7rem;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-        color: #6b647e;
-        margin-bottom: 3px;
-    }
-
-    .mc-badge-active {
-        background-color: #f6e9f2;
-        color: #7a2e63;
-        font-size: 0.72rem;
-        font-weight: 700;
-        padding: 4px 10px;
-        border-radius: 999px;
-        letter-spacing: 0.03em;
-    }
-
-    .mc-btn-primary {
-        background-color: #7a2e63;
-        border-color: #7a2e63;
-        color: #ffffff;
-        border-radius: 8px;
-        padding: 9px 16px;
-        font-weight: 500;
-    }
-
-        .mc-btn-primary:hover {
-            background-color: #63224f;
-            border-color: #63224f;
-            color: #ffffff;
-        }
-
-    .mc-btn-ghost {
-        background-color: #ffffff;
-        border: 1px solid #dfd9ec;
-        color: #3a344c;
-        border-radius: 8px;
-        padding: 9px 16px;
-        font-weight: 500;
-    }
-
-        .mc-btn-ghost:hover {
-            background-color: #f5f3fa;
-            color: #1f1b2d;
-        }
-</style>
-
-<div class="mc-page">
-    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-4">
+<div class="p3-page">
+    <div class="p3-head">
         <div>
-            <h2 class="fw-bold mb-1" style="font-size: 1.55rem;">Patient Details</h2>
-            <p class="text-muted mb-0" style="font-size: 0.88rem;">Clinical profile &amp; patient record overview</p>
-        </div>
-        <span class="mc-badge-active">ACTIVE PATIENT</span>
-    </div>
-
-    <div class="mc-card p-4 mb-4">
-        <div class="mc-micro-label mb-3">PATIENT IDENTIFICATION</div>
-
-        <div class="d-flex align-items-center gap-3 mb-3">
-            <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold flex-shrink-0"
-                 style="width: 48px; height: 48px; background-color: #f3e6ef; color: #7a2e63; font-size: 1rem;">
-                @(string.IsNullOrWhiteSpace(displayName) ? "P" : displayName[0].ToString().ToUpper())
-            </div>
-            <div>
-                <h5 class="fw-bold mb-1" style="font-size: 1.05rem;">@displayName</h5>
-                <div class="text-muted" style="font-size: 0.82rem;">
-                    @(string.IsNullOrWhiteSpace(Model.Gender) ? "-" : Model.Gender) &bull; ID #@Model.PatientId
-                </div>
-            </div>
+            <div class="p3-eyebrow">Clinical Profile &bull; Patient Record</div>
+            <h1 class="p3-title">Patient Details</h1>
+            <p class="p3-subtitle">A clear overview of the patient's identity and clinical background.</p>
         </div>
 
-        <div class="row g-2">
-            <div class="col-sm-6">
-                <div class="mc-box h-100">
-                    <div class="mc-micro-label">Email Address</div>
-                    <div class="fw-semibold text-break" style="font-size: 0.85rem;">@(string.IsNullOrWhiteSpace(Model.Email) ? "-" : Model.Email)</div>
-                </div>
-            </div>
-            <div class="col-sm-6">
-                <div class="mc-box h-100">
-                    <div class="mc-micro-label">Phone Number</div>
-                    <div class="fw-semibold" style="font-size: 0.85rem;">@(string.IsNullOrWhiteSpace(Model.PhoneNumber) ? "-" : Model.PhoneNumber)</div>
-                </div>
-            </div>
-            <div class="col-sm-6">
-                <div class="mc-box h-100">
-                    <div class="mc-micro-label">Date of Birth</div>
-                    <div class="fw-semibold" style="font-size: 0.85rem;">@Model.DateOfBirth.ToString("MMM dd, yyyy")</div>
-                </div>
-            </div>
-            <div class="col-sm-6">
-                <div class="mc-box h-100">
-                    <div class="mc-micro-label">User Account ID</div>
-                    <div class="fw-semibold" style="font-size: 0.85rem;">#@Model.UserId</div>
-                </div>
-            </div>
+        <div class="p3-actions">
+            <a asp-action="Profile" class="p3-btn p3-btn--ghost">My Profile</a>
+            <a asp-controller="Home" asp-action="Index" class="p3-btn p3-btn--primary">Back to Dashboard</a>
         </div>
     </div>
 
-    <div class="mc-card p-4 mb-4">
-        <div class="mc-micro-label mb-3">CLINICAL RECORD DATA</div>
+    <section class="p3-card">
+        <div class="p3-section-head">
+            <div class="p3-person-row">
+                <div class="p3-avatar p3-avatar--sm">
+                    @(string.IsNullOrWhiteSpace(displayName) ? "P" : displayName[0].ToString().ToUpper())
+                </div>
+                <div>
+                    <h2 class="p3-person-name">@displayName</h2>
+                    <div class="p3-person-meta">
+                        @(string.IsNullOrWhiteSpace(Model.Gender) ? "Gender not recorded" : Model.Gender)
+                        &bull; Patient ID #@Model.PatientId
+                    </div>
+                </div>
+            </div>
+            <span class="p3-badge">Active Patient</span>
+        </div>
 
-        <div class="mc-box mb-3">
-            <div class="mc-micro-label">Medical History</div>
-            <div class="fw-semibold" style="font-size: 0.9rem;">
+        <div class="p3-info-grid">
+            <div class="p3-info">
+                <div class="p3-label">Email Address</div>
+                <div class="p3-value">@(string.IsNullOrWhiteSpace(Model.Email) ? "-" : Model.Email)</div>
+            </div>
+            <div class="p3-info">
+                <div class="p3-label">Phone Number</div>
+                <div class="p3-value">@(string.IsNullOrWhiteSpace(Model.PhoneNumber) ? "-" : Model.PhoneNumber)</div>
+            </div>
+            <div class="p3-info">
+                <div class="p3-label">Date of Birth</div>
+                <div class="p3-value">@Model.DateOfBirth.ToString("MMM dd, yyyy")</div>
+            </div>
+            <div class="p3-info">
+                <div class="p3-label">Gender</div>
+                <div class="p3-value">@(string.IsNullOrWhiteSpace(Model.Gender) ? "-" : Model.Gender)</div>
+            </div>
+            <div class="p3-info">
+                <div class="p3-label">Patient ID</div>
+                <div class="p3-value">#@Model.PatientId</div>
+            </div>
+            <div class="p3-info">
+                <div class="p3-label">User Account ID</div>
+                <div class="p3-value">#@Model.UserId</div>
+            </div>
+        </div>
+    </section>
+
+    <div class="p3-grid p3-grid--halves mt-3">
+        <section class="p3-card">
+            <div class="p3-section-head">
+                <div>
+                    <h2 class="p3-card-title">Medical History</h2>
+                    <p class="p3-card-copy">Relevant conditions, procedures, and background notes.</p>
+                </div>
+            </div>
+            <div class="p3-note @(string.IsNullOrWhiteSpace(Model.MedicalHistory) ? "p3-note--empty" : "")">
                 @(string.IsNullOrWhiteSpace(Model.MedicalHistory) ? "No medical history recorded." : Model.MedicalHistory)
             </div>
-        </div>
+        </section>
 
-        <div class="mc-box">
-            <div class="mc-micro-label">Known Allergies</div>
-            <div class="fw-semibold" style="font-size: 0.9rem;">
+        <section class="p3-card">
+            <div class="p3-section-head">
+                <div>
+                    <h2 class="p3-card-title">Known Allergies</h2>
+                    <p class="p3-card-copy">Allergies documented for safe prescribing and care.</p>
+                </div>
+            </div>
+            <div class="p3-note @(string.IsNullOrWhiteSpace(Model.Allergies) ? "p3-note--empty" : "")">
                 @(string.IsNullOrWhiteSpace(Model.Allergies) ? "No known allergies recorded." : Model.Allergies)
             </div>
-        </div>
+        </section>
     </div>
 
-    <div class="d-flex gap-2 mb-2">
-        <a asp-action="Profile" class="btn mc-btn-ghost flex-fill">My Profile</a>
-        <a asp-controller="Home" asp-action="Index" class="btn mc-btn-primary flex-fill">Back to Dashboard</a>
-    </div>
-
-    <div class="text-center mt-2">
-        <a asp-controller="Home" asp-action="Index" class="text-muted text-decoration-none" style="font-size: 0.82rem;">Close Panel</a>
+    <div class="p3-actions p3-actions--center mt-3">
+        <a asp-controller="Home" asp-action="Index" class="p3-btn p3-btn--ghost p3-btn--sm">Close Panel</a>
     </div>
 </div>

@@ -1,0 +1,100 @@
+@model List<MediCare.Web.Models.Api.MedicalRecordApiDto>
+@{
+    ViewData["Title"] = "Medical Records";
+    bool isDoctor = User.IsInRole(AppRoles.Doctor);
+    bool isAdmin = User.IsInRole(AppRoles.Admin);
+    if (isDoctor)
+    {
+        Layout = "_DoctorLayout";
+    }
+    else if (isAdmin)
+    {
+        Layout = "_AdminLayout";
+    }
+    var records = Model ?? new List<MediCare.Web.Models.Api.MedicalRecordApiDto>();
+    int? patientId = ViewBag.PatientId is int id ? id : null;
+}
+
+<div class="p3-page">
+    <div class="p3-head">
+        <div>
+            <div class="p3-eyebrow">Clinical Records</div>
+            <h1 class="p3-title">
+                Medical Records@(patientId.HasValue ? $" - Patient #{patientId.Value}" : "")
+            </h1>
+            <p class="p3-subtitle">
+                @(isAdmin ? "All patient records." : isDoctor ? "Records created for your appointments." : "Your visit records and prescriptions.")
+            </p>
+        </div>
+        <a asp-controller="Home" asp-action="Dashboard" class="p3-btn p3-btn--ghost">Dashboard</a>
+    </div>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="p3-alert p3-alert--danger">@TempData["Error"]</div>
+    }
+
+    <section class="p3-card">
+        <div class="p3-section-head">
+            <div>
+                <h2 class="p3-card-title">Records</h2>
+                <p class="p3-card-copy">Clinical notes and linked prescriptions for each visit.</p>
+            </div>
+            <span class="p3-badge p3-badge--outline">@records.Count total</span>
+        </div>
+
+        @if (records.Count == 0)
+        {
+            <div class="p3-empty">
+                <div class="p3-empty-mark">MR</div>
+                <h2 class="p3-empty-title">No medical records yet</h2>
+                <p class="p3-empty-copy">No medical records are available yet.</p>
+            </div>
+        }
+        else
+        {
+            <div class="p3-table-wrap">
+                <table class="p3-table">
+                    <thead>
+                        <tr>
+                            <th>Record</th>
+                            <th>Date</th>
+                            <th>Appointment</th>
+                            <th>@(isDoctor || isAdmin ? "Patient" : "Doctor")</th>
+                            <th>Diagnosis</th>
+                            <th>Prescriptions</th>
+                            <th class="p3-align-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var record in records)
+                        {
+                            <tr>
+                                <td><span class="p3-badge">#@record.MedicalRecordId</span></td>
+                                <td class="p3-cell-muted">@CairoTime.Format(record.CreatedAtUtc)</td>
+                                <td class="p3-cell-muted">#@record.AppointmentId</td>
+                                <td class="p3-cell-strong">@(isDoctor || isAdmin ? record.PatientName : record.DoctorName)</td>
+                                <td>
+                                    <span class="p3-cell-clamp">@record.Diagnosis</span>
+                                </td>
+                                <td>@(record.Prescriptions?.Count ?? 0)</td>
+                                <td class="p3-align-right">
+                                    <div class="p3-actions p3-actions--end">
+                                        <a asp-action="Details" asp-route-id="@record.MedicalRecordId" class="p3-btn p3-btn--ghost p3-btn--sm">
+                                            Details
+                                        </a>
+                                        <a asp-controller="Prescriptions" asp-action="ByMedicalRecord"
+                                           asp-route-medicalRecordId="@record.MedicalRecordId"
+                                           class="p3-btn p3-btn--soft p3-btn--sm">
+                                            Prescriptions
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</div>

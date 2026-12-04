@@ -7,6 +7,8 @@ namespace MediCare.Services.Interfaces
     {
         Task<MedicalRecord?> GetByIdAsync(int medicalRecordId);
 
+        Task<MedicalRecord?> GetByIdForUpdateAsync(int medicalRecordId);
+
         Task<MedicalRecord?> GetByAppointmentIdAsync(int appointmentId);
 
         Task<IReadOnlyList<MedicalRecord>> GetByPatientIdAsync(int patientId);
@@ -14,6 +16,8 @@ namespace MediCare.Services.Interfaces
         Task<IReadOnlyList<MedicalRecord>> GetByPatientUserIdAsync(int patientUserId);
 
         Task<IReadOnlyList<MedicalRecord>> GetByDoctorUserIdAsync(int doctorUserId);
+
+        Task<IReadOnlyList<MedicalRecord>> GetAllAsync();
 
         Task AddAsync(MedicalRecord medicalRecord);
     }

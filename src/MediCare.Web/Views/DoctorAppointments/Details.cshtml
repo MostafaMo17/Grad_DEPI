@@ -58,6 +58,22 @@
         </dl>
     </div>
 
+    @if (Model.Status == "Confirmed" || Model.Status == "Completed")
+    {
+        <div class="mc-card mc-decision" id="mc-medical-record">
+            <h2 class="mc-section-title">Medical record</h2>
+            <p class="mc-muted">
+                Open the clinical record for this visit, or create it if the consultation has been recorded.
+            </p>
+            <a class="mc-btn mc-btn-primary"
+               asp-controller="MedicalRecords"
+               asp-action="ByAppointment"
+               asp-route-appointmentId="@Model.AppointmentId">
+                Open / Create Medical Record
+            </a>
+        </div>
+    }
+
     @if (Model.Status == "Pending")
     {
         <div class="mc-card mc-decision" id="mc-decision-pending">

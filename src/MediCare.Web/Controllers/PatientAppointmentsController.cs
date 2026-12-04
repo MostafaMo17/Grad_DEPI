@@ -18,10 +18,14 @@ public class PatientAppointmentsController : Controller
     private const int RescheduleDays = 14;
 
     private readonly AppointmentApiClient _appointmentClient;
+    private readonly MedicalRecordApiClient _medicalRecordApiClient;
 
-    public PatientAppointmentsController(AppointmentApiClient appointmentClient)
+    public PatientAppointmentsController(
+        AppointmentApiClient appointmentClient,
+        MedicalRecordApiClient medicalRecordApiClient)
     {
         _appointmentClient = appointmentClient;
+        _medicalRecordApiClient = medicalRecordApiClient;
     }
 
     [HttpGet]
@@ -65,6 +69,11 @@ public class PatientAppointmentsController : Controller
         try
         {
             AppointmentDto appointment = await _appointmentClient.GetAppointmentAsync(id);
+
+            MedicalRecordApiDto? record = await _medicalRecordApiClient
+                .GetByAppointmentIdAsync(id);
+            ViewBag.MedicalRecord = record;
+
             return View(appointment);
         }
         catch (ApiException ex) when (ex.StatusCode != 401 && ex.StatusCode != 403)

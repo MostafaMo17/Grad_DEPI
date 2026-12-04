@@ -1,4 +1,5 @@
-﻿using MediCare.Web.Models.Api;
+﻿using MediCare.Web.Models;
+using MediCare.Web.Models.Api;
 using MediCare.Web.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -52,6 +53,7 @@ public class PrescriptionsController : Controller
     }
 
     [HttpGet]
+    [Authorize(Roles = AppRoles.Doctor)]
     public IActionResult Create(int medicalRecordId)
     {
         CreatePrescriptionRequestDto model = new()
@@ -68,6 +70,7 @@ public class PrescriptionsController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = AppRoles.Doctor)]
     public async Task<IActionResult> Create(CreatePrescriptionRequestDto model)
     {
         if (model.Items == null || model.Items.Count == 0)

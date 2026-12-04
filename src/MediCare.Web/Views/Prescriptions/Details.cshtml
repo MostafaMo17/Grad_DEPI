@@ -2,158 +2,99 @@
 @{
     ViewData["Title"] = $"Prescription v{Model.VersionNumber}";
     var items = Model.Items ?? new List<MediCare.Web.Models.Api.PrescriptionItemApiDto>();
+    bool isDoctor = User.IsInRole(AppRoles.Doctor);
 }
 
-<style>
-    .mc-page {
-        background-color: #f8f7fc;
-        border-radius: 16px;
-        padding: 24px;
-        color: #1f1b2d;
-    }
-
-    .mc-card {
-        background: #ffffff;
-        border: 1px solid #ece8f3;
-        border-radius: 14px;
-        box-shadow: 0 2px 10px rgba(45, 26, 46, 0.03);
-    }
-
-    .mc-box {
-        background: #faf9fd;
-        border: 1px solid #efecf6;
-        border-radius: 10px;
-        padding: 12px 14px;
-    }
-
-    .mc-label {
-        font-size: 0.7rem;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-        color: #6b647e;
-        margin-bottom: 4px;
-    }
-
-    .mc-badge {
-        display: inline-block;
-        background-color: #f6e9f2;
-        color: #7a2e63;
-        font-size: 0.75rem;
-        font-weight: 700;
-        padding: 4px 10px;
-        border-radius: 999px;
-    }
-
-    .mc-btn-primary {
-        background-color: #7a2e63;
-        border-color: #7a2e63;
-        color: #ffffff;
-        border-radius: 8px;
-        padding: 8px 16px;
-        font-weight: 500;
-    }
-
-        .mc-btn-primary:hover {
-            background-color: #63224f;
-            border-color: #63224f;
-            color: #ffffff;
-        }
-
-    .mc-btn-ghost {
-        background-color: #ffffff;
-        border: 1px solid #dfd9ec;
-        color: #3a344c;
-        border-radius: 8px;
-        padding: 8px 16px;
-        font-weight: 500;
-    }
-
-        .mc-btn-ghost:hover {
-            background-color: #f5f3fa;
-            color: #1f1b2d;
-        }
-</style>
-
-<div class="mc-page">
-    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+<div class="p3-page p3-prescription-page">
+    <div class="p3-head">
         <div>
-            <div class="text-uppercase fw-semibold mb-1" style="font-size: 0.72rem; letter-spacing: 0.06em; color: #7a2e63;">
-                PRESCRIPTION RECORD &bull; VERSION @Model.VersionNumber
-            </div>
-            <h2 class="fw-bold mb-1" style="font-size: 1.65rem;">Prescription #@Model.PrescriptionId</h2>
-            <p class="text-muted mb-0" style="font-size: 0.9rem;">
+            <div class="p3-eyebrow">Prescription Record &bull; Version @Model.VersionNumber</div>
+            <h1 class="p3-title">Prescription #@Model.PrescriptionId</h1>
+            <p class="p3-subtitle">
                 Medical Record #@Model.MedicalRecordId &bull; Immutable version view
             </p>
         </div>
 
-        <div class="d-flex gap-2">
-            <a asp-action="ByMedicalRecord" asp-route-medicalRecordId="@Model.MedicalRecordId" class="btn mc-btn-ghost">
+        <div class="p3-actions p3-print-hide">
+            <button type="button" id="printPrescription" class="p3-btn p3-btn--ghost">Print</button>
+            <a asp-action="ByMedicalRecord" asp-route-medicalRecordId="@Model.MedicalRecordId" class="p3-btn p3-btn--ghost">
                 All Versions
             </a>
-            <a asp-action="Create" asp-route-medicalRecordId="@Model.MedicalRecordId" class="btn mc-btn-primary">
-                + New Version
-            </a>
+            @if (isDoctor)
+            {
+                <a asp-action="Create" asp-route-medicalRecordId="@Model.MedicalRecordId" class="p3-btn p3-btn--primary">
+                    + New Version
+                </a>
+            }
         </div>
     </div>
 
     @if (TempData["Success"] != null)
     {
-        <div class="alert alert-success rounded-3">@TempData["Success"]</div>
+        <div class="p3-alert p3-alert--success">@TempData["Success"]</div>
     }
     @if (TempData["Error"] != null)
     {
-        <div class="alert alert-danger rounded-3">@TempData["Error"]</div>
+        <div class="p3-alert p3-alert--danger">@TempData["Error"]</div>
     }
 
-    <div class="mc-card p-4 mb-4">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-            <div class="mc-label mb-0">PRESCRIPTION SUMMARY</div>
-            <span class="mc-badge">Version @Model.VersionNumber</span>
+    <section class="p3-card">
+        <div class="p3-section-head">
+            <div>
+                <h2 class="p3-card-title">Prescription Summary</h2>
+                <p class="p3-card-copy">Version details and clinical notes for this prescription.</p>
+            </div>
+            <span class="p3-badge">Version @Model.VersionNumber</span>
         </div>
 
-        <div class="row g-3 mb-3">
-            <div class="col-sm-4">
-                <div class="mc-box h-100">
-                    <div class="mc-label">Prescription ID</div>
-                    <div class="fw-semibold">#@Model.PrescriptionId</div>
-                </div>
+        <div class="p3-info-grid">
+            <div class="p3-info">
+                <div class="p3-label">Prescription ID</div>
+                <div class="p3-value">#@Model.PrescriptionId</div>
             </div>
-            <div class="col-sm-4">
-                <div class="mc-box h-100">
-                    <div class="mc-label">Medical Record ID</div>
-                    <div class="fw-semibold">#@Model.MedicalRecordId</div>
-                </div>
+            <div class="p3-info">
+                <div class="p3-label">Medical Record ID</div>
+                <div class="p3-value">#@Model.MedicalRecordId</div>
             </div>
-            <div class="col-sm-4">
-                <div class="mc-box h-100">
-                    <div class="mc-label">Version Number</div>
-                    <div class="fw-semibold">v@Model.VersionNumber</div>
-                </div>
+            <div class="p3-info">
+                <div class="p3-label">Version Number</div>
+                <div class="p3-value">v@Model.VersionNumber</div>
+            </div>
+            <div class="p3-info">
+                <div class="p3-label">Issued</div>
+                <div class="p3-value">@CairoTime.Format(Model.IssuedAtUtc)</div>
             </div>
         </div>
 
-        <div class="mc-box">
-            <div class="mc-label">Clinical Notes</div>
-            <div class="fw-semibold" style="font-size: 0.9rem;">
-                @(string.IsNullOrWhiteSpace(Model.Notes) ? "No notes provided." : Model.Notes)
-            </div>
+        <div class="p3-label mt-3">Clinical Notes</div>
+        <div class="p3-note @(string.IsNullOrWhiteSpace(Model.Notes) ? "p3-note--empty" : "")">
+            @(string.IsNullOrWhiteSpace(Model.Notes) ? "No notes provided." : Model.Notes)
         </div>
-    </div>
+    </section>
 
-    <div class="mc-card p-4">
-        <h5 class="fw-bold mb-3 pb-2 border-bottom" style="font-size: 1.05rem;">Medications (@items.Count)</h5>
+    <section class="p3-card mt-3">
+        <div class="p3-section-head">
+            <div>
+                <h2 class="p3-card-title">Medications</h2>
+                <p class="p3-card-copy">Dose, frequency, duration, and instructions for this version.</p>
+            </div>
+            <span class="p3-badge p3-badge--outline">@items.Count total</span>
+        </div>
 
         @if (items.Count == 0)
         {
-            <div class="mc-box text-muted">No medication items in this prescription.</div>
+            <div class="p3-empty">
+                <div class="p3-empty-mark">Rx</div>
+                <h2 class="p3-empty-title">No medications</h2>
+                <p class="p3-empty-copy">No medication items were added to this prescription.</p>
+            </div>
         }
         else
         {
-            <div class="table-responsive">
-                <table class="table align-middle mb-0">
+            <div class="p3-table-wrap">
+                <table class="p3-table">
                     <thead>
-                        <tr class="text-muted" style="font-size: 0.78rem; text-transform: uppercase;">
+                        <tr>
                             <th>#</th>
                             <th>Medication</th>
                             <th>Dose</th>
@@ -169,12 +110,12 @@
                         @foreach (var med in items)
                         {
                             <tr>
-                                <td>@index</td>
-                                <td class="fw-semibold">@med.MedicationName</td>
-                                <td><span class="mc-badge">@med.Dose</span></td>
+                                <td class="p3-cell-muted">@index</td>
+                                <td class="p3-cell-strong">@med.MedicationName</td>
+                                <td><span class="p3-badge">@med.Dose</span></td>
                                 <td>@med.Frequency</td>
                                 <td>@med.Duration</td>
-                                <td class="text-muted">@(string.IsNullOrWhiteSpace(med.Instructions) ? "-" : med.Instructions)</td>
+                                <td class="p3-cell-muted">@(string.IsNullOrWhiteSpace(med.Instructions) ? "-" : med.Instructions)</td>
                             </tr>
                             index++;
                         }
@@ -182,5 +123,18 @@
                 </table>
             </div>
         }
-    </div>
+    </section>
 </div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const printButton = document.getElementById("printPrescription");
+            if (printButton) {
+                printButton.addEventListener("click", function () {
+                    window.print();
+                });
+            }
+        })();
+    </script>
+}

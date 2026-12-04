@@ -12,17 +12,20 @@ namespace MediCare.Services.Services
     {
         private readonly IMedicalRecordRepository _medicalRecordRepository;
         private readonly IDoctorRepository _doctorRepository;
+        private readonly IPatientRepository _patientRepository;
         private readonly IAppointmentRepository _appointmentRepository;
         private readonly IUnitOfWork _unitOfWork;
 
         public MedicalRecordService(
             IMedicalRecordRepository medicalRecordRepository,
             IDoctorRepository doctorRepository,
+            IPatientRepository patientRepository,
             IAppointmentRepository appointmentRepository,
             IUnitOfWork unitOfWork)
         {
             _medicalRecordRepository = medicalRecordRepository;
             _doctorRepository = doctorRepository;
+            _patientRepository = patientRepository;
             _appointmentRepository = appointmentRepository;
             _unitOfWork = unitOfWork;
         }
@@ -59,21 +62,66 @@ namespace MediCare.Services.Services
             return MapToDto(record);
         }
 
+        public async Task<IReadOnlyList<MedicalRecordDto>> GetByPatientIdAsync(
+            int patientId,
+            int currentUserId,
+            string currentRole)
+        {
+            Patient? patient = await _patientRepository.GetByIdWithUserAsync(patientId);
+
+            if (patient == null)
+                throw new NotFoundException("Patient not found.");
+
+            if (IsAdmin(currentRole))
+            {
+                // Admins may read any patient's records.
+            }
+            else if (IsRole(currentRole, RoleNames.Patient))
+            {
+                if (patient.UserId != currentUserId)
+                    throw new ForbiddenException(
+                        "You are not authorized to access this patient's medical records.");
+            }
+            else if (IsRole(currentRole, RoleNames.Doctor))
+            {
+                bool canAccess = await _patientRepository
+                    .CanDoctorAccessPatientAsync(patientId, currentUserId);
+
+                if (!canAccess)
+                    throw new ForbiddenException(
+                        "You are not authorized to access this patient's medical records.");
+            }
+            else
+            {
+                throw new ForbiddenException(
+                    "You are not authorized to access medical records.");
+            }
+
+            IReadOnlyList<MedicalRecord> records = await _medicalRecordRepository
+                .GetByPatientIdAsync(patientId);
+
+            return records.Select(MapToDto).ToList();
+        }
+
         public async Task<IReadOnlyList<MedicalRecordDto>> GetMyRecordsAsync(
             int currentUserId,
             string currentRole)
         {
             IReadOnlyList<MedicalRecord> records;
 
-            if (currentRole == RoleNames.Patient)
+            if (IsRole(currentRole, RoleNames.Patient))
             {
                 records = await _medicalRecordRepository
                     .GetByPatientUserIdAsync(currentUserId);
             }
-            else if (currentRole == RoleNames.Doctor)
+            else if (IsRole(currentRole, RoleNames.Doctor))
             {
                 records = await _medicalRecordRepository
                     .GetByDoctorUserIdAsync(currentUserId);
+            }
+            else if (IsAdmin(currentRole))
+            {
+                records = await _medicalRecordRepository.GetAllAsync();
             }
             else
             {
@@ -89,6 +137,13 @@ namespace MediCare.Services.Services
             int doctorUserId,
             CreateMedicalRecordDto dto)
         {
+            if (dto == null)
+                throw new BadRequestException("Medical record data is required.");
+
+            string symptoms = RequireText(dto.Symptoms, "Symptoms");
+            string diagnosis = RequireText(dto.Diagnosis, "Diagnosis");
+            string treatmentNotes = RequireText(dto.TreatmentNotes, "Treatment notes");
+
             var doctor = await _doctorRepository
                 .GetByUserIdAsync(doctorUserId);
 
@@ -122,28 +177,51 @@ namespace MediCare.Services.Services
             var record = new MedicalRecord
             {
                 AppointmentId = appointmentId,
-                Symptoms = dto.Symptoms,
-                Diagnosis = dto.Diagnosis,
-                TreatmentNotes = dto.TreatmentNotes,
+                Symptoms = symptoms,
+                Diagnosis = diagnosis,
+                TreatmentNotes = treatmentNotes,
                 CreatedAtUtc = DateTime.UtcNow
             };
 
             await _medicalRecordRepository.AddAsync(record);
             await _unitOfWork.SaveChangesAsync();
 
-            return new MedicalRecordDto
-            {
-                MedicalRecordId = record.MedicalRecordId,
-                AppointmentId = record.AppointmentId,
-                PatientId = appointment.PatientId,
-                PatientName = appointment.Patient.User.FullName,
-                DoctorId = appointment.DoctorId,
-                DoctorName = appointment.Doctor.User.FullName,
-                Symptoms = record.Symptoms,
-                Diagnosis = record.Diagnosis,
-                TreatmentNotes = record.TreatmentNotes,
-                CreatedAtUtc = record.CreatedAtUtc
-            };
+            MedicalRecord savedRecord = await _medicalRecordRepository
+                .GetByIdAsync(record.MedicalRecordId)
+                ?? throw new NotFoundException("The created medical record could not be loaded.");
+
+            return MapToDto(savedRecord);
+        }
+
+        public async Task<MedicalRecordDto> UpdateAsync(
+            int medicalRecordId,
+            int currentUserId,
+            string currentRole,
+            UpdateMedicalRecordDto dto)
+        {
+            if (dto == null)
+                throw new BadRequestException("Medical record data is required.");
+
+            string symptoms = RequireText(dto.Symptoms, "Symptoms");
+            string diagnosis = RequireText(dto.Diagnosis, "Diagnosis");
+            string treatmentNotes = RequireText(dto.TreatmentNotes, "Treatment notes");
+
+            MedicalRecord? record = await _medicalRecordRepository
+                .GetByIdForUpdateAsync(medicalRecordId);
+
+            if (record == null)
+                throw new NotFoundException("Medical record not found.");
+
+            EnsureCanWrite(record, currentUserId, currentRole);
+
+            // CreatedAtUtc is an audit value and is never changed by an update.
+            record.Symptoms = symptoms;
+            record.Diagnosis = diagnosis;
+            record.TreatmentNotes = treatmentNotes;
+
+            await _unitOfWork.SaveChangesAsync();
+
+            return MapToDto(record);
         }
 
         private static void EnsureCanAccess(
@@ -152,10 +230,12 @@ namespace MediCare.Services.Services
             string currentRole)
         {
             bool isAuthorized =
-                (currentRole == RoleNames.Doctor &&
+                IsAdmin(currentRole)
+                ||
+                (IsRole(currentRole, RoleNames.Doctor) &&
                  record.Appointment.Doctor.UserId == currentUserId)
                 ||
-                (currentRole == RoleNames.Patient &&
+                (IsRole(currentRole, RoleNames.Patient) &&
                  record.Appointment.Patient.UserId == currentUserId);
 
             if (!isAuthorized)
@@ -165,8 +245,53 @@ namespace MediCare.Services.Services
             }
         }
 
+        private static void EnsureCanWrite(
+            MedicalRecord record,
+            int currentUserId,
+            string currentRole)
+        {
+            bool isAuthorized =
+                IsAdmin(currentRole)
+                ||
+                (IsRole(currentRole, RoleNames.Doctor) &&
+                 record.Appointment.Doctor.UserId == currentUserId);
+
+            if (!isAuthorized)
+            {
+                throw new ForbiddenException(
+                    "You are not authorized to update this medical record.");
+            }
+        }
+
+        private static bool IsAdmin(string role)
+        {
+            return IsRole(role, RoleNames.Admin);
+        }
+
+        private static bool IsRole(string role, string expected)
+        {
+            return string.Equals(role, expected, StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static string RequireText(string? value, string fieldName)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+                throw new BadRequestException($"{fieldName} is required.");
+
+            string trimmed = value.Trim();
+
+            if (trimmed.Length > 1000)
+                throw new BadRequestException($"{fieldName} cannot exceed 1000 characters.");
+
+            return trimmed;
+        }
+
         private static MedicalRecordDto MapToDto(MedicalRecord record)
         {
+            int? currentVersion = record.Prescriptions.Count == 0
+                ? null
+                : record.Prescriptions.Max(p => p.VersionNumber);
+
             return new MedicalRecordDto
             {
                 MedicalRecordId = record.MedicalRecordId,
@@ -178,7 +303,36 @@ namespace MediCare.Services.Services
                 Symptoms = record.Symptoms,
                 Diagnosis = record.Diagnosis,
                 TreatmentNotes = record.TreatmentNotes,
-                CreatedAtUtc = record.CreatedAtUtc
+                CreatedAtUtc = record.CreatedAtUtc,
+                Prescriptions = record.Prescriptions
+                    .OrderByDescending(p => p.VersionNumber)
+                    .Select(p => MapPrescription(p, p.VersionNumber == currentVersion))
+                    .ToList()
+            };
+        }
+
+        private static PrescriptionDto MapPrescription(Prescription prescription, bool isCurrent)
+        {
+            return new PrescriptionDto
+            {
+                PrescriptionId = prescription.PrescriptionId,
+                MedicalRecordId = prescription.MedicalRecordId,
+                VersionNumber = prescription.VersionNumber,
+                IsCurrent = isCurrent,
+                Notes = prescription.Notes,
+                IssuedAtUtc = prescription.IssuedAtUtc,
+                Items = prescription.PrescriptionItems
+                    .OrderBy(i => i.PrescriptionItemId)
+                    .Select(i => new PrescriptionItemDto
+                    {
+                        PrescriptionItemId = i.PrescriptionItemId,
+                        MedicationName = i.MedicationName,
+                        Dose = i.Dose,
+                        Frequency = i.Frequency,
+                        Duration = i.Duration,
+                        Instructions = i.Instructions
+                    })
+                    .ToList()
             };
         }
     }

@@ -10,7 +10,7 @@ namespace MediCare.API.Controllers
 {
     [Route("api/v1/medical-records")]
     [ApiController]
-    [Authorize(Roles = RoleNames.Doctor + "," + RoleNames.Patient)]
+    [Authorize(Roles = RoleNames.Doctor + "," + RoleNames.Patient + "," + RoleNames.Admin)]
     public class MedicalRecordsController : ControllerBase
     {
         private readonly IMedicalRecordService _medicalRecordService;
@@ -53,6 +53,19 @@ namespace MediCare.API.Controllers
             return Ok(result);
         }
 
+        // GET: api/v1/medical-records/patients/{patientId}
+        [HttpGet("patients/{patientId:int}")]
+        public async Task<IActionResult> GetByPatientId(int patientId)
+        {
+            int userId = GetCurrentUserId();
+            string role = GetCurrentUserRole();
+
+            var result = await _medicalRecordService.GetByPatientIdAsync(
+                patientId, userId, role);
+
+            return Ok(result);
+        }
+
         // GET: api/v1/medical-records/my-records
         [HttpGet("my-records")]
         public async Task<IActionResult> GetMyRecords()
@@ -81,6 +94,22 @@ namespace MediCare.API.Controllers
                 dto);
 
             return StatusCode(StatusCodes.Status201Created, result);
+        }
+
+        // PUT: api/v1/medical-records/{id}
+        [HttpPut("{id:int}")]
+        [Authorize(Roles = RoleNames.Doctor + "," + RoleNames.Admin)]
+        public async Task<IActionResult> Update(
+            int id,
+            [FromBody] UpdateMedicalRecordDto dto)
+        {
+            int userId = GetCurrentUserId();
+            string role = GetCurrentUserRole();
+
+            var result = await _medicalRecordService.UpdateAsync(
+                id, userId, role, dto);
+
+            return Ok(result);
         }
 
         private int GetCurrentUserId()

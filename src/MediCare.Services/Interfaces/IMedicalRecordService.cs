@@ -15,6 +15,11 @@ namespace MediCare.Services.Interfaces
             int currentUserId,
             string currentRole);
 
+        Task<IReadOnlyList<MedicalRecordDto>> GetByPatientIdAsync(
+            int patientId,
+            int currentUserId,
+            string currentRole);
+
         Task<IReadOnlyList<MedicalRecordDto>> GetMyRecordsAsync(
             int currentUserId,
             string currentRole);
@@ -23,5 +28,11 @@ namespace MediCare.Services.Interfaces
             int appointmentId,
             int doctorUserId,
             CreateMedicalRecordDto dto);
+
+        Task<MedicalRecordDto> UpdateAsync(
+            int medicalRecordId,
+            int currentUserId,
+            string currentRole,
+            UpdateMedicalRecordDto dto);
     }
 }

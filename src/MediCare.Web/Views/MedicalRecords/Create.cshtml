@@ -1,0 +1,102 @@
+@model MediCare.Web.Models.Api.CreateMedicalRecordRequestDto
+@{
+    ViewData["Title"] = "New Medical Record";
+    Layout = "_DoctorLayout";
+    var appointment = ViewBag.Appointment as MediCare.Web.Models.Api.AppointmentDto;
+}
+
+<div class="p3-page">
+    <div class="p3-head">
+        <div>
+            <div class="p3-eyebrow">Clinical Record</div>
+            <h1 class="p3-title">New Medical Record</h1>
+            <p class="p3-subtitle">
+                Appointment #@Model.AppointmentId
+                @if (appointment != null)
+                {
+                    <span> &bull; @appointment.PatientName</span>
+                }
+            </p>
+        </div>
+        <a asp-controller="DoctorAppointments" asp-action="Details" asp-route-id="@Model.AppointmentId"
+           class="p3-btn p3-btn--ghost">
+            Back to Appointment
+        </a>
+    </div>
+
+    @if (appointment != null)
+    {
+        <section class="p3-card">
+            <div class="p3-section-head">
+                <div>
+                    <h2 class="p3-card-title">Appointment Context</h2>
+                    <p class="p3-card-copy">The visit this record will be attached to.</p>
+                </div>
+            </div>
+
+            <div class="p3-info-grid">
+                <div class="p3-info">
+                    <div class="p3-label">Patient</div>
+                    <div class="p3-value">@appointment.PatientName</div>
+                </div>
+                <div class="p3-info">
+                    <div class="p3-label">Date</div>
+                    <div class="p3-value">@CairoTime.Format(appointment.StartDateTimeUtc)</div>
+                </div>
+                <div class="p3-info">
+                    <div class="p3-label">Status</div>
+                    <div class="p3-value">@appointment.Status</div>
+                </div>
+            </div>
+        </section>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="p3-alert p3-alert--danger mt-3">@TempData["Error"]</div>
+    }
+
+    <section class="p3-card mt-3">
+        <div class="p3-section-head">
+            <div>
+                <h2 class="p3-card-title">Clinical Notes</h2>
+                <p class="p3-card-copy">Document the symptoms, diagnosis, and treatment plan for this visit.</p>
+            </div>
+        </div>
+
+        <form asp-action="Create" method="post">
+            <input asp-for="AppointmentId" type="hidden" />
+
+            <div asp-validation-summary="All" class="p3-error mb-3"></div>
+
+            <div class="p3-stack">
+                <div class="p3-field">
+                    <label asp-for="Symptoms" class="p3-label p3-label--field">Symptoms</label>
+                    <textarea asp-for="Symptoms" class="p3-textarea" rows="4" maxlength="1000"
+                              placeholder="Describe the patient's symptoms..."></textarea>
+                    <span asp-validation-for="Symptoms" class="p3-error"></span>
+                </div>
+
+                <div class="p3-field">
+                    <label asp-for="Diagnosis" class="p3-label p3-label--field">Diagnosis</label>
+                    <textarea asp-for="Diagnosis" class="p3-textarea" rows="4" maxlength="1000"
+                              placeholder="Enter the diagnosis..."></textarea>
+                    <span asp-validation-for="Diagnosis" class="p3-error"></span>
+                </div>
+
+                <div class="p3-field">
+                    <label asp-for="TreatmentNotes" class="p3-label p3-label--field">Treatment Notes</label>
+                    <textarea asp-for="TreatmentNotes" class="p3-textarea" rows="5" maxlength="1000"
+                              placeholder="Treatment plan, follow-up instructions, etc."></textarea>
+                    <span asp-validation-for="TreatmentNotes" class="p3-error"></span>
+                </div>
+            </div>
+
+            <div class="p3-actions mt-3">
+                <button type="submit" class="p3-btn p3-btn--primary">Save Medical Record</button>
+                <a asp-controller="DoctorAppointments" asp-action="Details" asp-route-id="@Model.AppointmentId"
+                   class="p3-btn p3-btn--ghost">Cancel</a>
+            </div>
+        </form>
+    </section>
+</div>

@@ -3,6 +3,7 @@
 @{
     ViewData["Title"] = "Appointment Details";
     bool isChangeable = Model.Status == "Pending" || Model.Status == "Confirmed";
+    var medicalRecord = ViewBag.MedicalRecord as MediCare.Web.Models.Api.MedicalRecordApiDto;
 }
 
 <div class="mc-page">
@@ -57,6 +58,30 @@
             <dd>@CairoTime.Format(Model.CreatedAtUtc)</dd>
         </dl>
     </div>
+
+    @if (medicalRecord != null)
+    {
+        <div class="mc-card mc-appointment-actions" id="mc-medical-record">
+            <div>
+                <h2 class="mc-section-title">Medical record</h2>
+                <p class="mc-muted mb-0">Your clinical notes and prescriptions are ready for this visit.</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a class="mc-btn mc-btn-secondary"
+                   asp-controller="MedicalRecords"
+                   asp-action="Details"
+                   asp-route-id="@medicalRecord.MedicalRecordId">
+                    View Record
+                </a>
+                <a class="mc-btn mc-btn-primary"
+                   asp-controller="Prescriptions"
+                   asp-action="ByMedicalRecord"
+                   asp-route-medicalRecordId="@medicalRecord.MedicalRecordId">
+                    Prescriptions
+                </a>
+            </div>
+        </div>
+    }
 
     @if (Model.Status == "Pending")
     {
