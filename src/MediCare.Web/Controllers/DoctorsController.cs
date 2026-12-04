@@ -2,6 +2,7 @@
 using MediCare.Services.Dtos;
 using MediCare.Web.Services;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace MediCare.Web.Controllers
@@ -15,6 +16,7 @@ namespace MediCare.Web.Controllers
             _doctorsApiClient = doctorsApiClient;
         }
 
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Index(
             string? search,
             string? status,

@@ -21,7 +21,7 @@ namespace MediCare.Web.Services
                 new AuthenticationHeaderValue("Bearer", accessToken);
 
             var doctors = await client.GetFromJsonAsync<List<DoctorDto>>(
-                "api/v1/admin/doctors");
+                "admin/doctors/all");
 
             return doctors ?? new List<DoctorDto>();
         }

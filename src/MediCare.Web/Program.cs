@@ -84,7 +84,7 @@ builder.Services.AddSession(options =>
 // API HttpClient
 builder.Services.AddHttpClient("MediCareAPI", client =>
 {
-    client.BaseAddress = new Uri("https://localhost:7285/");
+    client.BaseAddress = new Uri(apiBaseUrl);
 });
 
 // Doctors API Client

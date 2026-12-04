@@ -23,7 +23,9 @@ namespace MediCare.API.Controllers
             return Ok(doctors);
         }
 
-        [HttpGet("~/api/v1/admin/doctors")]
+        // Legacy full-list endpoint used by the older MVC Doctors page.
+        // Keep the paged/filterable endpoint in AdminController at /api/v1/admin/doctors.
+        [HttpGet("~/api/v1/admin/doctors/all")]
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> GetAllDoctors()
         {
