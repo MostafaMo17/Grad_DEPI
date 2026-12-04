@@ -1,67 +1,85 @@
 @model MediCare.Web.ViewModels.LoginViewModel
 @{
     ViewData["Title"] = "Login";
+    // ?role=doctor opens the navy doctor look. Anything else opens the pink patient look.
+    var isDoctor = string.Equals(Context.Request.Query["role"].ToString(), "doctor", StringComparison.OrdinalIgnoreCase);
+    var role = isDoctor ? "doctor" : "patient";
 }
 
-<div class="mc-login-screen">
-    <div class="mc-login-main">
-        <div class="mc-login-top-links">
-            <a asp-controller="Home" asp-action="Index">&larr; BACK TO ROLES</a>
+<div class="pt-screen pt-@role">
+    <section class="pt-hero">
+        <div class="pt-top">
+            <span class="pt-brand"><i></i>MediCare</span>
+            <a class="pt-back" asp-controller="Home" asp-action="Index">&larr; BACK TO ROLES</a>
         </div>
 
-        <div class="mc-login-grid">
-            <div class="mc-login-hero">
-                <h1 class="mc-login-title">Medi<span class="mc-login-accent">Care</span></h1>
-                <p class="mc-login-lead">
-                    Sign in to manage your appointments, schedules, and clinical care in one calm space.
-                </p>
-                <div class="mc-standalone-accent" aria-hidden="true">
-                    <span class="mc-standalone-dot"></span>
-                    <span class="mc-standalone-line"></span>
-                </div>
-            </div>
+        <div class="pt-eyebrow">@(isDoctor ? "DOCTOR PORTAL" : "PATIENT PORTAL")</div>
+        <h1 class="pt-title">@(isDoctor ? "Doctor sign in." : "Welcome back.")</h1>
+        <p class="pt-lead">
+            @(isDoctor ? "Manage your schedule, patient visits and clinic hours." : "Your appointments, doctors and records, all in one calm place.")
+        </p>
+        <ul class="pt-points">
+            @if (isDoctor)
+            {
+                <li>Weekly schedule</li>
+                <li>Patient visits</li>
+                <li>Time off in one tap</li>
+            }
+            else
+            {
+                <li>Book in three steps</li>
+                <li>Live reminders</li>
+                <li>Your visit history</li>
+            }
+        </ul>
+    </section>
 
-            <div class="mc-login-panel">
-                <div class="mc-login-eyebrow">
-                    <span class="mc-login-dot"></span>
-                    <span>MEMBER SIGN IN</span>
-                </div>
+    <section class="pt-main">
+        <div class="pt-card">
+            <h2>Sign in to your account</h2>
 
-                @if (Model.SessionExpired)
-                {
-                    <div class="mc-alert mc-alert--warning">Your session has ended. Please log in again.</div>
-                }
+            @if (Model.SessionExpired)
+            {
+                <div class="mc-alert mc-alert--warning">Your session has ended. Please log in again.</div>
+            }
 
-                <form class="mc-form mc-login-form" asp-action="Login" method="post">
-                    <input type="hidden" asp-for="ReturnUrl" />
-                    <div class="mc-alert mc-alert--error" asp-validation-summary="ModelOnly"></div>
+            <form asp-action="Login" asp-route-role="@role" method="post">
+                <input type="hidden" asp-for="ReturnUrl" />
+                <div class="mc-alert mc-alert--error" asp-validation-summary="ModelOnly"></div>
 
-                    <div class="mc-field mc-underline-field">
+                <div class="pt-grid">
+                    <div class="pt-field pt-full">
                         <label asp-for="Email"></label>
-                        <input asp-for="Email" autocomplete="username" />
+                        <input asp-for="Email" autocomplete="username" placeholder="name@email.com" />
                         <span class="mc-field-error" asp-validation-for="Email"></span>
                     </div>
 
-                    <div class="mc-field mc-underline-field">
+                    <div class="pt-field pt-full">
                         <label asp-for="Password"></label>
-                        <input asp-for="Password" autocomplete="current-password" />
+                        <input asp-for="Password" autocomplete="current-password" placeholder="Your password" />
                         <span class="mc-field-error" asp-validation-for="Password"></span>
                     </div>
+                </div>
 
-                    <button type="submit" class="mc-btn mc-signin-btn">Login</button>
-                </form>
-
-                <p class="mc-login-footer-link">
-                    <a asp-action="RegisterPatient">Register as a patient</a> |
-                    <a asp-action="RegisterDoctor">Register as a doctor</a>
-                </p>
-            </div>
+                <div class="pt-actions">
+                    <button type="submit" class="pt-btn">Sign in &rarr;</button>
+                    <span class="pt-switch">
+                        @if (isDoctor)
+                        {
+                            <text>New doctor? <a asp-action="RegisterDoctor">Apply for an account</a></text>
+                        }
+                        else
+                        {
+                            <text>New here? <a asp-action="RegisterPatient">Create a patient account</a></text>
+                        }
+                    </span>
+                </div>
+            </form>
         </div>
-    </div>
-
-    <aside class="mc-login-rail" aria-hidden="true">MEDICARE</aside>
+    </section>
 </div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/password-tools.js" asp-append-version="true"></script>
 }
