@@ -112,6 +112,8 @@ builder.Services.AddHostedService<AppointmentExpirationWorker>();
 // under the existing line: builder.Services.AddScoped<IDoctorScheduleService, DoctorScheduleService>();
 builder.Services.AddScoped<IAdminRepository, AdminRepository>();
 builder.Services.AddScoped<IAdminService, AdminService>();
+#endregion
+
 #region // JWT settings 
 // Jwt:SigningKey is secret (User Secrets locally, environment variable Jwt__SigningKey in hosting)
 

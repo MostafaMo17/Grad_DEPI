@@ -51,6 +51,8 @@ namespace MediCare.Data.Repositories
         public async Task<int> SaveChangesAsync()
         {
             return await _dbContext.SaveChangesAsync();
+        }
+            
         // sp_getapplock with LockOwner 
         public async Task AcquireDoctorLockAsync(int doctorId)
         {
