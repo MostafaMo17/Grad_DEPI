@@ -864,3 +864,119 @@ body:has(.mc-role-screen) {
         grid-template-columns: 1fr;
     }
 }
+/* Password field: show/hide button and strength bar */
+.pb-pw {
+    position: relative;
+}
+
+    .pb-pw input {
+        width: 100%;
+        box-sizing: border-box;
+        padding-right: 40px;
+    }
+
+.pb-pw-toggle {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    transform: translateY(-50%);
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #6f6d8a;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+    .pb-pw-toggle:hover {
+        background: #fbe9f0;
+        color: var(--mc-pink, #D96C98);
+    }
+
+    .pb-pw-toggle:focus-visible {
+        outline: 2px solid var(--mc-pink, #D96C98);
+        outline-offset: 1px;
+    }
+
+    .pb-pw-toggle[aria-pressed="true"] {
+        color: var(--mc-pink, #D96C98);
+    }
+
+    .pb-pw-toggle svg {
+        width: 20px;
+        height: 20px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+.pb-strength {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: -2px;
+}
+
+    .pb-strength[data-level="0"] {
+        display: none;
+    }
+
+.pb-strength-bars {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+}
+
+    .pb-strength-bars span {
+        height: 6px;
+        border-radius: 99px;
+        background: #e8e6f0;
+        transition: background .2s;
+    }
+
+.pb-strength[data-level="1"] .pb-strength-bars span.on {
+    background: #c0334d;
+}
+
+.pb-strength[data-level="2"] .pb-strength-bars span.on {
+    background: #e0a21b;
+}
+
+.pb-strength[data-level="3"] .pb-strength-bars span.on {
+    background: #0f8a5f;
+}
+
+.pb-strength-text {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    font-size: 12.5px;
+}
+
+    .pb-strength-text b {
+        font-weight: 700;
+    }
+
+    .pb-strength-text em {
+        font-style: normal;
+        color: #6f6d8a;
+    }
+
+.pb-strength[data-level="1"] b {
+    color: #c0334d;
+}
+
+.pb-strength[data-level="2"] b {
+    color: #a86a0a;
+}
+
+.pb-strength[data-level="3"] b {
+    color: #0f8a5f;
+}
