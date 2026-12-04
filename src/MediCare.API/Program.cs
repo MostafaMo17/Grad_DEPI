@@ -1,7 +1,7 @@
-using MediCare.API.Hubs;
 using System.Text;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
+using MediCare.API.Hubs;
 using MediCare.API.Middleware;
 using MediCare.API.Security;
 using MediCare.API.Services;
@@ -18,23 +18,20 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
-using System.Text;
-using System.Text.Json.Serialization;
-using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
-#region Send enums as text
+#region Controllers & JSON
 
-builder.Services.AddControllers().AddJsonOptions(options =>
-{
-    options.JsonSerializerOptions.Converters.Add(
-        new JsonStringEnumConverter());
-});
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+    });
 
 #endregion
 
-#region //  Swagger 
+#region Swagger
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
@@ -53,17 +50,19 @@ builder.Services.AddSwaggerGen(options =>
 
     options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
     {
-        [new OpenApiSecuritySchemeReference("Bearer", document)] = new List<string>()
+        [new OpenApiSecuritySchemeReference("Bearer", document)] = []
     });
 });
 
 #endregion
 
-#region // SignalR and CORS
+#region SignalR & CORS
 
 builder.Services.AddSignalR();
 
-string[] allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? new string[0];
+string[] allowedOrigins = builder.Configuration
+    .GetSection("Cors:AllowedOrigins")
+    .Get<string[]>() ?? [];
 
 builder.Services.AddCors(options =>
 {
@@ -75,12 +74,12 @@ builder.Services.AddCors(options =>
             .AllowCredentials();
     });
 });
+
 #endregion
 
 #region Database
 
-var connectionString =
-    builder.Configuration.GetConnectionString("DefaultConnection")
+string connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException(
         "Connection string 'DefaultConnection' is not configured. Use User Secrets or environment variables.");
 
@@ -88,7 +87,7 @@ builder.Services.AddDataLayer(connectionString);
 
 #endregion
 
-#region Services
+#region Services & Background Workers
 
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ITokenService, TokenService>();
@@ -101,64 +100,44 @@ builder.Services.AddScoped<IReportService, ReportService>();
 builder.Services.AddScoped<IDoctorVacationService, DoctorVacationService>();
 builder.Services.AddScoped<IAvailabilityService, AvailabilityService>();
 builder.Services.AddScoped<IAppointmentService, AppointmentService>();
-builder.Services.AddHostedService<AppointmentExpirationWorker>();
-
 builder.Services.AddScoped<IAdminRepository, AdminRepository>();
 builder.Services.AddScoped<IAdminService, AdminService>();
-#endregion
-
-#region // JWT settings 
-// Jwt:SigningKey is secret (User Secrets locally, environment variable Jwt__SigningKey in hosting)
-
 builder.Services.AddScoped<IPatientService, PatientService>();
 builder.Services.AddScoped<IPrescriptionService, PrescriptionService>();
 
-#region // JWT settings 
-
-string jwtKey = builder.Configuration["Jwt:SigningKey"]
-    ?? string.Empty;
-
-if (Encoding.UTF8.GetByteCount(jwtKey) < 32)
-{
-    throw new InvalidOperationException(
-        "Jwt:SigningKey is missing or shorter than 32 characters. Set it with User Secrets or an environment variable.");
-}
+builder.Services.AddHostedService<AppointmentExpirationWorker>();
 
 #endregion
 
-#region Authentication
+#region Authentication & Authorization
+
+string jwtKey = builder.Configuration["Jwt:SigningKey"] ?? string.Empty;
+if (Encoding.UTF8.GetByteCount(jwtKey) < 32)
+{
+    throw new InvalidOperationException(
+        "Jwt:SigningKey is missing or shorter than 32 bytes. Set it with User Secrets or an environment variable.");
+}
 
 builder.Services.AddAuthentication(options =>
 {
-    options.DefaultAuthenticateScheme =
-        JwtBearerDefaults.AuthenticationScheme;
-
-    options.DefaultChallengeScheme =
-        JwtBearerDefaults.AuthenticationScheme;
-
-    options.DefaultForbidScheme =
-        JwtBearerDefaults.AuthenticationScheme;
-
-    options.DefaultScheme =
-        JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultForbidScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
 })
 .AddJwtBearer(options =>
 {
-    options.TokenValidationParameters =
-        new TokenValidationParameters
-        {
-            ValidateIssuer = true,
-            ValidIssuer = builder.Configuration["Jwt:Issuer"],
-
-            ValidateAudience = true,
-            ValidAudience = builder.Configuration["Jwt:Audience"],
-
-            ValidateIssuerSigningKey = true,
-            IssuerSigningKey =
-                new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)),
-
-            ValidateLifetime = true
-        };
+    options.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuer = true,
+        ValidIssuer = builder.Configuration["Jwt:Issuer"],
+        ValidateAudience = true,
+        ValidAudience = builder.Configuration["Jwt:Audience"],
+        ValidateIssuerSigningKey = true,
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)),
+        ValidateLifetime = true,
+        ClockSkew = TimeSpan.Zero
+    };
 
     options.Events = new JwtBearerEvents
     {
@@ -169,16 +148,11 @@ builder.Services.AddAuthentication(options =>
     };
 });
 
-#endregion
-
-#region Authorization
-
 builder.Services.AddAuthorization(options =>
 {
     options.AddPolicy("ApprovedDoctor", policy =>
     {
         policy.RequireRole(RoleNames.Doctor);
-
         policy.RequireClaim(
             AppClaimTypes.DoctorApprovalStatus,
             DoctorApprovalStatus.Approved.ToString());
@@ -187,31 +161,30 @@ builder.Services.AddAuthorization(options =>
 
 #endregion
 
-#region //  Rate limiting 
+#region Rate Limiting
 
 builder.Services.AddRateLimiter(options =>
 {
-    options.RejectionStatusCode =
-        StatusCodes.Status429TooManyRequests;
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
 
     options.OnRejected = async (context, cancellationToken) =>
     {
-        ProblemDetails problem = new ProblemDetails();
-        problem.Status = 429;
-        problem.Title = "Too many requests";
-        problem.Detail = "Too many requests. Please wait a minute and try again.";
+        var problem = new ProblemDetails
+        {
+            Status = StatusCodes.Status429TooManyRequests,
+            Title = "Too many requests",
+            Detail = "Too many requests. Please wait a minute and try again."
+        };
         problem.Extensions["traceId"] = context.HttpContext.TraceIdentifier;
 
-        context.HttpContext.Response.StatusCode = 429;
+        context.HttpContext.Response.StatusCode = StatusCodes.Status429TooManyRequests;
         await context.HttpContext.Response.WriteAsJsonAsync(problem, cancellationToken);
     };
 
     options.AddPolicy("login", httpContext =>
         RateLimitPartition.GetFixedWindowLimiter(
-            httpContext.Connection.RemoteIpAddress?.ToString()
-                ?? "unknown",
-
-            partition => new FixedWindowRateLimiterOptions
+            httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
             {
                 PermitLimit = 10,
                 Window = TimeSpan.FromMinutes(1),
@@ -223,24 +196,17 @@ builder.Services.AddRateLimiter(options =>
 
 var app = builder.Build();
 
-#region Seed data
+#region Seed Data
 
 using (var scope = app.Services.CreateScope())
 {
-    await scope.ServiceProvider
-        .GetRequiredService<IdentitySeeder>()
-        .SeedAsync();
-
-    await scope.ServiceProvider
-        .GetRequiredService<SpecializationSeeder>()
-        .SeedAsync();
+    await scope.ServiceProvider.GetRequiredService<IdentitySeeder>().SeedAsync();
+    await scope.ServiceProvider.GetRequiredService<SpecializationSeeder>().SeedAsync();
 }
 
 #endregion
 
 app.UseMiddleware<ExceptionHandlingMiddleware>();
-
-#region Swagger
 
 if (app.Environment.IsDevelopment())
 {
@@ -253,14 +219,9 @@ if (app.Environment.IsDevelopment())
     });
 }
 
-#endregion
-
 app.UseHttpsRedirection();
-
 app.UseCors("MvcClient");
-
 app.UseRateLimiter();
-
 app.UseAuthentication();
 app.UseAuthorization();
 

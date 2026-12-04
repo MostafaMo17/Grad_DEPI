@@ -18,6 +18,13 @@ public class HomeController : Controller
 
         return View();
     }
+    // Add this method inside the HomeController class (next to Index, not inside another method).
+
+    public IActionResult Roles()
+    {
+        return View();
+    }
+
 
     // Placeholder dashboard. The real dashboards (patient, doctor, admin) are built by the other modules.
     [Authorize]
