@@ -96,7 +96,7 @@ namespace MediCare.Services.Services
                 throw new NotFoundException("Doctor profile not found.");
 
             var appointment = await _appointmentRepository
-                .GetByIdAsync(appointmentId);
+                .GetByIdWithDetailsAsync(appointmentId);
 
             if (appointment == null)
                 throw new NotFoundException("Appointment not found.");
