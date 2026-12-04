@@ -120,6 +120,16 @@ public class MediCareApiClient : IMediCareApiClient
         return await SendAsync<UserDto>(HttpMethod.Get, "auth/me");
     }
 
+    public async Task<List<DoctorApiDto>> GetApprovedDoctorsAsync()
+    {
+        return await SendAsync<List<DoctorApiDto>>(HttpMethod.Get, "doctors");
+    }
+
+    public async Task<DoctorApiDto> GetApprovedDoctorAsync(int doctorId)
+    {
+        return await SendAsync<DoctorApiDto>(HttpMethod.Get, "doctors/" + doctorId);
+    }
+
     // Notifications.
     public async Task<PagedResultDto<NotificationDto>> GetNotificationsAsync(
         bool unreadOnly,

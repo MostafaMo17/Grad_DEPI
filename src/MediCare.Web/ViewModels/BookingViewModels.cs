@@ -7,6 +7,8 @@ namespace MediCare.Web.ViewModels;
 public class BookingSelectViewModel
 {
     public int DoctorId { get; set; }
+    public string DoctorName { get; set; } = string.Empty;
+    public string Specialization { get; set; } = string.Empty;
 
     // Today's date in Cairo 
     public string Today { get; set; } = string.Empty;
@@ -16,6 +18,8 @@ public class BookingSelectViewModel
 public class BookingFormViewModel
 {
     public int DoctorId { get; set; }
+    public string DoctorName { get; set; } = string.Empty;
+    public string Specialization { get; set; } = string.Empty;
     public DateTimeOffset? StartUtc { get; set; }
     public string? Reason { get; set; }
     public string? Notes { get; set; }

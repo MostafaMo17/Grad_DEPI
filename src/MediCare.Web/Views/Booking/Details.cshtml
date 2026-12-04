@@ -7,7 +7,7 @@
     <div class="mc-page-header">
         <div>
             <h1 class="mc-page-title">Your Details</h1>
-            <p class="mc-muted">Doctor #@Model.DoctorId - @Model.StartCairoText (Cairo time)</p>
+            <p class="mc-muted">@Model.DoctorName@if (!string.IsNullOrWhiteSpace(Model.Specialization)) { <span> · @Model.Specialization</span> } — @Model.StartCairoText (Cairo time)</p>
         </div>
     </div>
 

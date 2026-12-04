@@ -7,7 +7,7 @@
     <div class="mc-page-header">
         <div>
             <h1 class="mc-page-title">Book an Appointment</h1>
-            <p class="mc-muted">Doctor #@Model.DoctorId. Times are shown in Cairo time.</p>
+            <p class="mc-muted">@Model.DoctorName@if (!string.IsNullOrWhiteSpace(Model.Specialization)) { <span> · @Model.Specialization</span> }. Times are shown in Cairo time.</p>
         </div>
     </div>
 

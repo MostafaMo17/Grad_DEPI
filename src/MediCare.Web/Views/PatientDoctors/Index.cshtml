@@ -1,0 +1,82 @@
+@model MediCare.Web.ViewModels.PatientDoctorsListViewModel
+@{
+    ViewData["Title"] = "Find a Doctor";
+}
+
+<div class="mc-page mc-doctor-directory">
+    <header class="mc-directory-hero">
+        <div class="mc-directory-copy">
+            <span class="mc-eyebrow">MediCare · Patient care</span>
+            <h1 class="mc-page-title">Find a doctor <span>&amp; book your visit</span></h1>
+            <p class="mc-muted">Browse our approved doctors by name or specialty, then choose a time that works for you.</p>
+        </div>
+        <div class="mc-directory-count" aria-label="Available doctors">
+            <span class="mc-directory-count-value">@Model.Doctors.Count</span>
+            <span>available doctors</span>
+        </div>
+    </header>
+
+    <form asp-action="Index" method="get" class="mc-directory-search" role="search">
+        <label class="visually-hidden" for="doctor-search">Search by doctor name or specialty</label>
+        <span class="mc-search-icon" aria-hidden="true">⌕</span>
+        <input id="doctor-search" type="search" name="search" value="@Model.Search" placeholder="Search doctor name or specialty..." />
+        <button class="mc-btn mc-btn-primary" type="submit">Search doctors</button>
+        @if (!string.IsNullOrWhiteSpace(Model.Search))
+        {
+            <a class="mc-directory-reset" asp-action="Index">Clear</a>
+        }
+    </form>
+
+    @if (!string.IsNullOrWhiteSpace(Model.LoadError))
+    {
+        <div class="mc-alert mc-alert--error" role="alert">@Model.LoadError</div>
+    }
+    else if (Model.Doctors.Count == 0)
+    {
+        <section class="mc-card mc-directory-empty" aria-live="polite">
+            <span class="mc-empty-mark" aria-hidden="true">✦</span>
+            <h2>No doctors found</h2>
+            <p class="mc-muted">Try another name or specialty, or clear your search.</p>
+            @if (!string.IsNullOrWhiteSpace(Model.Search))
+            {
+                <a class="mc-btn mc-btn-secondary" asp-action="Index">Show all doctors</a>
+            }
+        </section>
+    }
+    else
+    {
+        <div class="mc-directory-results" aria-live="polite">
+            <p class="mc-results-label">Showing <strong>@Model.Doctors.Count</strong> @(Model.Doctors.Count == 1 ? "doctor" : "doctors")</p>
+            <div class="mc-doctor-grid">
+                @foreach (var doctor in Model.Doctors)
+                {
+                    <article class="mc-card mc-doctor-card">
+                        <div class="mc-doctor-card-head">
+                            @if (!string.IsNullOrWhiteSpace(doctor.ProfileImage))
+                            {
+                                <img class="mc-doctor-avatar" src="@doctor.ProfileImage" alt="Dr. @doctor.FullName" loading="lazy" />
+                            }
+                            else
+                            {
+                                <span class="mc-doctor-avatar mc-doctor-avatar--fallback" aria-hidden="true">@(!string.IsNullOrWhiteSpace(doctor.FullName) ? doctor.FullName[..1].ToUpperInvariant() : "D")</span>
+                            }
+                            <div class="mc-doctor-heading">
+                                <span class="mc-specialty-chip">@doctor.Specialization</span>
+                                <h2>@doctor.FullName</h2>
+                                <span class="mc-doctor-verified"><span aria-hidden="true">✓</span> Approved clinician</span>
+                            </div>
+                        </div>
+                        <div class="mc-doctor-fee">
+                            <span class="mc-fee-label">Consultation fee</span>
+                            <strong>@doctor.ConsultationFee.ToString("N2") <span>EGP</span></strong>
+                        </div>
+                        <div class="mc-doctor-card-actions">
+                            <a class="mc-btn mc-btn-secondary" asp-action="Details" asp-route-id="@doctor.DoctorId">View profile</a>
+                            <a class="mc-btn mc-btn-primary" asp-controller="Booking" asp-action="Book" asp-route-doctorId="@doctor.DoctorId">Book appointment</a>
+                        </div>
+                    </article>
+                }
+            </div>
+        </div>
+    }
+</div>

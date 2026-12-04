@@ -15,15 +15,17 @@ namespace MediCare.Web.Controllers;
 public class BookingController : Controller
 {
     private readonly AppointmentApiClient _appointmentClient;
+    private readonly IMediCareApiClient _apiClient;
 
-    public BookingController(AppointmentApiClient appointmentClient)
+    public BookingController(AppointmentApiClient appointmentClient, IMediCareApiClient apiClient)
     {
         _appointmentClient = appointmentClient;
+        _apiClient = apiClient;
     }
 
     // 1: the calendar with the doctor's free times
     [HttpGet]
-    public IActionResult Book(int doctorId)
+    public async Task<IActionResult> Book(int doctorId)
     {
         if (doctorId <= 0)
         {
@@ -36,6 +38,8 @@ public class BookingController : Controller
             DoctorId = doctorId,
             Today = CairoTime.Today().ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
         };
+
+        await PopulateDoctorAsync(model);
 
         return View(model);
     }
@@ -88,7 +92,7 @@ public class BookingController : Controller
 
     // 2: reason and notes
     [HttpGet]
-    public IActionResult Details(int doctorId, DateTimeOffset? startUtc)
+    public async Task<IActionResult> Details(int doctorId, DateTimeOffset? startUtc)
     {
         if (doctorId <= 0 || !startUtc.HasValue)
         {
@@ -96,31 +100,34 @@ public class BookingController : Controller
         }
 
         BookingFormViewModel form = new BookingFormViewModel { DoctorId = doctorId, StartUtc = startUtc };
+        await PopulateDoctorAsync(form);
         return View(form);
     }
 
     // The "Back" button 
     [HttpPost]
     [ActionName("Details")]
-    public IActionResult DetailsBack(BookingFormViewModel form)
+    public async Task<IActionResult> DetailsBack(BookingFormViewModel form)
     {
         if (form.DoctorId <= 0 || !form.StartUtc.HasValue)
         {
             return BackToCalendar(form.DoctorId, "Please choose a time first.");
         }
 
+        await PopulateDoctorAsync(form);
         return View("Details", form);
     }
 
     // 3: review
     [HttpPost]
-    public IActionResult Review(BookingFormViewModel form)
+    public async Task<IActionResult> Review(BookingFormViewModel form)
     {
         if (form.DoctorId <= 0 || !form.StartUtc.HasValue)
         {
             return BackToCalendar(form.DoctorId, "Please choose a time first.");
         }
 
+        await PopulateDoctorAsync(form);
         return View(form);
     }
 
@@ -184,6 +191,36 @@ public class BookingController : Controller
 
         TempData["BookingError"] = message;
         return RedirectToAction(nameof(Book), new { doctorId });
+    }
+
+    private async Task PopulateDoctorAsync(BookingFormViewModel model)
+    {
+        MediCare.Web.Models.Api.DoctorApiDto? doctor = await GetBookingDoctorAsync(model.DoctorId);
+        model.DoctorName = doctor?.FullName ?? "Doctor #" + model.DoctorId;
+        model.Specialization = doctor?.Specialization ?? string.Empty;
+    }
+
+    private async Task PopulateDoctorAsync(BookingSelectViewModel model)
+    {
+        MediCare.Web.Models.Api.DoctorApiDto? doctor = await GetBookingDoctorAsync(model.DoctorId);
+        model.DoctorName = doctor?.FullName ?? "Doctor #" + model.DoctorId;
+        model.Specialization = doctor?.Specialization ?? string.Empty;
+    }
+
+    private async Task<MediCare.Web.Models.Api.DoctorApiDto?> GetBookingDoctorAsync(int doctorId)
+    {
+        try
+        {
+            return await _apiClient.GetApprovedDoctorAsync(doctorId);
+        }
+        catch (ApiException ex) when (ex.StatusCode != 401 && ex.StatusCode != 403)
+        {
+            return null;
+        }
+        catch (HttpRequestException)
+        {
+            return null;
+        }
     }
 
     private static bool TryReadDate(string? text, out DateOnly date)

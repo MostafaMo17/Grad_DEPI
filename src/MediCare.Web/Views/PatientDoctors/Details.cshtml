@@ -1,0 +1,58 @@
+@model MediCare.Web.ViewModels.PatientDoctorDetailsViewModel
+@{
+    ViewData["Title"] = "Doctor Profile";
+}
+
+<div class="mc-page mc-doctor-profile-page">
+    <div class="mc-page-header">
+        <div>
+            <span class="mc-eyebrow">Patient care · Doctor profile</span>
+            <h1 class="mc-page-title">Doctor profile</h1>
+        </div>
+        <a class="mc-btn mc-btn-secondary" asp-action="Index">Back to doctors</a>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.LoadError))
+    {
+        <div class="mc-alert mc-alert--error" role="alert">@Model.LoadError</div>
+    }
+    else
+    {
+        <article class="mc-card mc-doctor-profile">
+            <div class="mc-profile-banner" aria-hidden="true"></div>
+            <div class="mc-profile-main">
+                @if (!string.IsNullOrWhiteSpace(Model.Doctor.ProfileImage))
+                {
+                    <img class="mc-profile-avatar" src="@Model.Doctor.ProfileImage" alt="Dr. @Model.Doctor.FullName" />
+                }
+                else
+                {
+                    <span class="mc-profile-avatar mc-doctor-avatar--fallback" aria-hidden="true">@(!string.IsNullOrWhiteSpace(Model.Doctor.FullName) ? Model.Doctor.FullName[..1].ToUpperInvariant() : "D")</span>
+                }
+                <div class="mc-profile-intro">
+                    <span class="mc-specialty-chip">@Model.Doctor.Specialization</span>
+                    <h2>@Model.Doctor.FullName</h2>
+                    <p class="mc-doctor-verified"><span aria-hidden="true">✓</span> Approved clinician</p>
+                </div>
+            </div>
+            <div class="mc-profile-facts">
+                <div class="mc-profile-fact">
+                    <span>Specialty</span>
+                    <strong>@Model.Doctor.Specialization</strong>
+                </div>
+                <div class="mc-profile-fact">
+                    <span>Consultation fee</span>
+                    <strong>@Model.Doctor.ConsultationFee.ToString("N2") EGP</strong>
+                </div>
+                <div class="mc-profile-fact">
+                    <span>License number</span>
+                    <strong>@(string.IsNullOrWhiteSpace(Model.Doctor.LicenseNumber) ? "Not provided" : Model.Doctor.LicenseNumber)</strong>
+                </div>
+            </div>
+            <div class="mc-profile-actions">
+                <a class="mc-btn mc-btn-primary" asp-controller="Booking" asp-action="Book" asp-route-doctorId="@Model.Doctor.DoctorId">Choose an appointment time</a>
+                <a class="mc-btn mc-btn-secondary" asp-action="Index">Browse other doctors</a>
+            </div>
+        </article>
+    }
+</div>

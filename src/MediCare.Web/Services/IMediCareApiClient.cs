@@ -11,6 +11,9 @@ public interface IMediCareApiClient
     Task<LoginResponseDto> RegisterDoctorAsync(RegisterDoctorRequestDto request);
     Task<UserDto> GetMeAsync();
 
+    Task<List<DoctorApiDto>> GetApprovedDoctorsAsync();
+    Task<DoctorApiDto> GetApprovedDoctorAsync(int doctorId);
+
     Task<PagedResultDto<NotificationDto>> GetNotificationsAsync(bool unreadOnly, int page, int pageSize);
     Task<int> GetUnreadCountAsync();
     Task MarkNotificationAsReadAsync(int notificationId);

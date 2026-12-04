@@ -20,7 +20,7 @@
     <div class="mc-card mc-booking-summary" id="mc-booking-summary">
         <dl class="mc-detail-list">
             <dt>Doctor</dt>
-            <dd>Doctor #@Model.DoctorId</dd>
+            <dd>@Model.DoctorName@if (!string.IsNullOrWhiteSpace(Model.Specialization)) { <span> · @Model.Specialization</span> }</dd>
 
             <dt>Date &amp; time</dt>
             <dd>@Model.StartCairoText (Cairo time)</dd>

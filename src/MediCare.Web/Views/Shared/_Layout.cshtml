@@ -15,12 +15,13 @@
     <title>@ViewData["Title"] - MediCare</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/Auth.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/medicare.css" asp-append-version="true" />
 </head>
-<body data-hub-url="@hubUrl">
+<body class="mc-app-body" data-hub-url="@hubUrl">
     <header class="mc-header">
         <nav class="mc-nav">
             <a class="mc-nav-link" asp-controller="Home" asp-action="Index">MediCare</a>
@@ -30,6 +31,7 @@
                 <a class="mc-nav-link" asp-controller="Home" asp-action="Dashboard">Dashboard</a>
                 @if (role == AppRoles.Patient)
                 {
+                    <a class="mc-nav-link" asp-controller="PatientDoctors" asp-action="Index">Find a doctor</a>
                     <a class="mc-nav-link" asp-controller="PatientAppointments" asp-action="Index">My Appointments</a>
                 }
                 else if (role == AppRoles.Doctor)
