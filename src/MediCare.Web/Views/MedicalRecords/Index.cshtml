@@ -1,0 +1,73 @@
+﻿@model List<MediCare.Services.Dtos.MedicalRecordDto>
+
+@{
+    ViewData["Title"] = "Medical Records";
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Medical Records</h2>
+            <p class="text-muted mb-0">View and manage patient medical records.</p>
+        </div>
+    </div>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+            @if (Model == null || !Model.Any())
+            {
+                <div class="text-center py-5">
+                    <h5 class="text-muted">No medical records found.</h5>
+                    <p class="text-muted mb-0">
+                        Medical records will appear here after they are created.
+                    </p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead>
+                            <tr>
+                                <th>Patient</th>
+                                <th>Doctor</th>
+                                <th>Diagnosis</th>
+                                <th>Created At</th>
+                                <th class="text-end">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var record in Model)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">@record.PatientName</td>
+                                    <td>@record.DoctorName</td>
+                                    <td>@record.Diagnosis</td>
+                                    <td>@record.CreatedAtUtc.ToLocalTime().ToString("dd MMM yyyy")</td>
+                                    <td class="text-end">
+                                        <a asp-controller="MedicalRecords"
+                                           asp-action="Details"
+                                           asp-route-appointmentId="@record.AppointmentId"
+                                           class="btn btn-sm btn-outline-primary">
+                                            View Record
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

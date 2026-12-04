@@ -1,0 +1,151 @@
+﻿@model MediCare.Services.Dtos.RegisterDoctorDto
+
+@{
+    ViewData["Title"] = "Add New Doctor";
+    var specializations =
+        ViewBag.Specializations as List<MediCare.Services.Entities.Specialization>
+        ?? new List<MediCare.Services.Entities.Specialization>();
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Add New Doctor</h2>
+            <p class="text-muted">
+                Enter the doctor's account and professional information.
+            </p>
+        </div>
+
+        <a asp-controller="Doctors"
+           asp-action="Index"
+           class="btn btn-outline-secondary">
+            Back to Doctors
+        </a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-4">
+
+            <form asp-controller="Doctors"
+                  asp-action="Create"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3"></div>
+
+                <h5 class="mb-3">Personal Information</h5>
+
+                <div class="mb-3">
+                    <label asp-for="FullName" class="form-label">
+                        Full Name
+                    </label>
+                    <input asp-for="FullName"
+                           class="form-control"
+                           placeholder="Enter doctor's full name" />
+                    <span asp-validation-for="FullName"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Email" class="form-label"></label>
+                        <input asp-for="Email"
+                               class="form-control"
+                               placeholder="doctor@example.com" />
+                        <span asp-validation-for="Email"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="PhoneNumber"
+                               class="form-label"></label>
+                        <input asp-for="PhoneNumber"
+                               class="form-control"
+                               placeholder="Enter phone number" />
+                        <span asp-validation-for="PhoneNumber"
+                              class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="Password" class="form-label"></label>
+                    <input asp-for="Password"
+                           type="password"
+                           class="form-control"
+                           placeholder="Enter password" />
+                    <span asp-validation-for="Password"
+                          class="text-danger"></span>
+                </div>
+
+                <hr />
+
+                <h5 class="mb-3">Professional Information</h5>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="SpecializationId"
+                               class="form-label">
+                            Specialization
+                        </label>
+
+                        <select asp-for="SpecializationId"
+                                class="form-select">
+                            <option value="">Select Specialization</option>
+
+                            @foreach (var specialization in specializations)
+                            {
+                                <option value="@specialization.SpecializationId">
+                                    @specialization.Name
+                                </option>
+                            }
+                        </select>
+
+                        <span asp-validation-for="SpecializationId"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="LicenseNumber"
+                               class="form-label"></label>
+                        <input asp-for="LicenseNumber"
+                               class="form-control"
+                               placeholder="Enter license number" />
+                        <span asp-validation-for="LicenseNumber"
+                              class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="ConsultationFee"
+                           class="form-label"></label>
+                    <input asp-for="ConsultationFee"
+                           type="number"
+                           min="0"
+                           step="0.01"
+                           class="form-control"
+                           placeholder="Enter consultation fee" />
+                    <span asp-validation-for="ConsultationFee"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a asp-action="Index"
+                       class="btn btn-light">
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="btn btn-primary">
+                        Add Doctor
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

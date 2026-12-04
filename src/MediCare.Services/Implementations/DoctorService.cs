@@ -1,5 +1,4 @@
-﻿
-using MediCare.Services.Dtos;
+﻿using MediCare.Services.Dtos;
 using MediCare.Services.Enums;
 using MediCare.Services.Exceptions;
 using MediCare.Services.Interfaces;
@@ -30,7 +29,8 @@ namespace MediCare.Services.Implementations
                 Specialization = d.Specialization.Name,
                 LicenseNumber = d.LicenseNumber,
                 ConsultationFee = d.ConsultationFee,
-                ProfileImage = d.ProfileImage
+                ProfileImage = d.ProfileImage,
+                Bio = d.Bio
             }).ToList();
         }
 
@@ -46,6 +46,7 @@ namespace MediCare.Services.Implementations
                 LicenseNumber = d.LicenseNumber,
                 ConsultationFee = d.ConsultationFee,
                 ProfileImage = d.ProfileImage,
+                Bio = d.Bio,
                 ApprovalStatus = d.ApprovalStatus.ToString()
             }).ToList();
         }
@@ -64,8 +65,25 @@ namespace MediCare.Services.Implementations
                 Specialization = doctor.Specialization.Name,
                 LicenseNumber = doctor.LicenseNumber,
                 ConsultationFee = doctor.ConsultationFee,
-                ProfileImage = doctor.ProfileImage
+                ProfileImage = doctor.ProfileImage,
+                Bio = doctor.Bio
             };
+        }
+
+        public async Task UpdateDoctorAsync(int doctorId, UpdateDoctorDto dto)
+        {
+            var doctor = await _doctorRepository.GetByIdForUpdateAsync(doctorId);
+
+            if (doctor == null)
+                throw new NotFoundException("Doctor not found.");
+
+            doctor.LicenseNumber = dto.LicenseNumber;
+            doctor.ConsultationFee = dto.ConsultationFee;
+            doctor.ProfileImage = dto.ProfileImage;
+            doctor.Bio = dto.Bio;
+            doctor.Location = dto.Location;
+
+            await _unitOfWork.SaveChangesAsync();
         }
 
         public async Task ApproveDoctorAsync(int doctorId)

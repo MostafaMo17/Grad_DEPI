@@ -11,6 +11,7 @@
 
     var currentStatus = ViewBag.Status?.ToString() ?? "All";
     var searchValue = ViewBag.Search?.ToString() ?? "";
+    var selectedSpecialty = ViewBag.Specialty?.ToString() ?? "";
 }
 
 <style>
@@ -200,6 +201,7 @@
         font-size: 12px;
         text-decoration: none;
         display: inline-block;
+        cursor: pointer;
     }
 
     .approve-action {
@@ -211,6 +213,21 @@
             background: #852c55;
             color: #fff;
         }
+
+    .reject-action {
+        background: #fce8e8;
+        color: #a33c3c;
+    }
+
+        .reject-action:hover {
+            background: #f5d3d3;
+            color: #842d2d;
+        }
+
+    .doctor-action-form {
+        display: inline-block;
+        margin: 0;
+    }
 
     .empty-value {
         color: #aaa;
@@ -228,6 +245,30 @@
 </style>
 
 <div class="doctors-page">
+
+    <!-- Operation Messages -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger" role="alert">
+            @ViewBag.Error
+        </div>
+    }
 
     <!-- Statistics -->
     <div class="row g-3 mb-4">
@@ -288,9 +329,11 @@
                 Export Registry
             </button>
 
-            <button type="button" class="btn btn-doctor-primary">
+            <a asp-controller="Doctors"
+               asp-action="Create"
+               class="btn btn-doctor-primary">
                 + Add New Doctor
-            </button>
+            </a>
         </div>
 
     </div>
@@ -313,12 +356,16 @@
                 <div class="col-12 col-md-6 col-lg-3">
                     <select name="specialty" class="form-select">
                         <option value="">All Specialties</option>
+
                         @foreach (var specialty in doctors
                             .Where(d => !string.IsNullOrWhiteSpace(d.Specialization))
                             .Select(d => d.Specialization)
                             .Distinct())
                         {
-                            <option value="@specialty">@specialty</option>
+                            <option value="@specialty"
+                                    selected="@(selectedSpecialty == specialty)">
+                                @specialty
+                            </option>
                         }
                     </select>
                 </div>
@@ -338,6 +385,7 @@
                     <a asp-action="Index"
                        asp-route-status="All"
                        asp-route-search="@searchValue"
+                       asp-route-specialty="@selectedSpecialty"
                        class="@(currentStatus == "All" ? "active" : "")">
                         All Doctors (@totalDoctors)
                     </a>
@@ -345,6 +393,7 @@
                     <a asp-action="Index"
                        asp-route-status="Approved"
                        asp-route-search="@searchValue"
+                       asp-route-specialty="@selectedSpecialty"
                        class="@(currentStatus == "Approved" ? "active" : "")">
                         Active (@approvedDoctors)
                     </a>
@@ -352,6 +401,7 @@
                     <a asp-action="Index"
                        asp-route-status="Pending"
                        asp-route-search="@searchValue"
+                       asp-route-specialty="@selectedSpecialty"
                        class="@(currentStatus == "Pending" ? "active" : "")">
                         Pending Approval (@pendingDoctors)
                     </a>
@@ -359,6 +409,7 @@
                     <a asp-action="Index"
                        asp-route-status="On Leave"
                        asp-route-search="@searchValue"
+                       asp-route-specialty="@selectedSpecialty"
                        class="@(currentStatus == "On Leave" ? "active" : "")">
                         On Leave
                     </a>
@@ -447,21 +498,44 @@
                                 </span>
                             </td>
 
+                            <!-- Actions -->
                             <td class="text-end">
 
                                 @if (doctor.ApprovalStatus == "Pending")
                                 {
-                                    <button type="button"
-                                            class="doctor-action approve-action"
-                                            disabled>
-                                        Approve
-                                    </button>
+                                    <div class="d-inline-flex gap-2">
 
-                                    <button type="button"
-                                            class="doctor-action btn-light"
-                                            disabled>
-                                        ×
-                                    </button>
+                                        <form asp-controller="Doctors"
+                                              asp-action="Approve"
+                                              asp-route-id="@doctor.DoctorId"
+                                              method="post"
+                                              class="doctor-action-form">
+
+                                            @Html.AntiForgeryToken()
+
+                                            <button type="submit"
+                                                    class="doctor-action approve-action">
+                                                Approve
+                                            </button>
+
+                                        </form>
+
+                                        <form asp-controller="Doctors"
+                                              asp-action="Reject"
+                                              asp-route-id="@doctor.DoctorId"
+                                              method="post"
+                                              class="doctor-action-form">
+
+                                            @Html.AntiForgeryToken()
+
+                                            <button type="submit"
+                                                    class="doctor-action reject-action">
+                                                ×
+                                            </button>
+
+                                        </form>
+
+                                    </div>
                                 }
                                 else
                                 {

@@ -1,0 +1,113 @@
+﻿@model MediCare.Services.Dtos.CreateMedicalRecordDto
+
+@{
+    ViewData["Title"] = "Create Medical Record";
+    var appointment = ViewBag.Appointment as MediCare.Services.Dtos.AppointmentDto;
+}
+
+<div class="container-fluid py-4">
+    <div class="mb-4">
+        <a asp-controller="Home" asp-action="Index"
+           class="text-decoration-none text-muted">
+            <i class="bi bi-arrow-left"></i> Back
+        </a>
+
+        <h2 class="fw-bold mt-3 mb-1">Create Medical Record</h2>
+        <p class="text-muted">Add clinical information for this appointment.</p>
+    </div>
+
+    @if (appointment != null)
+    {
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body">
+                <h5 class="fw-bold mb-3">Appointment Information</h5>
+
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <small class="text-muted">Patient</small>
+                        <div class="fw-semibold">@appointment.PatientName</div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <small class="text-muted">Appointment Date</small>
+                        <div class="fw-semibold">
+                            @appointment.StartDateTimeUtc.ToLocalTime().ToString("dd MMM yyyy")
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <small class="text-muted">Status</small>
+                        <div class="fw-semibold">@appointment.Status</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+            <form asp-controller="MedicalRecords"
+                  asp-action="Create"
+                  asp-route-appointmentId="@Context.Request.Query["appointmentId"]"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3"></div>
+
+                <div class="mb-4">
+                    <label asp-for="Symptoms" class="form-label fw-semibold">
+                        Symptoms
+                    </label>
+                    <textarea asp-for="Symptoms"
+                              class="form-control"
+                              rows="4"
+                              maxlength="1000"
+                              placeholder="Describe the patient's symptoms..."></textarea>
+                    <span asp-validation-for="Symptoms" class="text-danger"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="Diagnosis" class="form-label fw-semibold">
+                        Diagnosis
+                    </label>
+                    <textarea asp-for="Diagnosis"
+                              class="form-control"
+                              rows="4"
+                              maxlength="1000"
+                              placeholder="Enter the diagnosis..."></textarea>
+                    <span asp-validation-for="Diagnosis" class="text-danger"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="TreatmentNotes" class="form-label fw-semibold">
+                        Treatment Notes
+                    </label>
+                    <textarea asp-for="TreatmentNotes"
+                              class="form-control"
+                              rows="4"
+                              maxlength="1000"
+                              placeholder="Add treatment instructions and notes..."></textarea>
+                    <span asp-validation-for="TreatmentNotes" class="text-danger"></span>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a asp-controller="Home"
+                       asp-action="Index"
+                       class="btn btn-light">
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="btn btn-primary">
+                        Save Medical Record
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

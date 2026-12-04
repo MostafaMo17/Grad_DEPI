@@ -179,6 +179,10 @@ namespace MediCare.Data.Migrations
                         .HasColumnType("nvarchar(16)")
                         .HasDefaultValue("Pending");
 
+                    b.Property<string>("Bio")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
                     b.Property<decimal>("ConsultationFee")
                         .HasColumnType("decimal(10,2)");
 

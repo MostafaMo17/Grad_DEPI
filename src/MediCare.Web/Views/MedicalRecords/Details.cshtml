@@ -1,0 +1,82 @@
+﻿@model MediCare.Services.Dtos.MedicalRecordDto
+
+@{
+    ViewData["Title"] = "Medical Record Details";
+}
+
+<div class="container-fluid py-4">
+    <div class="mb-4">
+        <a asp-controller="MedicalRecords"
+           asp-action="Index"
+           class="text-decoration-none text-muted">
+            <i class="bi bi-arrow-left"></i> Back to Medical Records
+        </a>
+
+        <h2 class="fw-bold mt-3 mb-1">Medical Record Details</h2>
+        <p class="text-muted">View the complete clinical record.</p>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+            <h5 class="fw-bold mb-3">Visit Information</h5>
+
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <small class="text-muted">Patient</small>
+                    <div class="fw-semibold">@Model.PatientName</div>
+                </div>
+
+                <div class="col-md-4">
+                    <small class="text-muted">Doctor</small>
+                    <div class="fw-semibold">@Model.DoctorName</div>
+                </div>
+
+                <div class="col-md-4">
+                    <small class="text-muted">Record Date</small>
+                    <div class="fw-semibold">
+                        @Model.CreatedAtUtc.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <small class="text-muted">Appointment ID</small>
+                    <div class="fw-semibold">#@Model.AppointmentId</div>
+                </div>
+
+                <div class="col-md-4">
+                    <small class="text-muted">Medical Record ID</small>
+                    <div class="fw-semibold">#@Model.MedicalRecordId</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-3">
+        <div class="card-body p-4">
+            <h5 class="fw-bold mb-3">Symptoms</h5>
+            <p class="mb-0 text-muted" style="white-space: pre-line">@Model.Symptoms</p>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-3">
+        <div class="card-body p-4">
+            <h5 class="fw-bold mb-3">Diagnosis</h5>
+            <p class="mb-0 text-muted" style="white-space: pre-line">@Model.Diagnosis</p>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+            <h5 class="fw-bold mb-3">Treatment Notes</h5>
+            <p class="mb-0 text-muted" style="white-space: pre-line">@Model.TreatmentNotes</p>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-end">
+        <a asp-controller="MedicalRecords"
+           asp-action="Index"
+           class="btn btn-outline-secondary">
+            Back to Records
+        </a>
+    </div>
+</div>

@@ -8,7 +8,7 @@
         public string LicenseNumber { get; set; } = string.Empty;
         public decimal ConsultationFee { get; set; }
         public string? ProfileImage { get; set; }
-
+        public string? Bio { get; set; }
         public string ApprovalStatus { get; set; } = string.Empty;
     }
 }

@@ -1,9 +1,10 @@
 
+using Microsoft.AspNetCore.Authentication.Cookies;
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
 
-// Session Configuration
 builder.Services.AddDistributedMemoryCache();
 
 builder.Services.AddSession(options =>
@@ -13,14 +14,23 @@ builder.Services.AddSession(options =>
     options.Cookie.IsEssential = true;
 });
 
-// API HttpClient
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.LoginPath = "/Account/Login";
+        options.AccessDeniedPath = "/Account/AccessDenied";
+    });
+
+builder.Services.AddAuthorization();
+
 builder.Services.AddHttpClient("MediCareAPI", client =>
 {
     client.BaseAddress = new Uri("https://localhost:7285/");
 });
 
-// Doctors API Client
 builder.Services.AddScoped<MediCare.Web.Services.DoctorsApiClient>();
+builder.Services.AddScoped<MediCare.Web.Services.AppointmentApiClient>();
+builder.Services.AddScoped<MediCare.Web.Services.MedicalRecordsApiClient>();
 
 var app = builder.Build();
 
@@ -35,6 +45,7 @@ app.UseRouting();
 
 app.UseSession();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();

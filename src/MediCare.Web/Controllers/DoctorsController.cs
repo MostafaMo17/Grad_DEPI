@@ -1,7 +1,6 @@
 ﻿
 using MediCare.Services.Dtos;
 using MediCare.Web.Services;
-using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc;
 
 namespace MediCare.Web.Controllers
@@ -15,29 +14,34 @@ namespace MediCare.Web.Controllers
             _doctorsApiClient = doctorsApiClient;
         }
 
+        // Display doctors list
         public async Task<IActionResult> Index(
             string? search,
             string? status,
             string? specialty)
         {
-            var accessToken = await HttpContext.GetTokenAsync("access_token");
+            var accessToken =
+                HttpContext.Session.GetString("DoctorsAccessToken");
 
-            if (string.IsNullOrEmpty(accessToken))
+            if (string.IsNullOrWhiteSpace(accessToken))
             {
-                ViewBag.Error = "Admin access token is missing. Please login first.";
-                return View(new List<DoctorDto>());
+                return RedirectToAction("Index", "DoctorsToken");
             }
 
             try
             {
-                var doctors = await _doctorsApiClient.GetAllDoctorsAsync(accessToken);
+                var doctors =
+                    await _doctorsApiClient.GetAllDoctorsAsync(accessToken);
 
                 if (!string.IsNullOrWhiteSpace(search))
                 {
                     doctors = doctors.Where(d =>
-                        (d.FullName?.Contains(search, StringComparison.OrdinalIgnoreCase) ?? false) ||
-                        (d.Specialization?.Contains(search, StringComparison.OrdinalIgnoreCase) ?? false) ||
-                        (d.LicenseNumber?.Contains(search, StringComparison.OrdinalIgnoreCase) ?? false)
+                        (d.FullName?.Contains(
+                            search, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                        (d.Specialization?.Contains(
+                            search, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                        (d.LicenseNumber?.Contains(
+                            search, StringComparison.OrdinalIgnoreCase) ?? false)
                     ).ToList();
                 }
 
@@ -61,11 +65,136 @@ namespace MediCare.Web.Controllers
 
                 return View(doctors);
             }
-            catch (HttpRequestException)
+            catch (HttpRequestException ex)
             {
-                ViewBag.Error = "Could not connect to the MediCare API.";
+                ViewBag.Error = $"API request failed: {ex.Message}";
                 return View(new List<DoctorDto>());
             }
+        }
+
+        // Display Add New Doctor page
+        [HttpGet]
+        public async Task<IActionResult> Create()
+        {
+            var accessToken =
+                HttpContext.Session.GetString("DoctorsAccessToken");
+
+            if (string.IsNullOrWhiteSpace(accessToken))
+            {
+                return RedirectToAction("Index", "DoctorsToken");
+            }
+
+            try
+            {
+                ViewBag.Specializations =
+                    await _doctorsApiClient.GetSpecializationsAsync();
+
+                return View(new RegisterDoctorDto());
+            }
+            catch (HttpRequestException)
+            {
+                TempData["Error"] =
+                    "Could not load specializations. Please try again.";
+
+                return RedirectToAction(nameof(Index));
+            }
+        }
+
+        // Submit Add New Doctor form
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create(RegisterDoctorDto dto)
+        {
+            var accessToken =
+                HttpContext.Session.GetString("DoctorsAccessToken");
+
+            if (string.IsNullOrWhiteSpace(accessToken))
+            {
+                return RedirectToAction("Index", "DoctorsToken");
+            }
+
+            if (!ModelState.IsValid)
+            {
+                await LoadSpecializationsAsync();
+                return View(dto);
+            }
+
+            try
+            {
+                await _doctorsApiClient.RegisterDoctorAsync(dto);
+
+                TempData["Success"] =
+                    "Doctor registered successfully and is waiting for Admin approval.";
+
+                return RedirectToAction(nameof(Index));
+            }
+            catch (HttpRequestException)
+            {
+                ModelState.AddModelError(
+                    string.Empty,
+                    "Could not register doctor. Please check the entered data and try again.");
+
+                await LoadSpecializationsAsync();
+                return View(dto);
+            }
+        }
+
+        // Load specializations for the Create view
+        private async Task LoadSpecializationsAsync()
+        {
+            ViewBag.Specializations =
+                await _doctorsApiClient.GetSpecializationsAsync();
+        }
+
+        // Approve doctor
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public Task<IActionResult> Approve(int id)
+        {
+            return UpdateDoctorStatus(id, true);
+        }
+
+        // Reject doctor
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public Task<IActionResult> Reject(int id)
+        {
+            return UpdateDoctorStatus(id, false);
+        }
+
+        // Update doctor approval status
+        private async Task<IActionResult> UpdateDoctorStatus(
+            int id,
+            bool approve)
+        {
+            var accessToken =
+                HttpContext.Session.GetString("DoctorsAccessToken");
+
+            if (string.IsNullOrWhiteSpace(accessToken))
+            {
+                return RedirectToAction("Index", "DoctorsToken");
+            }
+
+            try
+            {
+                if (approve)
+                {
+                    await _doctorsApiClient.ApproveDoctorAsync(id, accessToken);
+                    TempData["Success"] = "Doctor approved successfully.";
+                }
+                else
+                {
+                    await _doctorsApiClient.RejectDoctorAsync(id, accessToken);
+                    TempData["Success"] = "Doctor rejected successfully.";
+                }
+            }
+            catch (HttpRequestException)
+            {
+                TempData["Error"] =
+                    "Could not update doctor status. Please check API authorization and try again.";
+            }
+
+            return RedirectToAction(nameof(Index));
         }
     }
 }
