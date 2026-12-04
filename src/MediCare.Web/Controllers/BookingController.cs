@@ -205,6 +205,7 @@ public class BookingController : Controller
         MediCare.Web.Models.Api.DoctorApiDto? doctor = await GetBookingDoctorAsync(model.DoctorId);
         model.DoctorName = doctor?.FullName ?? "Doctor #" + model.DoctorId;
         model.Specialization = doctor?.Specialization ?? string.Empty;
+        model.Location = doctor?.Location ?? string.Empty;
     }
 
     private async Task<MediCare.Web.Models.Api.DoctorApiDto?> GetBookingDoctorAsync(int doctorId)

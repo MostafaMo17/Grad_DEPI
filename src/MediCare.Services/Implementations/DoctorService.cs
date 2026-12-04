@@ -30,7 +30,8 @@ namespace MediCare.Services.Implementations
                 Specialization = d.Specialization.Name,
                 LicenseNumber = d.LicenseNumber,
                 ConsultationFee = d.ConsultationFee,
-                ProfileImage = d.ProfileImage
+                ProfileImage = d.ProfileImage,
+                Location = d.Location
             }).ToList();
         }
 
@@ -46,6 +47,7 @@ namespace MediCare.Services.Implementations
                 LicenseNumber = d.LicenseNumber,
                 ConsultationFee = d.ConsultationFee,
                 ProfileImage = d.ProfileImage,
+                Location = d.Location,
                 ApprovalStatus = d.ApprovalStatus.ToString()
             }).ToList();
         }
@@ -64,7 +66,8 @@ namespace MediCare.Services.Implementations
                 Specialization = doctor.Specialization.Name,
                 LicenseNumber = doctor.LicenseNumber,
                 ConsultationFee = doctor.ConsultationFee,
-                ProfileImage = doctor.ProfileImage
+                ProfileImage = doctor.ProfileImage,
+                Location = doctor.Location
             };
         }
 

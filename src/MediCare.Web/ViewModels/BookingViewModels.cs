@@ -9,6 +9,7 @@ public class BookingSelectViewModel
     public int DoctorId { get; set; }
     public string DoctorName { get; set; } = string.Empty;
     public string Specialization { get; set; } = string.Empty;
+    public string Location { get; set; } = string.Empty;
 
     // Today's date in Cairo 
     public string Today { get; set; } = string.Empty;

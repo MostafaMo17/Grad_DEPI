@@ -8,4 +8,5 @@ public sealed class DoctorApiDto
     public string LicenseNumber { get; set; } = string.Empty;
     public decimal ConsultationFee { get; set; }
     public string? ProfileImage { get; set; }
+    public string? Location { get; set; }
 }
