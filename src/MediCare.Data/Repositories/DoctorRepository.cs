@@ -1,7 +1,8 @@
-﻿using MediCare.Services.Entities;
+﻿
+using MediCare.Services.Entities;
+using MediCare.Services.Enums;
 using MediCare.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
-
 
 namespace MediCare.Data.Repositories
 {
@@ -27,6 +28,41 @@ namespace MediCare.Data.Repositories
                 .AsNoTracking()
                 .Include(d => d.User)
                 .FirstOrDefaultAsync(d => d.DoctorId == doctorId);
+        }
+        public async Task<Doctor?> GetByIdForUpdateAsync(int doctorId)
+        {
+            return await _dbContext.Doctors
+                .Include(d => d.User)
+                .FirstOrDefaultAsync(d => d.DoctorId == doctorId);
+        }
+
+        public async Task<Doctor?> GetApprovedByIdAsync(int doctorId)
+        {
+            return await _dbContext.Doctors
+                .AsNoTracking()
+                .Include(d => d.User)
+                .Include(d => d.Specialization)
+                .FirstOrDefaultAsync(d => d.DoctorId == doctorId
+                    && d.ApprovalStatus == DoctorApprovalStatus.Approved);
+        }
+
+        public async Task<IReadOnlyList<Doctor>> GetApprovedDoctorsAsync()
+        {
+            return await _dbContext.Doctors
+                .AsNoTracking()
+                .Include(d => d.User)
+                .Include(d => d.Specialization)
+                .Where(d => d.ApprovalStatus == DoctorApprovalStatus.Approved)
+                .ToListAsync();
+        }
+
+        public async Task<IReadOnlyList<Doctor>> GetAllDoctorsAsync()
+        {
+            return await _dbContext.Doctors
+                .AsNoTracking()
+                .Include(d => d.User)
+                .Include(d => d.Specialization)
+                .ToListAsync();
         }
     }
 }

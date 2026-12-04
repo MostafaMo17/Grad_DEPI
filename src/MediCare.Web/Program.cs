@@ -49,8 +49,6 @@ builder.Services.AddHttpClient<MediCareApiClient>(client =>
     client.BaseAddress = new Uri(apiBaseUrl);
 }).AddHttpMessageHandler<BearerTokenHandler>();
 
-// MediCare.Web/Program.cs
-// under the existing AddHttpClient<MediCareApiClient> block
 builder.Services.AddHttpClient<AdminApiClient>(client =>
 {
     client.BaseAddress = new Uri(apiBaseUrl);
@@ -61,15 +59,44 @@ builder.Services.AddHttpClient<PatientApiClient>(client =>
     client.BaseAddress = new Uri(apiBaseUrl);
 }).AddHttpMessageHandler<BearerTokenHandler>();
 
+//Reports API
+builder.Services.AddHttpClient<ReportsApiClient>(client =>
+{
+    client.BaseAddress = new Uri(apiBaseUrl);
+}).AddHttpMessageHandler<BearerTokenHandler>();
+
 builder.Services.AddHttpClient<PrescriptionApiClient>(client =>
 {
     client.BaseAddress = new Uri(apiBaseUrl);
 }).AddHttpMessageHandler<BearerTokenHandler>();
 
+builder.Services.AddHttpClient<AppointmentApiClient>(client =>
+{
+    client.BaseAddress = new Uri(apiBaseUrl);
+}).AddHttpMessageHandler<BearerTokenHandler>();
 // Both the MVC authentication/notifications code and the doctor schedule
 // controller use the same typed API client instance.
 builder.Services.AddTransient<IMediCareApiClient>(serviceProvider =>
     serviceProvider.GetRequiredService<MediCareApiClient>());
+
+// Session Configuration
+builder.Services.AddDistributedMemoryCache();
+
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromMinutes(30);
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+});
+
+// API HttpClient
+builder.Services.AddHttpClient("MediCareAPI", client =>
+{
+    client.BaseAddress = new Uri(apiBaseUrl);
+});
+
+// Doctors API Client
+builder.Services.AddScoped<MediCare.Web.Services.DoctorsApiClient>();
 
 var app = builder.Build();
 

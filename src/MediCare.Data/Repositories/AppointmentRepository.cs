@@ -1,4 +1,5 @@
-﻿using MediCare.Services.Dtos;
+using MediCare.Services.Entities;
+using MediCare.Services.Dtos;
 using MediCare.Services.Entities;
 using MediCare.Services.Enums;
 using MediCare.Services.Exceptions;

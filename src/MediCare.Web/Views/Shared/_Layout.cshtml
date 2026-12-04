@@ -13,8 +13,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - MediCare</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/Auth.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/auth-themes.css" asp-append-version="true" />
 </head>
 <body data-hub-url="@hubUrl">
     <header class="mc-header">
@@ -24,7 +29,15 @@
             @if (isAuthenticated)
             {
                 <a class="mc-nav-link" asp-controller="Home" asp-action="Dashboard">Dashboard</a>
-
+                @if (role == AppRoles.Patient)
+                {
+                    <a class="mc-nav-link" asp-controller="PatientAppointments" asp-action="Index">My Appointments</a>
+                }
+                else if (role == AppRoles.Doctor)
+                {
+                    <a class="mc-nav-link" asp-controller="DoctorAppointments" asp-action="Index">Appointments</a>
+                    <a class="mc-nav-link" asp-controller="DoctorSchedule" asp-action="Index">Schedule</a>
+                }
                 <a class="mc-nav-link" id="mc-notification-bell" asp-controller="Notifications" asp-action="Index">
                     Notifications <span id="mc-notification-count" class="mc-badge" hidden>0</span>
                 </a>
@@ -61,6 +74,8 @@
     @if (isAuthenticated)
     {
         <!-- The SignalR client. TODO: serve it from our own files before production (now: CDN). -->
+        <script src="~/js/site.js" asp-append-version="true"></script>
+        <script src="~/js/password-tools.js" asp-append-version="true"></script>
         <script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@8.0.7/dist/browser/signalr.min.js"></script>
         <script src="~/js/notifications.js" asp-append-version="true"></script>
     }

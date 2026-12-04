@@ -1,0 +1,982 @@
+﻿/* === Auth Cards (Register / Other Pages) === */
+.mc-auth-card {
+    max-width: 440px;
+    margin: 2.5rem auto;
+    padding: 2rem;
+    background-color: #FFFFFF;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(32, 35, 63, 0.06);
+}
+
+.mc-auth-card--wide {
+    max-width: 600px;
+}
+
+.mc-auth-card h1 {
+    margin-bottom: 1.25rem;
+    font-weight: 700;
+}
+
+.mc-auth-card a {
+    color: var(--mc-pink);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.mc-alert--error {
+    color: #b02a52;
+    font-size: 0.88rem;
+    margin-bottom: 0.5rem;
+}
+
+    .mc-alert--error:empty {
+        display: none;
+    }
+
+.mc-alert--warning {
+    color: #8a5300;
+    background-color: #fff6e5;
+    border-left: 3px solid #d9822b;
+    padding: 0.65rem 0.9rem;
+    border-radius: 6px;
+    font-size: 0.88rem;
+    margin-bottom: 1rem;
+}
+
+.mc-auth-card > p:first-of-type {
+    color: rgba(32, 35, 63, 0.75);
+    font-size: 0.92rem;
+    line-height: 1.5;
+    margin-top: -0.4rem;
+    margin-bottom: 1.25rem;
+}
+
+.mc-auth-card .mc-btn {
+    padding: 0.7rem 1.5rem;
+    border-radius: 999px;
+    background-color: var(--mc-navy);
+    color: #FFFFFF;
+    width: fit-content;
+    cursor: pointer;
+}
+
+    .mc-auth-card .mc-btn:hover {
+        background-color: var(--mc-pink);
+        opacity: 1;
+    }
+
+.mc-auth-card > p:last-of-type {
+    margin-top: 1rem;
+    margin-bottom: 0;
+    color: var(--mc-navy);
+    font-size: 0.95rem;
+}
+
+/* === Login Screen (Hide Chrome & Layout) === */
+body:has(.mc-login-screen) {
+    margin-bottom: 0;
+    padding-top: 0;
+    overflow-x: hidden;
+}
+
+@media (min-width: 901px) {
+    body:has(.mc-login-screen) {
+        overflow-y: hidden;
+    }
+}
+
+body:has(.mc-login-screen) header,
+body:has(.mc-login-screen) nav,
+body:has(.mc-login-screen) footer {
+    display: none;
+}
+
+body:has(.mc-login-screen) .mc-main.container {
+    max-width: 100%;
+    padding: 0;
+    margin: 0;
+}
+
+.mc-login-screen {
+    position: relative;
+    overflow: hidden;
+    min-height: 100vh;
+    padding-right: 64px;
+    display: flex;
+    align-items: stretch;
+    background-color: var(--mc-bg);
+}
+
+.mc-login-main {
+    flex: 1;
+    padding: 2rem 3rem 2rem 2.25rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 2.25rem;
+}
+
+.mc-login-grid {
+    display: grid;
+    grid-template-columns: 1fr 0.95fr;
+    align-items: center;
+    gap: 2.5rem;
+    max-width: 1080px;
+    width: 100%;
+    margin: auto 0;
+    min-height: calc(100vh - 110px);
+}
+
+.mc-login-hero {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1.5rem;
+}
+
+.mc-login-title {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: clamp(4.1rem, 6.8vw, 5.8rem);
+    line-height: 0.95;
+    font-weight: 500;
+    color: var(--mc-navy);
+    margin: 0;
+}
+
+.mc-login-accent {
+    color: var(--mc-pink);
+    font-style: italic;
+}
+
+.mc-login-lead {
+    max-width: 420px;
+    font-size: 0.96rem;
+    line-height: 1.6;
+    color: rgba(32, 35, 63, 0.72);
+    margin: 0;
+}
+
+.mc-standalone-accent {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    max-width: 240px;
+}
+
+.mc-standalone-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background-color: var(--mc-pink);
+    flex-shrink: 0;
+}
+
+.mc-standalone-line {
+    height: 1.5px;
+    flex: 1;
+    background: linear-gradient(90deg, var(--mc-pink), transparent);
+}
+
+.mc-login-top-links a,
+.mc-login-switch a {
+    color: var(--mc-navy);
+    text-decoration: none;
+    font-size: 0.85rem;
+    letter-spacing: 0.14em;
+    font-weight: 600;
+}
+
+.mc-login-switch a {
+    color: var(--mc-pink);
+}
+
+    .mc-login-top-links a:hover,
+    .mc-login-switch a:hover {
+        text-decoration: underline;
+    }
+
+/* === Login Panel, Underline Inputs & Button === */
+.mc-login-panel {
+    max-width: 460px;
+    width: 100%;
+    justify-self: center;
+    margin-top: 2rem;
+}
+
+.mc-login-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 0.82rem;
+    letter-spacing: 0.16em;
+    font-weight: 600;
+    color: var(--mc-navy);
+    margin-bottom: 1.65rem;
+}
+
+.mc-login-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background-color: var(--mc-pink);
+    display: inline-block;
+}
+
+.mc-login-form {
+    gap: 1.6rem;
+    margin-bottom: 1.5rem;
+}
+
+.mc-underline-field label {
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(32, 35, 63, 0.75);
+    font-weight: 600;
+}
+
+.mc-underline-field input,
+.mc-underline-field select {
+    border: none;
+    border-bottom: 1.5px solid rgba(32, 35, 63, 0.35);
+    border-radius: 0;
+    background-color: transparent;
+    padding: 0.38rem 0.2rem;
+    font-size: 0.94rem;
+}
+
+    .mc-underline-field input::placeholder {
+        font-size: 0.92rem;
+    }
+
+    .mc-underline-field input:focus,
+    .mc-underline-field select:focus {
+        outline: none;
+        border-bottom-color: var(--mc-navy);
+        box-shadow: none;
+    }
+
+.mc-signin-btn {
+    margin-top: 0.45rem;
+    background-color: var(--mc-navy);
+    color: #FFFFFF;
+    border-radius: 999px;
+    padding: 0.78rem 2rem;
+    font-size: 1rem;
+    width: fit-content;
+    font-weight: 600;
+}
+
+    .mc-signin-btn:hover {
+        background-color: var(--mc-pink);
+        color: #FFFFFF;
+        opacity: 1;
+    }
+
+.mc-login-footer-link {
+    margin-top: 1.35rem;
+    font-size: 0.98rem;
+    color: var(--mc-navy);
+}
+
+    .mc-login-footer-link a {
+        color: var(--mc-navy);
+        text-decoration: underline;
+        font-weight: 600;
+    }
+
+/* === Right Vertical Rail === */
+.mc-login-rail {
+    position: fixed;
+    top: 0;
+    right: 0;
+    height: 100vh;
+    width: 64px;
+    background-color: #f4dce6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    writing-mode: vertical-rl;
+    letter-spacing: 0.25em;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--mc-navy);
+    z-index: 999;
+}
+
+/* ============================================================================ */
+
+/* === Register As Patient === */
+body:has(.mc-auth-screen) {
+    margin-bottom: 0;
+    padding-top: 0;
+    overflow-x: hidden;
+}
+
+    body:has(.mc-auth-screen) header,
+    body:has(.mc-auth-screen) nav,
+    body:has(.mc-auth-screen) footer {
+        display: none;
+    }
+
+    body:has(.mc-auth-screen) .mc-main.container {
+        max-width: 100%;
+        padding: 0;
+        margin: 0;
+    }
+
+.mc-auth-screen {
+    position: relative;
+    min-height: 100vh;
+    padding-right: 64px;
+    display: flex;
+    align-items: stretch;
+    background-color: var(--mc-bg);
+}
+
+.mc-auth-main {
+    flex: 1;
+    padding: 1.25rem 2.75rem 1.25rem 3.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+}
+
+.mc-back-link {
+    color: var(--mc-navy);
+    text-decoration: none;
+    font-size: 0.78rem;
+    letter-spacing: 0.16em;
+    font-weight: 600;
+}
+
+    .mc-back-link:hover {
+        color: var(--mc-pink);
+    }
+
+.mc-auth-grid {
+    display: grid;
+    grid-template-columns: minmax(250px, 0.82fr) minmax(0, 1.32fr);
+    align-items: center;
+    gap: 2.25rem;
+    max-width: 1180px;
+    width: 100%;
+    margin: auto 0;
+}
+
+.mc-auth-hero {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1.15rem;
+    min-width: 0;
+}
+
+.mc-auth-title {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: clamp(3.2rem, 4.8vw, 4.5rem);
+    line-height: 1.06;
+    font-weight: 500;
+    color: var(--mc-navy);
+    margin: 0;
+}
+
+.mc-auth-line-center {
+    display: inline-block;
+    margin-left: 0.65em;
+}
+
+.mc-auth-accent {
+    color: var(--mc-pink);
+    font-style: italic;
+}
+
+.mc-auth-lead {
+    max-width: 280px;
+    font-size: 0.92rem;
+    line-height: 1.58;
+    color: rgba(32, 35, 63, 0.72);
+    margin: 0.45rem 0 0;
+}
+
+.mc-auth-panel {
+    max-width: 660px;
+    width: 100%;
+    min-width: 0;
+}
+
+.mc-auth-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 0.78rem;
+    letter-spacing: 0.18em;
+    font-weight: 600;
+    color: var(--mc-pink);
+    margin-bottom: 0.65rem;
+}
+
+.mc-auth-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--mc-pink);
+    display: inline-block;
+}
+
+.mc-auth-heading {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: clamp(1.75rem, 2.5vw, 2.35rem);
+    font-weight: 500;
+    color: var(--mc-navy);
+    margin-bottom: 1rem;
+}
+
+.mc-auth-fields-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem 2rem;
+}
+
+.mc-field--full {
+    grid-column: 1 / -1;
+}
+
+.mc-field-hint {
+    font-size: 0.72rem;
+    line-height: 1.3;
+}
+
+.mc-auth-actions {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    margin-top: 0.95rem;
+    flex-wrap: wrap;
+}
+
+.mc-auth-switch {
+    font-size: 0.92rem;
+    color: var(--mc-navy);
+}
+
+    .mc-auth-switch a {
+        color: var(--mc-navy);
+        font-weight: 600;
+        text-decoration: underline;
+    }
+
+.mc-auth-note {
+    margin-top: 0.95rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.15em;
+    color: rgba(32, 35, 63, 0.55);
+}
+
+/* ============================================================================ */
+
+/* === Register As Doctor === */
+.mc-auth-screen--doctor .mc-auth-heading {
+    margin-bottom: 0.35rem;
+}
+
+.mc-auth-subnote {
+    color: rgba(32, 35, 63, 0.72);
+    font-size: 0.84rem;
+    line-height: 1.35;
+    margin-bottom: 0.9rem;
+}
+
+.mc-auth-screen--doctor .mc-auth-fields-grid {
+    gap: 0.7rem 2rem;
+}
+
+/* ============================================================================ */
+
+/* === Role Selection Screen === */
+body:has(.mc-role-screen) {
+    margin-bottom: 0;
+    padding-top: 0;
+    overflow-x: hidden;
+}
+
+    body:has(.mc-role-screen) header,
+    body:has(.mc-role-screen) nav,
+    body:has(.mc-role-screen) footer {
+        display: none;
+    }
+
+    body:has(.mc-role-screen) .mc-main.container {
+        max-width: 100%;
+        padding: 0;
+        margin: 0;
+    }
+
+.mc-role-screen {
+    position: relative;
+    min-height: 100vh;
+    background-color: var(--mc-bg);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+}
+
+.mc-role-top {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 2rem 3.5rem 0;
+}
+
+.mc-role-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
+    font-size: 1.55rem;
+    font-weight: 600;
+    color: var(--mc-navy);
+}
+
+.mc-role-brand-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background-color: var(--mc-pink);
+    display: inline-block;
+}
+
+.mc-role-tagline {
+    text-align: right;
+    font-size: 0.7rem;
+    line-height: 1.55;
+    letter-spacing: 0.22em;
+    font-weight: 500;
+    color: rgba(32, 35, 63, 0.62);
+}
+
+.mc-role-hero-wrap {
+    position: relative;
+    z-index: 3;
+    padding: 0.5rem 3.5rem 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+}
+
+.mc-role-title {
+    font-family: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
+    font-size: clamp(4.5rem, 8vw, 7.2rem);
+    line-height: 0.96;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    color: var(--mc-navy);
+    margin: 0;
+}
+
+.mc-role-accent {
+    color: var(--mc-pink);
+    font-style: italic;
+    font-weight: 500;
+}
+
+.mc-role-path-label {
+    position: relative;
+    z-index: 5;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.85rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.22em;
+    font-weight: 500;
+    color: rgba(32, 35, 63, 0.72);
+    margin-right: 12vw;
+    margin-top: 3.4rem;
+}
+
+.mc-role-path-halo {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background-color: rgba(217, 107, 152, 0.16);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.mc-role-path-core {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: var(--mc-pink);
+    display: inline-block;
+}
+
+.mc-role-connectors {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 4;
+    pointer-events: none;
+}
+
+.mc-connector-navy {
+    fill: none;
+    stroke: var(--mc-navy);
+    stroke-width: 2px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.mc-connector-pink {
+    fill: none;
+    stroke: var(--mc-pink);
+    stroke-width: 2px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.mc-role-cards {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: 1.38fr 0.92fr;
+    align-items: end;
+    margin-top: 1.25rem;
+}
+
+.mc-role-card {
+    padding: 1.55rem 3.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.mc-role-card--patient {
+    background-color: #f4dce6;
+    min-height: 190px;
+}
+
+.mc-role-card--doctor {
+    background-color: #161829;
+    min-height: 255px;
+}
+
+.mc-role-card-inner {
+    display: flex;
+    align-items: center;
+    gap: 1.35rem;
+    transform: translateX(3rem);
+}
+
+.mc-role-ring {
+    position: relative;
+    z-index: 5;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid;
+    background-color: var(--mc-bg);
+    flex-shrink: 0;
+    transform: translateY(-0.55rem);
+}
+
+.mc-role-ring--navy {
+    border-color: var(--mc-navy);
+}
+
+.mc-role-ring--pink {
+    border-color: var(--mc-pink);
+    background-color: #161829;
+}
+
+.mc-role-card-eyebrow {
+    font-size: 0.7rem;
+    letter-spacing: 0.22em;
+    font-weight: 600;
+    color: rgba(32, 35, 63, 0.72);
+    margin-bottom: 0.45rem;
+}
+
+.mc-role-card-eyebrow--light {
+    color: rgba(255, 255, 255, 0.56);
+}
+
+.mc-role-card-title {
+    font-family: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
+    font-size: clamp(2.6rem, 3.8vw, 3.6rem);
+    font-style: italic;
+    font-weight: 500;
+    line-height: 1.04;
+    color: var(--mc-navy);
+    margin: 0 0 0.55rem;
+}
+
+.mc-role-card-title--light {
+    color: #FFFFFF;
+}
+
+.mc-role-card-desc {
+    font-size: 0.9rem;
+    color: rgba(32, 35, 63, 0.78);
+    margin: 0 0 1.15rem;
+}
+
+.mc-role-card-desc--light {
+    color: rgba(255, 255, 255, 0.72);
+}
+
+.mc-role-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.7rem 1.6rem;
+    border-radius: 999px;
+    font-size: 0.86rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.mc-role-btn--patient {
+    background-color: #20233f;
+    color: #FFFFFF;
+}
+
+    .mc-role-btn--patient:hover {
+        background-color: var(--mc-pink);
+        color: #FFFFFF;
+    }
+
+.mc-role-btn--doctor {
+    background-color: #f4dce6;
+    color: var(--mc-navy);
+}
+
+    .mc-role-btn--doctor:hover {
+        background-color: var(--mc-pink);
+        color: #FFFFFF;
+    }
+
+/* === Responsive Breakpoints === */
+@media (max-width: 1100px) {
+    .mc-auth-grid {
+        grid-template-columns: minmax(210px, 0.75fr) minmax(0, 1.25fr);
+        gap: 2rem;
+    }
+
+    .mc-role-path-label {
+        margin-right: 4vw;
+    }
+
+    .mc-role-card-inner {
+        transform: translateX(1.5rem);
+    }
+}
+
+@media (max-width: 900px) {
+    .mc-role-top {
+        padding: 1.5rem 1.25rem 0;
+        align-items: center;
+    }
+
+    .mc-role-hero-wrap {
+        padding: 1.5rem 1.25rem 1rem;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1.25rem;
+    }
+
+    .mc-role-path-label {
+        margin-right: 0;
+        margin-top: 0;
+    }
+
+    .mc-role-connectors {
+        display: none;
+    }
+
+    .mc-role-cards {
+        grid-template-columns: 1fr;
+        align-items: stretch;
+        margin-top: 1rem;
+    }
+
+    .mc-role-card {
+        padding: 1.75rem 1.25rem;
+        justify-content: flex-start;
+        min-height: auto;
+    }
+
+    .mc-role-card-inner {
+        transform: none;
+    }
+
+    .mc-login-screen {
+        padding-right: 0;
+        overflow: visible;
+    }
+
+    .mc-login-main {
+        padding: 1.5rem 1.25rem 4rem;
+        gap: 1.5rem;
+    }
+
+    .mc-login-grid {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+        min-height: auto;
+    }
+
+    .mc-login-panel {
+        justify-self: stretch;
+        margin-top: 0.5rem;
+    }
+
+    .mc-auth-screen {
+        padding-right: 0;
+    }
+
+    .mc-auth-main {
+        padding: 1.5rem 1.25rem 3rem;
+    }
+
+    .mc-auth-grid {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+    }
+
+    .mc-auth-title br {
+        display: none;
+    }
+
+    .mc-auth-line-center {
+        display: inline;
+        margin-left: 0;
+    }
+
+    .mc-auth-fields-grid {
+        grid-template-columns: 1fr;
+    }
+}
+/* Password field: show/hide button and strength bar */
+.pb-pw {
+    position: relative;
+}
+
+    .pb-pw input {
+        width: 100%;
+        box-sizing: border-box;
+        padding-right: 40px;
+    }
+
+.pb-pw-toggle {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    transform: translateY(-50%);
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #6f6d8a;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+    .pb-pw-toggle:hover {
+        background: #fbe9f0;
+        color: var(--mc-pink, #D96C98);
+    }
+
+    .pb-pw-toggle:focus-visible {
+        outline: 2px solid var(--mc-pink, #D96C98);
+        outline-offset: 1px;
+    }
+
+    .pb-pw-toggle[aria-pressed="true"] {
+        color: var(--mc-pink, #D96C98);
+    }
+
+    .pb-pw-toggle svg {
+        width: 20px;
+        height: 20px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+.pb-strength {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: -2px;
+}
+
+    .pb-strength[data-level="0"] {
+        display: none;
+    }
+
+.pb-strength-bars {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+}
+
+    .pb-strength-bars span {
+        height: 6px;
+        border-radius: 99px;
+        background: #e8e6f0;
+        transition: background .2s;
+    }
+
+.pb-strength[data-level="1"] .pb-strength-bars span.on {
+    background: #c0334d;
+}
+
+.pb-strength[data-level="2"] .pb-strength-bars span.on {
+    background: #e0a21b;
+}
+
+.pb-strength[data-level="3"] .pb-strength-bars span.on {
+    background: #0f8a5f;
+}
+
+.pb-strength-text {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    font-size: 12.5px;
+}
+
+    .pb-strength-text b {
+        font-weight: 700;
+    }
+
+    .pb-strength-text em {
+        font-style: normal;
+        color: #6f6d8a;
+    }
+
+.pb-strength[data-level="1"] b {
+    color: #c0334d;
+}
+
+.pb-strength[data-level="2"] b {
+    color: #a86a0a;
+}
+
+.pb-strength[data-level="3"] b {
+    color: #0f8a5f;
+}

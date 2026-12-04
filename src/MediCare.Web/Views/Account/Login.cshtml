@@ -1,39 +1,85 @@
 @model MediCare.Web.ViewModels.LoginViewModel
 @{
     ViewData["Title"] = "Login";
+    // ?role=doctor opens the navy doctor look. Anything else opens the pink patient look.
+    var isDoctor = string.Equals(Context.Request.Query["role"].ToString(), "doctor", StringComparison.OrdinalIgnoreCase);
+    var role = isDoctor ? "doctor" : "patient";
 }
 
-<h1>Login</h1>
+<div class="pt-screen pt-@role">
+    <section class="pt-hero">
+        <div class="pt-top">
+            <span class="pt-brand"><i></i>MediCare</span>
+            <a class="pt-back" asp-controller="Home" asp-action="Index">&larr; BACK TO ROLES</a>
+        </div>
 
-@if (Model.SessionExpired)
-{
-    <div class="mc-alert mc-alert--warning">Your session has ended. Please log in again.</div>
-}
+        <div class="pt-eyebrow">@(isDoctor ? "DOCTOR PORTAL" : "PATIENT PORTAL")</div>
+        <h1 class="pt-title">@(isDoctor ? "Doctor sign in." : "Welcome back.")</h1>
+        <p class="pt-lead">
+            @(isDoctor ? "Manage your schedule, patient visits and clinic hours." : "Your appointments, doctors and records, all in one calm place.")
+        </p>
+        <ul class="pt-points">
+            @if (isDoctor)
+            {
+                <li>Weekly schedule</li>
+                <li>Patient visits</li>
+                <li>Time off in one tap</li>
+            }
+            else
+            {
+                <li>Book in three steps</li>
+                <li>Live reminders</li>
+                <li>Your visit history</li>
+            }
+        </ul>
+    </section>
 
-<form class="mc-form" asp-action="Login" method="post">
-    <input type="hidden" asp-for="ReturnUrl" />
-    <div class="mc-alert mc-alert--error" asp-validation-summary="ModelOnly"></div>
+    <section class="pt-main">
+        <div class="pt-card">
+            <h2>Sign in to your account</h2>
 
-    <div class="mc-field">
-        <label asp-for="Email"></label>
-        <input asp-for="Email" autocomplete="username" />
-        <span class="mc-field-error" asp-validation-for="Email"></span>
-    </div>
+            @if (Model.SessionExpired)
+            {
+                <div class="mc-alert mc-alert--warning">Your session has ended. Please log in again.</div>
+            }
 
-    <div class="mc-field">
-        <label asp-for="Password"></label>
-        <input asp-for="Password" autocomplete="current-password" />
-        <span class="mc-field-error" asp-validation-for="Password"></span>
-    </div>
+            <form asp-action="Login" asp-route-role="@role" method="post">
+                <input type="hidden" asp-for="ReturnUrl" />
+                <div class="mc-alert mc-alert--error" asp-validation-summary="ModelOnly"></div>
 
-    <button type="submit" class="mc-btn">Login</button>
-</form>
+                <div class="pt-grid">
+                    <div class="pt-field pt-full">
+                        <label asp-for="Email"></label>
+                        <input asp-for="Email" autocomplete="username" placeholder="name@email.com" />
+                        <span class="mc-field-error" asp-validation-for="Email"></span>
+                    </div>
 
-<p>
-    <a asp-action="RegisterPatient">Register as a patient</a> |
-    <a asp-action="RegisterDoctor">Register as a doctor</a>
-</p>
+                    <div class="pt-field pt-full">
+                        <label asp-for="Password"></label>
+                        <input asp-for="Password" autocomplete="current-password" placeholder="Your password" />
+                        <span class="mc-field-error" asp-validation-for="Password"></span>
+                    </div>
+                </div>
+
+                <div class="pt-actions">
+                    <button type="submit" class="pt-btn">Sign in &rarr;</button>
+                    <span class="pt-switch">
+                        @if (isDoctor)
+                        {
+                            <text>New doctor? <a asp-action="RegisterDoctor">Apply for an account</a></text>
+                        }
+                        else
+                        {
+                            <text>New here? <a asp-action="RegisterPatient">Create a patient account</a></text>
+                        }
+                    </span>
+                </div>
+            </form>
+        </div>
+    </section>
+</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/password-tools.js" asp-append-version="true"></script>
 }

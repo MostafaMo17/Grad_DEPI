@@ -1,4 +1,6 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using MediCare.Web.ViewModels;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
+using System.ComponentModel.DataAnnotations;
 
 namespace MediCare.Web.Models;
 
@@ -36,6 +38,10 @@ public class EditScheduleViewModel
     public int SlotLengthMinutes { get; set; } = 30;
 
     public List<DayToggleViewModel> Days { get; set; } = new();
+
+    // The Time Off section. It is loaded from the API
+    [BindNever]
+    public TimeOffViewModel TimeOff { get; set; } = new();
 }
 
 public class DayToggleViewModel

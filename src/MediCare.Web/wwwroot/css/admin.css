@@ -783,3 +783,50 @@ body.ad-body {
         min-width: 0;
     }
 }
+
+.rp-grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.rp-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.rp-stat {
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+    .rp-stat span {
+        color: var(--ad-muted);
+        font-size: 13px;
+    }
+
+    .rp-stat strong {
+        font-size: 28px;
+        color: var(--ad-navy);
+    }
+
+.rp-chart {
+    padding: 18px 20px;
+}
+
+    .rp-chart h2 {
+        font-size: 16px;
+        margin: 0 0 12px;
+        color: var(--ad-navy);
+    }
+
+@media (max-width: 900px) {
+    .rp-grid-4, .rp-grid-2 {
+        grid-template-columns: 1fr;
+    }
+}

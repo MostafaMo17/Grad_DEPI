@@ -1,0 +1,552 @@
+﻿/* MediCare: separate patient (soft pink) and doctor (navy) looks for login and register.
+   Used by Views/Account/Login, RegisterPatient and RegisterDoctor. Includes the password eye + strength bar styles. */
+
+body:has(.pt-screen) header,
+body:has(.pt-screen) nav,
+body:has(.pt-screen) footer {
+    display: none;
+}
+
+body:has(.pt-screen) .mc-main.container {
+    max-width: 100%;
+    padding: 0;
+    margin: 0;
+}
+
+body:has(.pt-screen) {
+    background: #fff;
+}
+
+.pt-screen {
+    --pt-navy: #20233F;
+    --pt-pink: #D96C98;
+    --pt-muted: #6f6d8a;
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 46% 1fr;
+    font-family: var(--mc-font, 'Plus Jakarta Sans', system-ui, sans-serif);
+    color: var(--pt-navy);
+}
+
+    .pt-screen *, .pt-screen *::before, .pt-screen *::after {
+        box-sizing: border-box;
+    }
+
+/* hero (left) */
+.pt-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 56px 64px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+    .pt-hero > * {
+        position: relative;
+        z-index: 1;
+    }
+
+.pt-top {
+    position: absolute;
+    top: 36px;
+    left: 64px;
+    right: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 2;
+}
+
+.pt-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    letter-spacing: .02em;
+}
+
+    .pt-brand i {
+        width: 28px;
+        height: 28px;
+        border-radius: 9px;
+        background: var(--pt-pink);
+        display: inline-block;
+    }
+
+.pt-back {
+    font-size: .74rem;
+    letter-spacing: .14em;
+    font-weight: 700;
+    text-decoration: none;
+    color: inherit;
+    opacity: .8;
+}
+
+    .pt-back:hover {
+        opacity: 1;
+        text-decoration: underline;
+    }
+
+.pt-eyebrow {
+    font-size: .75rem;
+    letter-spacing: .2em;
+    font-weight: 700;
+}
+
+.pt-title {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: clamp(3.2rem, 5.4vw, 4.4rem);
+    line-height: 1;
+    font-weight: 600;
+    margin: .9rem 0 1.1rem;
+}
+
+.pt-lead {
+    font-size: 1rem;
+    line-height: 1.6;
+    max-width: 380px;
+    margin: 0;
+}
+
+.pt-points {
+    list-style: none;
+    padding: 0;
+    margin: 1.9rem 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+}
+
+    .pt-points li {
+        display: flex;
+        align-items: center;
+        gap: .75rem;
+        font-size: .92rem;
+        font-weight: 600;
+    }
+
+        .pt-points li::before {
+            content: "";
+            width: 8px;
+            height: 8px;
+            flex: none;
+        }
+
+/* form side (right) */
+.pt-main {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+}
+
+.pt-card {
+    width: 100%;
+    max-width: 560px;
+    padding: 40px 44px;
+}
+
+    .pt-card h2 {
+        font-family: 'Cormorant Garamond', Georgia, serif;
+        font-size: 2.4rem;
+        font-weight: 600;
+        margin: 0 0 .4rem;
+    }
+
+.pt-sub {
+    font-size: .9rem;
+    color: var(--pt-muted);
+    margin: 0 0 1.4rem;
+    line-height: 1.5;
+}
+
+.pt-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px 22px;
+    margin-top: 1.4rem;
+}
+
+.pt-sub + .pt-grid, .pt-sub ~ form .pt-grid {
+    margin-top: 0;
+}
+
+.pt-full {
+    grid-column: 1 / -1;
+}
+
+.pt-field {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+    .pt-field label {
+        font-size: .72rem;
+        letter-spacing: .14em;
+        text-transform: uppercase;
+        font-weight: 700;
+        margin-bottom: 7px;
+        opacity: .75;
+    }
+
+    .pt-field input, .pt-field select {
+        width: 100%;
+        height: 46px;
+        padding: 0 14px;
+        font: inherit;
+        font-size: .92rem;
+        color: var(--pt-navy);
+        background: #fff;
+        outline: none;
+        transition: border-color .15s, box-shadow .15s;
+    }
+
+        .pt-field input::placeholder {
+            color: #9a98b0;
+        }
+
+        .pt-field input.input-validation-error, .pt-field select.input-validation-error {
+            border-color: #c0334d !important;
+        }
+
+    .pt-field .mc-field-error, .pt-field .field-validation-error {
+        font-size: .78rem;
+        color: #c0334d;
+        margin-top: 5px;
+        display: block;
+    }
+
+    .pt-field .mc-field-hint {
+        font-size: .74rem;
+        color: var(--pt-muted);
+        margin-top: 6px;
+        line-height: 1.35;
+    }
+
+.pt-card .mc-alert:empty {
+    display: none;
+}
+
+.pt-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px 20px;
+    margin-top: 26px;
+}
+
+.pt-btn {
+    height: 50px;
+    padding: 0 34px;
+    font: inherit;
+    font-weight: 700;
+    font-size: .95rem;
+    color: #fff;
+    border: 0;
+    cursor: pointer;
+}
+
+.pt-switch {
+    font-size: .88rem;
+    color: var(--pt-muted);
+}
+
+.pt-screen .pt-switch a {
+    font-weight: 700;
+    color: var(--pt-navy);
+    text-decoration: underline;
+}
+
+.pt-note {
+    margin: 1.4rem 0 0;
+    font-size: .7rem;
+    letter-spacing: .12em;
+    color: var(--pt-muted);
+    text-transform: uppercase;
+}
+
+/* patient: soft pink */
+.pt-patient {
+    background: #FFF7F9;
+}
+
+    .pt-patient .pt-hero {
+        background: linear-gradient(160deg, #FBE3EC, #F6CADB 70%);
+    }
+
+        .pt-patient .pt-hero::before {
+            content: "";
+            position: absolute;
+            width: 420px;
+            height: 420px;
+            border-radius: 50%;
+            background: rgba(255,255,255,.45);
+            right: -150px;
+            bottom: -140px;
+        }
+
+        .pt-patient .pt-hero::after {
+            content: "";
+            position: absolute;
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            border: 2px solid var(--pt-pink);
+            right: 90px;
+            top: 90px;
+            opacity: .5;
+        }
+
+    .pt-patient .pt-eyebrow {
+        color: #B94777;
+    }
+
+    .pt-patient .pt-points li::before {
+        background: var(--pt-pink);
+        border-radius: 50%;
+    }
+
+    .pt-patient .pt-card {
+        background: #fff;
+        border-radius: 28px;
+        box-shadow: 0 24px 60px rgba(217,108,152,.18);
+    }
+
+    .pt-patient .pt-field input, .pt-patient .pt-field select {
+        border: 1.5px solid #F0D3DE;
+        border-radius: 14px;
+        background: #FFFDFE;
+    }
+
+        .pt-patient .pt-field input:focus, .pt-patient .pt-field select:focus {
+            border-color: var(--pt-pink);
+            box-shadow: 0 0 0 3px rgba(217,108,152,.18);
+        }
+
+    .pt-patient .pt-btn {
+        background: var(--pt-pink);
+        border-radius: 999px;
+        box-shadow: 0 10px 24px rgba(217,108,152,.4);
+    }
+
+        .pt-patient .pt-btn:hover {
+            background: #c95d89;
+        }
+
+/* doctor: navy, clinical */
+.pt-doctor {
+    background: #FAF8F7;
+}
+
+    .pt-doctor .pt-hero {
+        background: var(--pt-navy);
+        color: #fff;
+    }
+
+        .pt-doctor .pt-hero::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px);
+            background-size: 44px 44px;
+        }
+
+        .pt-doctor .pt-hero::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 6px;
+            background: var(--pt-pink);
+        }
+
+    .pt-doctor .pt-eyebrow {
+        color: var(--pt-pink);
+    }
+
+    .pt-doctor .pt-lead {
+        color: #c9cbe0;
+    }
+
+    .pt-doctor .pt-points li::before {
+        background: var(--pt-pink);
+        border-radius: 2px;
+    }
+
+    .pt-doctor .pt-card {
+        background: #fff;
+        border-top: 5px solid var(--pt-navy);
+        border-radius: 6px;
+        box-shadow: 0 18px 50px rgba(32,35,63,.1);
+    }
+
+    .pt-doctor .pt-field input, .pt-doctor .pt-field select {
+        border: 1.5px solid #cfd0de;
+        border-radius: 6px;
+    }
+
+        .pt-doctor .pt-field input:focus, .pt-doctor .pt-field select:focus {
+            border-color: var(--pt-navy);
+            box-shadow: 0 0 0 3px rgba(32,35,63,.12);
+        }
+
+    .pt-doctor .pt-btn {
+        background: var(--pt-navy);
+        border-radius: 6px;
+    }
+
+        .pt-doctor .pt-btn:hover {
+            background: #2b2f55;
+        }
+
+/* password eye + strength bar (added by password-tools.js) */
+.pb-pw {
+    position: relative;
+}
+
+    .pb-pw input {
+        width: 100%;
+        padding-right: 44px;
+    }
+
+.pb-pw-toggle {
+    position: absolute;
+    top: 50%;
+    right: 8px;
+    transform: translateY(-50%);
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #6f6d8a;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+    .pb-pw-toggle:hover {
+        background: #fbe9f0;
+        color: #D96C98;
+    }
+
+    .pb-pw-toggle:focus-visible {
+        outline: 2px solid #D96C98;
+        outline-offset: 1px;
+    }
+
+    .pb-pw-toggle[aria-pressed="true"] {
+        color: #D96C98;
+    }
+
+    .pb-pw-toggle svg {
+        width: 20px;
+        height: 20px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+.pb-strength {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+    .pb-strength[data-level="0"] {
+        display: none;
+    }
+
+.pb-strength-bars {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+}
+
+    .pb-strength-bars span {
+        height: 6px;
+        border-radius: 99px;
+        background: #e8e6f0;
+        transition: background .2s;
+    }
+
+.pb-strength[data-level="1"] .pb-strength-bars span.on {
+    background: #c0334d;
+}
+
+.pb-strength[data-level="2"] .pb-strength-bars span.on {
+    background: #e0a21b;
+}
+
+.pb-strength[data-level="3"] .pb-strength-bars span.on {
+    background: #0f8a5f;
+}
+
+.pb-strength-text {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    align-items: baseline;
+    font-size: .78rem;
+}
+
+    .pb-strength-text b {
+        font-weight: 700;
+    }
+
+    .pb-strength-text em {
+        font-style: normal;
+        color: #6f6d8a;
+    }
+
+.pb-strength[data-level="1"] b {
+    color: #c0334d;
+}
+
+.pb-strength[data-level="2"] b {
+    color: #a86a0a;
+}
+
+.pb-strength[data-level="3"] b {
+    color: #0f8a5f;
+}
+
+@media (max-width: 900px) {
+    .pt-screen {
+        grid-template-columns: 1fr;
+    }
+
+    .pt-hero {
+        padding: 96px 28px 36px;
+    }
+
+    .pt-top {
+        left: 28px;
+        right: 28px;
+        top: 24px;
+    }
+
+    .pt-points {
+        display: none;
+    }
+
+    .pt-main {
+        padding: 24px 16px 40px;
+    }
+
+    .pt-card {
+        padding: 28px 22px;
+    }
+
+    .pt-grid {
+        grid-template-columns: 1fr;
+    }
+}
