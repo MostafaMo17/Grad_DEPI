@@ -74,9 +74,9 @@ namespace MediCare.Data.Seeding
 
         private async Task SeedAdminAsync()
         {
-            var email = _configuration["Seed:Admin:Email"];
+            var email = _configuration["Seed:Admin:Email"]?.Trim();
             var password = _configuration["Seed:Admin:Password"];
-            var fullName = _configuration["Seed:Admin:FullName"];
+            var fullName = _configuration["Seed:Admin:FullName"]?.Trim();
 
             if (string.IsNullOrWhiteSpace(email) ||
                 string.IsNullOrWhiteSpace(password) ||
@@ -88,19 +88,37 @@ namespace MediCare.Data.Seeding
                 return;
             }
 
-            var existingAdmins = await _userManager.GetUsersInRoleAsync(RoleNames.Admin);
-            if (existingAdmins.Count > 0)
-            {
-                _logger.LogInformation("An Admin account already exists. Skipping Admin provisioning.");
-                return;
-            }
-
             var existingUser = await _userManager.FindByEmailAsync(email);
             if (existingUser is not null)
             {
-                _logger.LogWarning(
-                    "An account with the configured Admin email already exists and is not an Admin. " +
-                    "It will NOT be promoted. Skipping Admin provisioning.");
+                var existingRoles = await _userManager.GetRolesAsync(existingUser);
+                if (!existingRoles.Contains(RoleNames.Admin))
+                {
+                    _logger.LogWarning(
+                        "An account with the configured Admin email already exists and is not an Admin. " +
+                        "It will NOT be promoted. Skipping Admin provisioning.");
+                    return;
+                }
+
+                bool changed = false;
+                if (!existingUser.EmailConfirmed)
+                {
+                    existingUser.EmailConfirmed = true;
+                    changed = true;
+                }
+
+                if (!existingUser.IsActive)
+                {
+                    existingUser.IsActive = true;
+                    changed = true;
+                }
+
+                if (changed)
+                {
+                    await _userManager.UpdateAsync(existingUser);
+                }
+
+                _logger.LogInformation("Admin account already exists and is ready.");
                 return;
             }
 

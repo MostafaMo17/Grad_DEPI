@@ -1,4 +1,5 @@
-﻿using MediCare.Web.Models.Api;
+﻿using MediCare.Web.Models;
+using MediCare.Web.Models.Api;
 using MediCare.Web.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -18,6 +19,7 @@ public class PatientsController : Controller
     }
 
     [HttpGet]
+    [Authorize(Roles = AppRoles.Patient)]
     public async Task<IActionResult> Profile()
     {
         try
@@ -45,6 +47,7 @@ public class PatientsController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = AppRoles.Patient)]
     public async Task<IActionResult> Profile(UpdatePatientProfileRequestDto model)
     {
         if (!ModelState.IsValid)
