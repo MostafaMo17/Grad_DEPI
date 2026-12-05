@@ -50,6 +50,7 @@ namespace MediCare.Data.Repositories
                     Email = d.User.Email ?? string.Empty,
                     Specialization = d.Specialization.Name,
                     LicenseNumber = d.LicenseNumber,
+                    YearsOfExperience = d.YearsOfExperience,
                     ConsultationFee = d.ConsultationFee,
                     Location = d.Location,
                     ApprovalStatus = d.ApprovalStatus
@@ -77,6 +78,7 @@ namespace MediCare.Data.Repositories
                     Email = d.User.Email ?? string.Empty,
                     Specialization = d.Specialization.Name,
                     LicenseNumber = d.LicenseNumber,
+                    YearsOfExperience = d.YearsOfExperience,
                     ConsultationFee = d.ConsultationFee,
                     Location = d.Location,
                     ApprovalStatus = d.ApprovalStatus

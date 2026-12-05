@@ -44,6 +44,7 @@
                     <th scope="col">Doctor</th>
                     <th scope="col">Specialization</th>
                     <th scope="col">License</th>
+                    <th scope="col">Experience</th>
                     <th scope="col">Fee</th>
                     <th scope="col">Status</th>
                     <th scope="col" class="ad-right">Actions</th>
@@ -53,7 +54,7 @@
                 @if (Model.Result.Items.Count == 0)
                 {
                     <tr>
-                        <td colspan="6">
+                        <td colspan="7">
                             <div class="ad-empty">
                                 <div class="ad-empty-icon"><svg viewBox="0 0 24 24"><path d="M4 21v-1a6 6 0 0 1 6-6h1" /><circle cx="10" cy="7" r="4" /><path d="M17 15v6M14 18h6" /></svg></div>
                                 <strong>No doctors in this list</strong>
@@ -76,6 +77,7 @@
                         </td>
                         <td><span class="ad-chip">@doctor.Specialization</span></td>
                         <td><span class="ad-mono">@doctor.LicenseNumber</span></td>
+                        <td>@(doctor.YearsOfExperience is int years ? (years == 1 ? "1 year" : years + " years") : "Not provided")</td>
                         <td class="ad-num">@doctor.ConsultationFee.ToString("0.##")</td>
                         <td>
                             <span class="ad-pill @(doctor.ApprovalStatus == "Approved" ? "ad-pill-approved" : doctor.ApprovalStatus == "Rejected" ? "ad-pill-rejected" : "ad-pill-pending")">@doctor.ApprovalStatus</span>
