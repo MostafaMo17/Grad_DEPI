@@ -1,38 +1,392 @@
 ﻿@using System.Security.Claims
+@using System.Globalization
+@using System.Text.Json
+@model DashboardViewModel
 @{
     ViewData["Title"] = "Dashboard";
+
     string role = User.FindFirst(ClaimTypes.Role)?.Value ?? string.Empty;
-    if (role == AppRoles.Admin)
+    bool isAdmin = role == AppRoles.Admin;
+
+    if (isAdmin)
     {
-        Layout = "_AdminLayout";
+        Layout = "_AdminShellLayout";
+        ViewData["PendingDoctorCount"] = Model.PendingDoctorCount;
+    }
+
+    string fullName = User.Identity?.Name ?? "Admin";
+    string firstName = fullName.Contains(' ') ? fullName.Split(' ')[0] : fullName;
+    string initial = string.IsNullOrWhiteSpace(fullName) ? "A" : fullName.Trim().Substring(0, 1).ToUpperInvariant();
+
+    string[] avatarTints =
+    {
+        "linear-gradient(160deg,#8f9ac0,#5b6591)",
+        "linear-gradient(160deg,#b9497a,#822e53)",
+        "linear-gradient(160deg,#4f8f76,#2f6d58)",
+        "linear-gradient(160deg,#c58f4e,#9a6a2a)"
+    };
+
+    int specMax = Model.DoctorsPerSpecialization.Count > 0
+        ? Model.DoctorsPerSpecialization.Max(p => p.Count)
+        : 0;
+
+    string dailyLabels = JsonSerializer.Serialize(Model.Daily.Select(p => p.Label));
+    string dailyCounts = JsonSerializer.Serialize(Model.Daily.Select(p => p.Count));
+    string statusLabels = JsonSerializer.Serialize(Model.ByStatus.Select(p => p.Label));
+    string statusCounts = JsonSerializer.Serialize(Model.ByStatus.Select(p => p.Count));
+
+    string Initials(string value)
+    {
+        string[] words = (value ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (words.Length == 0)
+        {
+            return "DR";
+        }
+
+        string first = words[0].Substring(0, 1).ToUpperInvariant();
+        string second = words.Length > 1 ? words[1].Substring(0, 1).ToUpperInvariant() : string.Empty;
+        return first + second;
+    }
+
+    string PillClass(string status)
+    {
+        if (status == AppointmentStatuses.Pending)
+        {
+            return "dsh-pill pending";
+        }
+
+        if (status == AppointmentStatuses.Completed)
+        {
+            return "dsh-pill done";
+        }
+
+        if (status == AppointmentStatuses.Cancelled || status == AppointmentStatuses.Rejected || status == AppointmentStatuses.NoShow)
+        {
+            return "dsh-pill cancel";
+        }
+
+        return "dsh-pill";
     }
 }
 
-@if (role == AppRoles.Admin)
+@if (isAdmin)
 {
-    <div class="ad-header">
+    <div class="dsh-top" data-reveal>
         <div>
-            <h1 class="ad-title">Welcome, @User.Identity?.Name</h1>
-            <p class="ad-subtitle">Manage doctors, patients and specializations.</p>
+            <div class="dsh-crumb">Admin console / Dashboard</div>
+            <h1 class="dsh-hello">Welcome back, <em>@firstName</em></h1>
+            <div class="dsh-date">
+                @DateTime.Now.ToString("dddd, d MMMM yyyy", CultureInfo.InvariantCulture)
+                <span class="dsh-live"><span class="dsh-dot"></span> Live from the clinic</span>
+            </div>
+        </div>
+        <div class="dsh-top-r">
+            <form class="dsh-search" asp-controller="Admin" asp-action="Doctors" method="get" role="search">
+                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+                <input type="search" name="search" placeholder="Search doctors…" aria-label="Search doctors" />
+                <kbd>⌘K</kbd>
+            </form>
+            <div class="dsh-seg">
+                <a asp-action="Dashboard" asp-route-days="7" class="@(Model.Days == 7 ? "is-on" : "")">7d</a>
+                <a asp-action="Dashboard" asp-route-days="30" class="@(Model.Days == 30 ? "is-on" : "")">30d</a>
+                <a asp-action="Dashboard" asp-route-days="90" class="@(Model.Days == 90 ? "is-on" : "")">90d</a>
+            </div>
+            <a class="dsh-icon-btn" asp-controller="Notifications" asp-action="Index" aria-label="Notifications">
+                <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.7 21a2 2 0 0 1-3.4 0" /></svg>
+            </a>
+            <div class="dsh-me">@initial</div>
         </div>
     </div>
 
-    <div class="ad-grid">
-        <a class="ad-card ad-tile" asp-controller="Admin" asp-action="Doctors">
-            <div class="ad-tile-icon"><svg viewBox="0 0 24 24"><path d="M4 21v-1a6 6 0 0 1 6-6h1" /><circle cx="10" cy="7" r="4" /><path d="M17 15v6M14 18h6" /></svg></div>
-            <h2>Doctors</h2>
-            <p>Review new registrations, approve or reject accounts.</p>
-        </a>
-        <a class="ad-card ad-tile" asp-controller="Admin" asp-action="Patients">
-            <div class="ad-tile-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2" /><circle cx="10" cy="7" r="4" /><path d="M21 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /></svg></div>
-            <h2>Patients</h2>
-            <p>See everyone who registered and how often they book.</p>
-        </a>
-        <a class="ad-card ad-tile" asp-controller="Admin" asp-action="Specializations">
-            <div class="ad-tile-icon"><svg viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z" /><circle cx="7.5" cy="7.5" r="1.2" /></svg></div>
-            <h2>Specializations</h2>
-            <p>Add and review the specializations doctors pick from.</p>
-        </a>
+    @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+    {
+        <div class="dsh-alert" role="alert">
+            <svg viewBox="0 0 24 24" width="17" height="17" style="flex:none;margin-top:1px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><circle cx="12" cy="12" r="9" /><path d="M12 8v.01M11 12h1v5h1" /></svg>
+            <span>@Model.ErrorMessage</span>
+        </div>
+    }
+
+    <section class="dsh-stats">
+        <article class="dsh-card dsh-stat" data-reveal>
+            <div class="dsh-stat-top">
+                <span class="dsh-stat-label">Doctors</span>
+                <span class="dsh-stat-ico">
+                    <svg viewBox="0 0 24 24"><path d="M4 21v-1a6 6 0 0 1 6-6h1" /><circle cx="10" cy="7" r="4" /><path d="M17 15v6M14 18h6" /></svg>
+                </span>
+            </div>
+            <div class="dsh-stat-num dsh-count" data-count="@Model.Summary.TotalDoctors">0</div>
+            <div class="dsh-stat-foot">in @Model.DoctorsPerSpecialization.Count specializations</div>
+        </article>
+
+        <article class="dsh-card dsh-stat" data-reveal>
+            <div class="dsh-stat-top">
+                <span class="dsh-stat-label">Patients</span>
+                <span class="dsh-stat-ico g">
+                    <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2" /><circle cx="10" cy="7" r="4" /><path d="M21 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /></svg>
+                </span>
+            </div>
+            <div class="dsh-stat-num dsh-count" data-count="@Model.Summary.TotalPatients">0</div>
+            <div class="dsh-stat-foot">registered patients</div>
+        </article>
+
+        <article class="dsh-card dsh-stat" data-reveal>
+            <div class="dsh-stat-top">
+                <span class="dsh-stat-label">All appointments</span>
+                <span class="dsh-stat-ico b">
+                    <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M8 3v4M16 3v4M3 11h18" /></svg>
+                </span>
+            </div>
+            <div class="dsh-stat-num dsh-count" data-count="@Model.Summary.TotalAppointments">0</div>
+            <div class="dsh-stat-foot">every request ever booked</div>
+        </article>
+
+        <article class="dsh-card dsh-stat" data-reveal>
+            <div class="dsh-stat-top">
+                <span class="dsh-stat-label">Today</span>
+                <span class="dsh-stat-ico a">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+                </span>
+            </div>
+            <div class="dsh-stat-num dsh-count" data-count="@Model.Summary.TodayAppointments">0</div>
+            <div class="dsh-stat-foot">on today's list</div>
+        </article>
+    </section>
+
+    <section class="dsh-row dsh-row-charts">
+        <article class="dsh-card" data-reveal>
+            <div class="dsh-card-h">
+                <div>
+                    <h2>Appointments per day</h2>
+                    <p>Bookings created and visits held, day by day</p>
+                </div>
+                <a class="dsh-link" asp-controller="Reports" asp-action="Index" asp-route-days="@Model.Days">
+                    Full report
+                    <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                </a>
+            </div>
+            <div class="dsh-legend">
+                <span><i></i>Appointments</span>
+                <span class="dsh-chart-meta"><span class="dsh-total">Booked in period <b id="dshChartTotal">0</b></span></span>
+            </div>
+            <div class="dsh-chart-wrap">
+                <svg class="dsh-chart" id="dshChart" viewBox="0 0 720 236" preserveAspectRatio="none" role="img" aria-label="Appointments per day">
+                    <defs>
+                        <linearGradient id="dshGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#9a3963" stop-opacity=".22" />
+                            <stop offset="100%" stop-color="#9a3963" stop-opacity="0" />
+                        </linearGradient>
+                    </defs>
+                    <g id="dshChartGrid"></g>
+                    <path class="dsh-area" id="dshChartArea" d="" />
+                    <path class="dsh-line" id="dshChartLine" d="" />
+                    <g id="dshChartDots"></g>
+                    <g id="dshChartLabels"></g>
+                </svg>
+            </div>
+        </article>
+
+        <article class="dsh-card" data-reveal>
+            <div class="dsh-card-h">
+                <div>
+                    <h2>Appointments by status</h2>
+                    <p>Every appointment ever booked</p>
+                </div>
+            </div>
+            <div class="dsh-donut-wrap">
+                <div class="dsh-donut">
+                    <svg viewBox="0 0 140 140" aria-hidden="true">
+                        <circle cx="70" cy="70" r="54" stroke="#f0eef6" />
+                        <g id="dshDonutSegs"></g>
+                    </svg>
+                    <div class="dsh-donut-center">
+                        <strong class="dsh-count" data-count="@Model.Summary.TotalAppointments">0</strong>
+                        <span>Total</span>
+                    </div>
+                </div>
+                <div class="dsh-keys" id="dshDonutKeys"></div>
+            </div>
+        </article>
+    </section>
+
+    <section class="dsh-row dsh-row-2">
+        <article class="dsh-card" data-reveal>
+            <div class="dsh-card-h">
+                <div>
+                    <h2>Pending doctor approvals</h2>
+                    <p>New registrations waiting for a decision</p>
+                </div>
+                <a class="dsh-link" asp-controller="Admin" asp-action="Doctors">
+                    Review all
+                    <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                </a>
+            </div>
+            <div class="dsh-list">
+                @if (Model.PendingDoctors.Count == 0)
+                {
+                    <div class="dsh-empty">
+                        <strong>Nothing waiting</strong>
+                        No doctor is waiting for approval right now.
+                    </div>
+                }
+                else
+                {
+                    @for (int i = 0; i < Model.PendingDoctors.Count; i++)
+                    {
+                        DoctorListItemDto doctor = Model.PendingDoctors[i];
+                        <div class="dsh-item">
+                            <span class="dsh-avatar" style="background:@avatarTints[i % avatarTints.Length]">@Initials(doctor.FullName)</span>
+                            <div class="dsh-item-main">
+                                <div class="dsh-item-name">@doctor.FullName</div>
+                                <div class="dsh-item-sub">@doctor.Specialization &middot; @doctor.LicenseNumber</div>
+                            </div>
+                            <div class="dsh-item-act">
+                                <form asp-controller="Admin" asp-action="ApproveDoctor" method="post">
+                                    <input type="hidden" name="id" value="@doctor.DoctorId" />
+                                    <button class="dsh-btn primary" type="submit">Approve</button>
+                                </form>
+                                <a class="dsh-btn ghost" asp-controller="Admin" asp-action="Doctors" title="Open the review page to write a reason">Reject</a>
+                            </div>
+                        </div>
+                    }
+                }
+                @if (Model.PendingDoctorCount > Model.PendingDoctors.Count)
+                {
+                    <div class="dsh-note">
+                        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 8v.01M11 12h1v5h1" /></svg>
+                        @(Model.PendingDoctorCount - Model.PendingDoctors.Count) more doctor(s) waiting. A doctor can't log in until you approve.
+                    </div>
+                }
+                else if (Model.PendingDoctors.Count > 0)
+                {
+                    <div class="dsh-note">
+                        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 8v.01M11 12h1v5h1" /></svg>
+                        A doctor can't log in until you approve the account.
+                    </div>
+                }
+            </div>
+        </article>
+
+        <article class="dsh-card" data-reveal>
+            <div class="dsh-card-h">
+                <div>
+                    <h2>Today's clinic</h2>
+                    <p>@Model.Summary.TodayAppointments appointment(s) on the list</p>
+                </div>
+                <a class="dsh-link" asp-controller="Admin" asp-action="Doctors">
+                    Doctors
+                    <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                </a>
+            </div>
+            <div class="dsh-today">
+                @if (Model.TodayAppointments.Count == 0)
+                {
+                    <div class="dsh-empty">
+                        <strong>No appointments today</strong>
+                        Nothing is booked for today yet.
+                    </div>
+                }
+                else
+                {
+                    @foreach (AppointmentDto appointment in Model.TodayAppointments)
+                    {
+                        DateTime cairoStart = CairoTime.FromUtc(appointment.StartDateTimeUtc);
+                        <div class="dsh-slot">
+                            <div class="dsh-time">@cairoStart.ToString("HH:mm", CultureInfo.InvariantCulture)<span>@cairoStart.ToString("tt", CultureInfo.InvariantCulture)</span></div>
+                            <div class="dsh-slot-main">
+                                <div class="dsh-slot-title">@appointment.PatientName</div>
+                                <div class="dsh-slot-sub">@appointment.DoctorName &middot; @appointment.SpecializationName</div>
+                            </div>
+                            <span class="@PillClass(appointment.Status)">@AppointmentDisplay.StatusText(appointment.Status)</span>
+                        </div>
+                    }
+                }
+            </div>
+        </article>
+    </section>
+
+    <section class="dsh-row dsh-row-3">
+        <article class="dsh-card" data-reveal>
+            <div class="dsh-card-h">
+                <div>
+                    <h2>Doctors per specialization</h2>
+                    <p>Where the clinic is covered, and where it isn't</p>
+                </div>
+            </div>
+            <div class="dsh-bars" id="dshBars">
+                @if (Model.DoctorsPerSpecialization.Count == 0)
+                {
+                    <div class="dsh-empty">
+                        <strong>No doctors yet</strong>
+                        Approved doctors show up here by specialization.
+                    </div>
+                }
+                else
+                {
+                    @foreach (ChartPointDto point in Model.DoctorsPerSpecialization)
+                    {
+                        int width = specMax > 0 ? (int)Math.Round(point.Count * 100.0 / specMax) : 0;
+                        <div class="dsh-bar-row">
+                            <span class="dsh-bar-name">@point.Label</span>
+                            <span class="dsh-bar-track"><span class="dsh-bar-fill" data-w="@width"></span></span>
+                            <span class="dsh-bar-val">@point.Count</span>
+                        </div>
+                    }
+                }
+            </div>
+        </article>
+
+        <article class="dsh-card" data-reveal>
+            <div class="dsh-card-h">
+                <div>
+                    <h2>Top doctors</h2>
+                    <p>By completed appointments</p>
+                </div>
+                <a class="dsh-link" asp-controller="Admin" asp-action="Doctors">
+                    All doctors
+                    <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                </a>
+            </div>
+            <div class="dsh-table-wrap">
+                <table class="dsh-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Doctor</th>
+                            <th scope="col">Specialization</th>
+                            <th scope="col" class="right">Completed</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.TopDoctors.Count == 0)
+                        {
+                            <tr><td colspan="3">No completed appointments yet.</td></tr>
+                        }
+                        else
+                        {
+                            @for (int i = 0; i < Model.TopDoctors.Count; i++)
+                            {
+                                TopDoctorDto doctor = Model.TopDoctors[i];
+                                <tr>
+                                    <td>
+                                        <span class="dsh-doc">
+                                            <span class="dsh-avatar" style="background:@avatarTints[i % avatarTints.Length]">@Initials(doctor.DoctorName)</span>
+                                            @doctor.DoctorName
+                                        </span>
+                                    </td>
+                                    <td>@doctor.Specialization</td>
+                                    <td class="right">@doctor.CompletedAppointments</td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </article>
+    </section>
+
+    <div class="dsh-foot">
+        <span>MediCare</span><span class="sep"></span>
+        <span>one API, one database</span><span class="sep"></span>
+        <span>graduation project</span>
     </div>
 }
 else
@@ -54,5 +408,190 @@ else
             <li><a asp-controller="DoctorAppointments" asp-action="Week">Week view</a></li>
             <li><a asp-controller="DoctorSchedule" asp-action="Index">Weekly clinic hours and time off</a></li>
         </ul>
+    }
+}
+
+@section Scripts {
+    @if (isAdmin)
+    {
+        <script>
+            (function () {
+                var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+                /* ---- reveal on load ---- */
+                var reveals = [].slice.call(document.querySelectorAll('[data-reveal]'));
+                reveals.forEach(function (el, i) { el.style.transitionDelay = Math.min(i * 55, 420) + 'ms'; });
+                function showAll() { reveals.forEach(function (el) { el.classList.add('is-in'); }); }
+                if (!reduce && 'IntersectionObserver' in window) {
+                    var io = new IntersectionObserver(function (entries) {
+                        entries.forEach(function (e) {
+                            if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+                        });
+                    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+                    reveals.forEach(function (el) { io.observe(el); });
+                } else { showAll(); }
+                setTimeout(showAll, 2000);
+
+                /* ---- numbers count up ---- */
+                function countUp(el) {
+                    var target = parseFloat(el.getAttribute('data-count')) || 0;
+                    if (reduce) { el.textContent = target; return; }
+                    var start = null, dur = 950;
+                    function step(ts) {
+                        if (!start) start = ts;
+                        var p = Math.min((ts - start) / dur, 1);
+                        el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
+                        if (p < 1) requestAnimationFrame(step);
+                    }
+                    requestAnimationFrame(step);
+                }
+                var counters = [].slice.call(document.querySelectorAll('.dsh-count'));
+                if ('IntersectionObserver' in window) {
+                    var io2 = new IntersectionObserver(function (entries) {
+                        entries.forEach(function (e) {
+                            if (e.isIntersecting) { countUp(e.target); io2.unobserve(e.target); }
+                        });
+                    }, { threshold: 0.4 });
+                    counters.forEach(function (c) { io2.observe(c); });
+                } else { counters.forEach(countUp); }
+
+                /* ---- appointments per day ---- */
+                var labels = @Html.Raw(dailyLabels);
+                var counts = @Html.Raw(dailyCounts);
+                var W = 720, H = 236, PADL = 34, PADB = 26, PADT = 10;
+                var lineEl = document.getElementById('dshChartLine');
+                var areaEl = document.getElementById('dshChartArea');
+                var gridEl = document.getElementById('dshChartGrid');
+                var dotsEl = document.getElementById('dshChartDots');
+                var labelsEl = document.getElementById('dshChartLabels');
+                var totalEl = document.getElementById('dshChartTotal');
+                var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+                function drawChart() {
+                    if (!lineEl || !counts.length) { return; }
+
+                    var raw = Math.max.apply(null, counts);
+                    var cands = [1, 2, 3, 4, 5, 10, 20, 25, 50, 100, 200, 500];
+                    var step = cands[cands.length - 1];
+                    for (var ci = 0; ci < cands.length; ci++) { if (cands[ci] * 4 >= raw) { step = cands[ci]; break; } }
+                    var max = step * 4;
+
+                    var grid = '';
+                    for (var g = 0; g <= 4; g++) {
+                        var y = PADT + (H - PADT - PADB) * (g / 4);
+                        grid += '<line class="dsh-grid-line" x1="' + PADL + '" y1="' + y + '" x2="' + W + '" y2="' + y + '" />';
+                        grid += '<text class="dsh-axis" x="' + (PADL - 10) + '" y="' + (y + 4) + '" text-anchor="end">' + (max - step * g) + '</text>';
+                    }
+                    gridEl.innerHTML = grid;
+
+                    var n = counts.length;
+                    var innerW = W - PADL - 8, innerH = H - PADT - PADB;
+                    var pts = counts.map(function (v, i) {
+                        return [PADL + (n === 1 ? innerW / 2 : innerW * (i / (n - 1))), PADT + innerH * (1 - v / max)];
+                    });
+                    var d = pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' ');
+                    lineEl.setAttribute('d', d);
+                    areaEl.setAttribute('d', d + ' L' + pts[pts.length - 1][0].toFixed(1) + ' ' + (H - PADB) + ' L' + pts[0][0].toFixed(1) + ' ' + (H - PADB) + ' Z');
+
+                    var len = lineEl.getTotalLength();
+                    lineEl.style.transition = 'none';
+                    lineEl.style.strokeDasharray = len;
+                    lineEl.style.strokeDashoffset = reduce ? 0 : len;
+                    void lineEl.getBoundingClientRect();
+                    lineEl.style.transition = 'stroke-dashoffset 1.25s cubic-bezier(.22,.68,0,1)';
+                    lineEl.style.strokeDashoffset = 0;
+
+                    dotsEl.innerHTML = '';
+                    pts.forEach(function (p, i) {
+                        if (n > 14 && i % 3 !== 0 && i !== n - 1) { return; }
+                        var c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                        c.setAttribute('class', 'dsh-pt');
+                        c.setAttribute('cx', p[0].toFixed(1));
+                        c.setAttribute('cy', p[1].toFixed(1));
+                        c.setAttribute('r', 3.4);
+                        c.style.transitionDelay = (reduce ? 0 : 700 + i * 26) + 'ms';
+                        dotsEl.appendChild(c);
+                    });
+                    setTimeout(function () {
+                        [].slice.call(dotsEl.children).forEach(function (c) { c.style.opacity = 1; c.style.transform = 'scale(1)'; });
+                    }, 40);
+
+                    /* a few date labels under the line */
+                    labelsEl.innerHTML = '';
+                    var every = Math.max(1, Math.round(n / 5));
+                    for (var i = 0; i < n; i += every) {
+                        var dayLabel = labels[i] || '';
+                        var parts = dayLabel.split('-');
+                        var text = parts.length === 3 ? parts[2] + ' ' + months[parseInt(parts[1], 10) - 1] : dayLabel;
+                        var t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                        t.setAttribute('class', 'dsh-axis');
+                        t.setAttribute('x', pts[i][0].toFixed(1));
+                        t.setAttribute('y', H - 6);
+                        t.setAttribute('text-anchor', i === 0 ? 'start' : 'middle');
+                        t.textContent = text;
+                        labelsEl.appendChild(t);
+                    }
+
+                    totalEl.textContent = counts.reduce(function (a, b) { return a + b; }, 0);
+                }
+                drawChart();
+
+                /* ---- appointments by status ---- */
+                var statusNames = @Html.Raw(statusLabels);
+                var statusValues = @Html.Raw(statusCounts);
+                var colors = { Completed: '#9a3963', Confirmed: '#1d2240', Pending: '#c58f4e', Cancelled: '#8f9ac0', Rejected: '#c0334d', NoShow: '#c9c6d8' };
+
+                (function drawDonut() {
+                    var segs = document.getElementById('dshDonutSegs');
+                    var keys = document.getElementById('dshDonutKeys');
+                    if (!segs || !statusValues.length) { return; }
+
+                    var total = statusValues.reduce(function (a, b) { return a + b; }, 0);
+                    if (total === 0) { return; }
+
+                    var R = 54, C = 2 * Math.PI * R;
+                    segs.innerHTML = '';
+                    keys.innerHTML = '';
+                    statusValues.forEach(function (value, i) {
+                        var name = statusNames[i];
+                        var color = colors[name] || '#c9c6d8';
+                        var dash = Math.max(C * (value / total) - 4, 0.6);
+
+                        var c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                        c.setAttribute('cx', '70');
+                        c.setAttribute('cy', '70');
+                        c.setAttribute('r', String(R));
+                        c.setAttribute('stroke', color);
+                        c.style.strokeDasharray = '0 999';
+                        c.style.transitionDelay = (reduce ? 0 : 180 + i * 110) + 'ms';
+                        c.dataset.dash = dash + ' ' + (C - dash);
+                        segs.appendChild(c);
+
+                        var row = document.createElement('div');
+                        row.className = 'dsh-key';
+                        row.innerHTML = '<i style="background:' + color + '"></i>' + (name === 'NoShow' ? 'No-show' : name) + '<b>' + value + '</b>';
+                        keys.appendChild(row);
+                    });
+                    setTimeout(function () {
+                        [].slice.call(segs.children).forEach(function (c) { c.style.strokeDasharray = c.dataset.dash; });
+                    }, 60);
+                })();
+
+                /* ---- specialization bars ---- */
+                function growBars() {
+                    [].slice.call(document.querySelectorAll('.dsh-bar-fill')).forEach(function (b, i) {
+                        b.style.transitionDelay = (reduce ? 0 : i * 70) + 'ms';
+                        b.style.width = (reduce ? 0 : b.getAttribute('data-w')) + '%';
+                    });
+                }
+                var bars = document.getElementById('dshBars');
+                if (bars && 'IntersectionObserver' in window) {
+                    var io3 = new IntersectionObserver(function (entries) {
+                        entries.forEach(function (e) { if (e.isIntersecting) { growBars(); io3.disconnect(); } });
+                    }, { threshold: 0.2 });
+                    io3.observe(bars);
+                } else { growBars(); }
+            })();
+        </script>
     }
 }

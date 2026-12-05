@@ -9,7 +9,7 @@
     }
     else if (isAdmin)
     {
-        Layout = "_AdminLayout";
+        Layout = "_AdminShellLayout";
     }
     var records = Model ?? new List<MediCare.Web.Models.Api.MedicalRecordApiDto>();
     int? patientId = ViewBag.PatientId is int id ? id : null;
