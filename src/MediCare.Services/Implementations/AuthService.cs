@@ -20,6 +20,7 @@ namespace MediCare.Services.Implementations
         private readonly ISpecializationRepository _specializationRepository;
         private readonly IUnitOfWork _unitOfWork;
         private readonly ITokenService _tokenService;
+        private readonly IAccountEmailSender _emailSender;
 
         public AuthService(
             UserManager<ApplicationUser> userManager,
@@ -27,7 +28,8 @@ namespace MediCare.Services.Implementations
             IDoctorRepository doctorRepository,
             ISpecializationRepository specializationRepository,
             IUnitOfWork unitOfWork,
-            ITokenService tokenService)
+            ITokenService tokenService,
+            IAccountEmailSender emailSender)
         {
             _userManager = userManager;
             _patientRepository = patientRepository;
@@ -35,6 +37,7 @@ namespace MediCare.Services.Implementations
             _specializationRepository = specializationRepository;
             _unitOfWork = unitOfWork;
             _tokenService = tokenService;
+            _emailSender = emailSender;
         }
 
         //  Register 
@@ -138,6 +141,55 @@ namespace MediCare.Services.Implementations
             }
 
             return await CreateLoginResponseAsync(user, roles[0]);
+        }
+
+        //  Forgot / reset password
+
+        public async Task ForgotPasswordAsync(ForgotPasswordDto dto)
+        {
+            ApplicationUser? user = await _userManager.FindByEmailAsync(dto.Email.Trim());
+
+            if (user == null || !user.IsActive || string.IsNullOrEmpty(user.Email))
+            {
+                return;
+            }
+
+            string token = await _userManager.GeneratePasswordResetTokenAsync(user);
+
+            // If the provider fails, the sender logs it (without the token) and we still answer the same way
+            await _emailSender.SendPasswordResetEmailAsync(user.Email, user.FullName, token);
+        }
+
+        public async Task ResetPasswordAsync(ResetPasswordDto dto)
+        {
+            const string invalidTokenMessage =
+                "The reset link is not valid or has expired. Please request a new one.";
+
+            ApplicationUser? user = await _userManager.FindByEmailAsync(dto.Email.Trim());
+            if (user == null || !user.IsActive)
+            {
+                throw new BadRequestException(invalidTokenMessage);
+            }
+
+            // Identity checks the token first, then the password rules
+            IdentityResult result = await _userManager.ResetPasswordAsync(user, dto.Token, dto.NewPassword);
+            if (!result.Succeeded)
+            {
+                foreach (IdentityError error in result.Errors)
+                {
+                    if (error.Code == "InvalidToken")
+                    {
+                        throw new BadRequestException(invalidTokenMessage);
+                    }
+                }
+
+                // The rest are password rule errors
+                ThrowIfFailed(result);
+            }
+
+            // a lock caused by wrong passwords is removed
+            await _userManager.SetLockoutEndDateAsync(user, null);
+            await _userManager.ResetAccessFailedCountAsync(user);
         }
 
         //  Token check (runs on every request that has a token) 

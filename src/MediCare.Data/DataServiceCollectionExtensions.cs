@@ -15,7 +15,10 @@ namespace MediCare.Data
 
         // Registers the database, Identity, the repositories and the startup seeders
         //Called once from Program
-        public static IServiceCollection AddDataLayer(this IServiceCollection services, string connectionString)
+        public static IServiceCollection AddDataLayer(
+            this IServiceCollection services,
+            string connectionString,
+            Action<IdentityBuilder>? configureIdentity = null)
         {
             if (string.IsNullOrWhiteSpace(connectionString))
             {
@@ -26,7 +29,7 @@ namespace MediCare.Data
             services.AddDbContext<AppDbContext>(options => options.UseSqlServer(connectionString));
 
             // AddIdentityCore (not AddIdentity): the API uses tokens, so cookies are not needed
-            services.AddIdentityCore<ApplicationUser>(options =>
+            IdentityBuilder identityBuilder = services.AddIdentityCore<ApplicationUser>(options =>
             {
                 options.User.RequireUniqueEmail = true;
 
@@ -37,6 +40,8 @@ namespace MediCare.Data
             })
                 .AddRoles<IdentityRole<int>>()
                 .AddEntityFrameworkStores<AppDbContext>();
+
+            configureIdentity?.Invoke(identityBuilder);
 
             services.AddScoped<IUnitOfWork, UnitOfWork>();
             services.AddScoped<IDoctorRepository, DoctorRepository>();

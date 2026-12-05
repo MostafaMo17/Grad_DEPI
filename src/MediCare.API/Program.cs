@@ -14,6 +14,7 @@ using MediCare.Services.Interfaces;
 using MediCare.Services.Security;
 using MediCare.Services.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.IdentityModel.Tokens;
@@ -83,13 +84,25 @@ string connectionString = builder.Configuration.GetConnectionString("DefaultConn
     ?? throw new InvalidOperationException(
         "Connection string 'DefaultConnection' is not configured. Use User Secrets or environment variables.");
 
-builder.Services.AddDataLayer(connectionString);
+builder.Services.AddDataLayer(
+    connectionString,
+    identity => identity.AddDefaultTokenProviders());
+
+// Password reset tokens expire after one hour.
+builder.Services.Configure<DataProtectionTokenProviderOptions>(options =>
+{
+    options.TokenLifespan = TimeSpan.FromHours(1);
+});
 
 #endregion
 
 #region Services & Background Workers
 
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IAccountEmailSender, SmtpEmailSender>();
+
+// Identity uses Data Protection to create the reset token
+builder.Services.AddDataProtection();
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<IRealTimeNotifier, SignalRNotifier>();
@@ -188,6 +201,16 @@ builder.Services.AddRateLimiter(options =>
             _ => new FixedWindowRateLimiterOptions
             {
                 PermitLimit = 10,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0
+            }));
+    // 5 requests per minute per IP for forgot + reset together
+    options.AddPolicy("password-reset", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 5,
                 Window = TimeSpan.FromMinutes(1),
                 QueueLimit = 0
             }));

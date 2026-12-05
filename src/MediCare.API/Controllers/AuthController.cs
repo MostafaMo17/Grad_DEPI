@@ -59,6 +59,33 @@ namespace MediCare.API.Controllers
             return Ok(response);
         }
 
+
+        // POST api/v1/auth/forgotpassword
+        // Always 202, noOne discover registered emails
+        [HttpPost("forgotpassword")]
+        [EnableRateLimiting("password-reset")]
+        [ProducesResponseType(StatusCodes.Status202Accepted)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status429TooManyRequests)]
+        public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordDto dto)
+        {
+            await _authService.ForgotPasswordAsync(dto);
+            return Accepted(new { message = "If an account exists for this email, a reset link has been sent." });
+        }
+
+        // POST api/v1/auth/resetpassword
+        [HttpPost("resetpassword")]
+        [EnableRateLimiting("password-reset")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status429TooManyRequests)]
+        public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordDto dto)
+        {
+            await _authService.ResetPasswordAsync(dto);
+            return Ok(new { message = "Your password has been changed. You can log in now." });
+        }
+
+
         // GET api/v1/auth/me
         // The claims were filled from the database by JwtTokenEvents on this same request
         [HttpGet("me")]

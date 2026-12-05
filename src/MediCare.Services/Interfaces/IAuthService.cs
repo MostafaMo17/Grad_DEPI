@@ -16,5 +16,10 @@ namespace MediCare.Services.Interfaces
         // Called on every request that carries a token
         // Returns the user current data, or null when the token must no longer be accepted
         Task<UserDto?> GetUserForTokenAsync(int userId);
+
+        Task ForgotPasswordAsync(ForgotPasswordDto dto);
+
+        // Throws BadRequestException when the token is invalid or expired or the password is not allowed
+        Task ResetPasswordAsync(ResetPasswordDto dto);
     }
 }
