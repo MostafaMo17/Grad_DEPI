@@ -226,6 +226,7 @@ using (var scope = app.Services.CreateScope())
 {
     await scope.ServiceProvider.GetRequiredService<IdentitySeeder>().SeedAsync();
     await scope.ServiceProvider.GetRequiredService<SpecializationSeeder>().SeedAsync();
+    if (app.Environment.IsDevelopment()) await ActivatorUtilities.CreateInstance<DemoDataSeeder>(scope.ServiceProvider).SeedAsync();
 }
 
 #endregion
