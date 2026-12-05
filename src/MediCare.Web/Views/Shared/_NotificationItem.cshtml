@@ -4,6 +4,13 @@
         ? "true" : "false";
     int page = int.TryParse(ViewContext.HttpContext.Request.Query["page"].ToString(), out int parsedPage) ? parsedPage : 1;
     string type = (Model.Type ?? string.Empty).ToLowerInvariant();
+    string linkLabel = type switch
+    {
+        "doctorapplication" => "Review application",
+        "appointmentconfirmed" or "appointmentrescheduled" or "appointmentreminder" => "View appointment",
+        "prescriptionissued" => "View prescription",
+        _ => "Open"
+    };
     string icon = type switch
     {
         "appointmentconfirmed" or "doctorapproved" => "✓",
@@ -28,7 +35,7 @@
         <span class="mc-notification-message">@Model.Message</span>
         @if (!string.IsNullOrWhiteSpace(Model.Link))
         {
-            <a class="mc-notification-link" href="@Model.Link">Review application</a>
+            <a class="mc-notification-link" href="@Model.Link">@linkLabel</a>
         }
         <time class="mc-notification-time" datetime="@Model.CreatedAtUtc.ToString("o")">@CairoTime.Format(Model.CreatedAtUtc) <span>· Cairo time</span></time>
     </div>

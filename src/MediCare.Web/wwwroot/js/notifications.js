@@ -65,6 +65,21 @@
         return new Date(utcText).toLocaleString("en-GB", { timeZone: "Africa/Cairo" });
     }
 
+    function linkLabel(type) {
+        switch (type) {
+            case "DoctorApplication":
+                return "Review application";
+            case "AppointmentConfirmed":
+            case "AppointmentRescheduled":
+            case "AppointmentReminder":
+                return "View appointment";
+            case "PrescriptionIssued":
+                return "View prescription";
+            default:
+                return "Open";
+        }
+    }
+
     function showToast(notification) {
         if (!toastContainer) {
             return;
@@ -120,6 +135,10 @@
             const currentValue = Number(filterCount?.textContent || 0) + 1;
             if (filterCount) filterCount.textContent = String(currentValue);
             if (filterLabel) filterLabel.textContent = currentValue + (currentValue === 1 ? " notification" : " notifications");
+
+            // The page may have started with zero unread, so the server hid this form.
+            const markAll = document.getElementById("mc-notification-mark-all");
+            if (markAll) markAll.hidden = false;
         }
 
         const item = document.createElement("li");
@@ -172,7 +191,7 @@
             const link = document.createElement("a");
             link.className = "mc-notification-link";
             link.href = notification.link;
-            link.textContent = "Review application";
+            link.textContent = linkLabel(notification.type);
             content.appendChild(link);
         }
 
@@ -212,6 +231,35 @@
         item.append(icon, content, form);
         list.prepend(item);
     }
+
+    // Opening the linked page also clears the unread state. If the request fails,
+    // the user still navigates, and the notification can be marked read later.
+    document.addEventListener("click", function (event) {
+        const link = event.target instanceof Element
+            ? event.target.closest(".mc-notification-link")
+            : null;
+        if (!link) {
+            return;
+        }
+
+        const item = link.closest(".mc-notification");
+        const form = item ? item.querySelector(".mc-notification-form") : null;
+        if (!form) {
+            return; // already read: normal link navigation
+        }
+
+        event.preventDefault();
+        const body = new URLSearchParams(new FormData(form));
+        const navigate = function () {
+            window.location.href = link.href;
+        };
+
+        fetch(form.action, {
+            method: "POST",
+            headers: { "X-Requested-With": "XMLHttpRequest" },
+            body: body
+        }).then(navigate, navigate);
+    });
 
     //  The live connection 
 
