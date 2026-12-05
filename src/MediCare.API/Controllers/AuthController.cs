@@ -23,9 +23,11 @@ namespace MediCare.API.Controllers
 
         // POST api/v1/auth/register/patient
         [HttpPost("register/patient")]
+        [EnableRateLimiting("registration")]
         [ProducesResponseType(typeof(LoginResponseDto), StatusCodes.Status201Created)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status429TooManyRequests)]
         public async Task<IActionResult> RegisterPatient([FromBody] RegisterPatientDto dto)
         {
             LoginResponseDto response = await _authService.RegisterPatientAsync(dto);
@@ -34,9 +36,11 @@ namespace MediCare.API.Controllers
 
         // POST api/v1/auth/register/doctor
         [HttpPost("register/doctor")]
+        [EnableRateLimiting("registration")]
         [ProducesResponseType(typeof(LoginResponseDto), StatusCodes.Status201Created)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status429TooManyRequests)]
         public async Task<IActionResult> RegisterDoctor([FromBody] RegisterDoctorDto dto)
         {
             LoginResponseDto response = await _authService.RegisterDoctorAsync(dto);
