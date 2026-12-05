@@ -1,0 +1,151 @@
+@using System.Globalization
+@inject IMediCareApiClient Api
+@{
+    string current = ViewContext.RouteData.Values["action"]?.ToString() ?? string.Empty;
+    string controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
+    string name = User.Identity?.Name ?? "Patient";
+    string initial = string.IsNullOrWhiteSpace(name) ? "P" : name.Trim().Substring(0, 1).ToUpperInvariant();
+    string pageTitle = ViewData["Title"] as string ?? "Patient console";
+    string today = DateTime.Now.ToString("dddd, d MMMM yyyy", CultureInfo.InvariantCulture);
+
+    // الداشبورد بيرسم شريطه العلوي بنفسه، فالشل بيسيبه له.
+    bool hasOwnTopBar = controller == "Home" && current == "Dashboard";
+
+    // عدد الإشعارات غير المقروءة، عشان الشارة تظهر في كل صفحات المريض.
+    // الداشبورد بيبعته في ViewData لأنه أصلاً جابه؛ باقي الصفحات بتسأل الـ API مرة واحدة هنا.
+    int unread = ViewData["UnreadNotificationCount"] as int? ?? -1;
+    if (unread < 0)
+    {
+        try
+        {
+            unread = await Api.GetUnreadCountAsync();
+        }
+        catch
+        {
+            // لو الـ API واقع الصفحة تفتح عادي، الشارة بس تفضل فاضية.
+            unread = 0;
+        }
+    }
+
+    string Active(string c, string a) => (controller == c && current == a) ? " is-active" : string.Empty;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - MediCare Patient</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/medicare.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/MediCare.Web.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/clinical.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
+</head>
+<body class="dsh-body">
+    <div class="dsh-shell">
+        <aside class="dsh-side">
+            <a class="dsh-brand" asp-controller="Home" asp-action="Dashboard">
+                <span class="dsh-brand-mark"><img src="~/Logo-no-bg.png" alt="" /></span>
+                <span>
+                    <span class="dsh-brand-name">MediCare</span><br />
+                    <span class="dsh-brand-sub">Patient console</span>
+                </span>
+            </a>
+
+            <div class="dsh-nav-label">Overview</div>
+            <nav class="dsh-nav">
+                <a class="@Active("Home", "Dashboard")" asp-controller="Home" asp-action="Dashboard">
+                    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5" /><rect x="14" y="3" width="7" height="5" rx="1.5" /><rect x="14" y="12" width="7" height="9" rx="1.5" /><rect x="3" y="16" width="7" height="5" rx="1.5" /></svg>
+                    Home
+                </a>
+                <a class="@Active("Notifications", "Index")" asp-controller="Notifications" asp-action="Index">
+                    <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.7 21a2 2 0 0 1-3.4 0" /></svg>
+                    Notifications
+                    @if (unread > 0)
+                    {
+                        <span class="dsh-badge">@unread</span>
+                    }
+                </a>
+            </nav>
+
+            <div class="dsh-nav-label">Care</div>
+            <nav class="dsh-nav">
+                <a class="@Active("PatientDoctors", "Index")" asp-controller="PatientDoctors" asp-action="Index">
+                    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+                    Find a doctor
+                </a>
+                <a class="@Active("PatientAppointments", "Index")" asp-controller="PatientAppointments" asp-action="Index">
+                    <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2.5" /><path d="M8 3v4M16 3v4M3 10h18" /></svg>
+                    My appointments
+                </a>
+            </nav>
+
+            <div class="dsh-nav-label">My health</div>
+            <nav class="dsh-nav">
+                <a class="@Active("MedicalRecords", "Index")" asp-controller="MedicalRecords" asp-action="Index">
+                    <svg viewBox="0 0 24 24"><path d="M6 2h9l4 4v16H6z" /><path d="M15 2v5h4M9 12h7M9 16h7" /></svg>
+                    Medical records
+                </a>
+                <a class="@Active("Patients", "Profile")" asp-controller="Patients" asp-action="Profile">
+                    <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
+                    My profile
+                </a>
+            </nav>
+
+            <div class="dsh-side-foot">
+                <div class="dsh-user">
+                    <span class="dsh-avatar">@initial</span>
+                    <div>
+                        <div class="dsh-user-name">@name</div>
+                        <div class="dsh-user-role">Patient</div>
+                    </div>
+                    <form asp-controller="Account" asp-action="Logout" method="post">
+                        <button class="dsh-signout" type="submit" aria-label="Sign out">
+                            <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="M16 17l5-5-5-5M21 12H9" /></svg>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </aside>
+
+        <main class="dsh-main">
+            <div class="dsh-container">
+                @if (!hasOwnTopBar)
+                {
+                    <div class="dsh-top">
+                        <div>
+                            <div class="dsh-crumb">Patient console / @pageTitle</div>
+                            <div class="dsh-date">
+                                @today
+                                <span class="dsh-live"><span class="dsh-dot"></span> Live from the clinic</span>
+                            </div>
+                        </div>
+                        <div class="dsh-top-r">
+                            <form class="dsh-search" asp-controller="PatientDoctors" asp-action="Index" method="get" role="search">
+                                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+                                <input type="search" name="search" placeholder="Search doctors…" aria-label="Search doctors" />
+                                <kbd>⌘K</kbd>
+                            </form>
+                            <a class="dsh-icon-btn" asp-controller="Notifications" asp-action="Index" aria-label="Notifications">
+                                <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.7 21a2 2 0 0 1-3.4 0" /></svg>
+                            </a>
+                            <div class="dsh-me">@initial</div>
+                        </div>
+                    </div>
+                }
+
+                @RenderBody()
+            </div>
+        </main>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

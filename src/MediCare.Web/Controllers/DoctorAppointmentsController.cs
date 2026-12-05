@@ -10,7 +10,7 @@ namespace MediCare.Web.Controllers;
 // The doctor appointments: list, week view, details and the decisions
 // The API makes every decision and every check
 // 401 and 403 the global ApiExceptionFilter handle it
-[Authorize(Roles = AppRoles.Doctor)]
+[Authorize(Policy = "ApprovedDoctor")]
 public class DoctorAppointmentsController : Controller
 {
     private const int ListPageSize = 20;

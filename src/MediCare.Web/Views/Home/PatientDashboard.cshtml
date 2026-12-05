@@ -1,0 +1,383 @@
+@using System.Globalization
+@using System.Linq
+@model MediCare.Web.ViewModels.PatientDashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    Layout = "_PatientLayout";
+
+    string fullName = User.Identity?.Name ?? "Patient";
+    string bareName = fullName.StartsWith("Dr.", StringComparison.OrdinalIgnoreCase)
+        ? fullName.Substring(3).Trim()
+        : fullName;
+    string firstName = bareName.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? bareName;
+    string initial = string.IsNullOrWhiteSpace(bareName) ? "P" : bareName.Trim().Substring(0, 1).ToUpperInvariant();
+
+    int hour = CairoTime.FromUtc(DateTime.UtcNow).Hour;
+    string greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+
+    string today = CairoTime.Today().ToString("dddd, d MMMM yyyy", CultureInfo.InvariantCulture);
+
+    AppointmentDto? next = Model.NextAppointment;
+
+    // أقرب زيارة: كام يوم فاضل عليها.
+    string nextLabel;
+    if (next == null)
+    {
+        nextLabel = "no upcoming visits";
+    }
+    else
+    {
+        DateOnly nextDate = CairoTime.DateOf(next.StartDateTimeUtc);
+        int days = nextDate.DayNumber - CairoTime.Today().DayNumber;
+        nextLabel = days <= 0 ? "next visit is today"
+            : days == 1 ? "next visit tomorrow"
+            : "next visit in " + days + " days";
+    }
+
+    List<AppointmentDto> appointmentRows = Model.Upcoming.Concat(Model.Recent).Take(4).ToList();
+
+    // الحروف الأولى من الاسم، عشان الأفاتار (بنتخطى "Dr.").
+    string Initials(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return "?";
+        }
+
+        string clean = value.StartsWith("Dr.", StringComparison.OrdinalIgnoreCase)
+            ? value.Substring(3).Trim()
+            : value;
+
+        string[] parts = clean.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+        if (parts.Length == 0)
+        {
+            return "?";
+        }
+
+        string result = parts[0].Substring(0, 1);
+        if (parts.Length > 1)
+        {
+            result += parts[1].Substring(0, 1);
+        }
+
+        return result.ToUpperInvariant();
+    }
+
+    // لون الشارة حسب حالة الموعد.
+    string Pill(string status)
+    {
+        if (status == AppointmentStatuses.Confirmed)
+        {
+            return "done";
+        }
+
+        if (status == AppointmentStatuses.Pending)
+        {
+            return "pending";
+        }
+
+        if (status == AppointmentStatuses.Cancelled
+            || status == AppointmentStatuses.Rejected
+            || status == AppointmentStatuses.NoShow)
+        {
+            return "cancel";
+        }
+
+        return string.Empty;
+    }
+}
+
+<div class="dsh-top">
+    <div>
+        <div class="dsh-crumb">Patient console / Home</div>
+        <h1 class="dsh-hello">@greeting, <em>@firstName</em></h1>
+        <div class="dsh-date">
+            @today
+            <span class="dsh-live"><span class="dsh-dot"></span> @nextLabel</span>
+        </div>
+    </div>
+    <div class="dsh-top-r">
+        <a class="dsh-icon-btn" asp-controller="Notifications" asp-action="Index" aria-label="Notifications">
+            <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.7 21a2 2 0 0 1-3.4 0" /></svg>
+        </a>
+        <div class="dsh-me">@initial</div>
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="dsh-note" role="status">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 8v.01M11 12h1v5h1" /></svg>
+        <span>Some details could not be loaded right now: @Model.ErrorMessage</span>
+    </div>
+}
+
+<article class="dsh-card dsh-next">
+    @if (next == null)
+    {
+        <div class="dsh-next-date">
+            <b>+</b>
+            <span>New</span>
+        </div>
+        <div class="dsh-next-body">
+            <h2>No appointment booked</h2>
+            <p>Find a doctor and pick a time that suits you.</p>
+        </div>
+        <div class="dsh-next-act">
+            <a class="dsh-btn primary" asp-controller="PatientDoctors" asp-action="Index">Find a doctor</a>
+        </div>
+    }
+    else
+    {
+        DateTime nextCairo = CairoTime.FromUtc(next.StartDateTimeUtc);
+        int minutes = (int)(next.EndDateTimeUtc - next.StartDateTimeUtc).TotalMinutes;
+
+        <div class="dsh-next-date">
+            <b>@nextCairo.ToString("dd", CultureInfo.InvariantCulture)</b>
+            <span>@nextCairo.ToString("MMM", CultureInfo.InvariantCulture)</span>
+        </div>
+        <div class="dsh-next-body">
+            <h2>@next.DoctorName</h2>
+            <p>@next.SpecializationName · @nextCairo.ToString("dddd d MMMM, h:mm tt", CultureInfo.InvariantCulture)</p>
+            <div class="dsh-next-meta">
+                <span class="dsh-chip">@AppointmentDisplay.StatusText(next.Status)</span>
+                <span>@(string.IsNullOrWhiteSpace(next.Location) ? "Location not set" : next.Location)</span>
+                <span>@minutes min</span>
+            </div>
+        </div>
+        <div class="dsh-next-act">
+            <a class="dsh-btn ghost" asp-controller="PatientAppointments" asp-action="Reschedule" asp-route-id="@next.AppointmentId">Reschedule</a>
+            @if (next.CanCancel)
+            {
+                <form asp-controller="PatientAppointments" asp-action="Cancel" asp-route-id="@next.AppointmentId" method="post" onsubmit="return confirm('Cancel this appointment?');">
+                    <button class="dsh-btn ghost" type="submit">Cancel</button>
+                </form>
+            }
+        </div>
+    }
+</article>
+
+<section class="dsh-stats">
+    <article class="dsh-card dsh-stat">
+        <div class="dsh-stat-top">
+            <span class="dsh-stat-label">Upcoming</span>
+            <span class="dsh-stat-ico b">
+                <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2.5" /><path d="M8 3v4M16 3v4M3 10h18" /></svg>
+            </span>
+        </div>
+        <div class="dsh-stat-num">@Model.UpcomingCount</div>
+        <div class="dsh-stat-foot">appointments ahead</div>
+    </article>
+
+    <article class="dsh-card dsh-stat">
+        <div class="dsh-stat-top">
+            <span class="dsh-stat-label">Visits</span>
+            <span class="dsh-stat-ico g">
+                <svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg>
+            </span>
+        </div>
+        <div class="dsh-stat-num">@Model.CompletedCount</div>
+        <div class="dsh-stat-foot">visits completed</div>
+    </article>
+
+    <article class="dsh-card dsh-stat">
+        <div class="dsh-stat-top">
+            <span class="dsh-stat-label">Prescriptions</span>
+            <span class="dsh-stat-ico a">
+                <svg viewBox="0 0 24 24"><path d="M10.5 20.5 3.5 13.5a4.95 4.95 0 0 1 7-7l7 7a4.95 4.95 0 0 1-7 7Z" /><path d="m8.5 8.5 7 7" /></svg>
+            </span>
+        </div>
+        <div class="dsh-stat-num">@Model.PrescriptionCount</div>
+        <div class="dsh-stat-foot">on your file</div>
+    </article>
+
+    <article class="dsh-card dsh-stat">
+        <div class="dsh-stat-top">
+            <span class="dsh-stat-label">Records</span>
+            <span class="dsh-stat-ico">
+                <svg viewBox="0 0 24 24"><path d="M6 2h9l4 4v16H6z" /><path d="M15 2v5h4M9 12h7M9 16h7" /></svg>
+            </span>
+        </div>
+        <div class="dsh-stat-num">@Model.RecordCount</div>
+        <div class="dsh-stat-foot">medical records</div>
+    </article>
+</section>
+
+<section class="dsh-row dsh-row-2">
+    <article class="dsh-card">
+        <div class="dsh-card-h">
+            <div>
+                <h2>Your appointments</h2>
+                <p>Upcoming and recent visits</p>
+            </div>
+            <a class="dsh-link" asp-controller="PatientAppointments" asp-action="Index">
+                All
+                <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            </a>
+        </div>
+
+        @if (appointmentRows.Count == 0)
+        {
+            <div class="dsh-note" style="margin:6px 8px 12px">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 8v.01M11 12h1v5h1" /></svg>
+                <span>No appointments yet. Find a doctor to book your first visit.</span>
+            </div>
+        }
+        else
+        {
+            <div class="dsh-list">
+                @foreach (AppointmentDto item in appointmentRows)
+                {
+                    DateTime cairo = CairoTime.FromUtc(item.StartDateTimeUtc);
+                    <a class="dsh-item" asp-controller="PatientAppointments" asp-action="Details" asp-route-id="@item.AppointmentId">
+                        <span class="dsh-avatar">@Initials(item.DoctorName)</span>
+                        <div class="dsh-item-main">
+                            <div class="dsh-item-name">@item.DoctorName</div>
+                            <div class="dsh-item-sub">
+                                @cairo.ToString("ddd d MMM", CultureInfo.InvariantCulture) · @cairo.ToString("h:mm tt", CultureInfo.InvariantCulture) · @item.SpecializationName
+                            </div>
+                        </div>
+                        <span class="dsh-pill @Pill(item.Status)">@AppointmentDisplay.StatusText(item.Status)</span>
+                    </a>
+                }
+            </div>
+        }
+    </article>
+
+    <article class="dsh-card">
+        <div class="dsh-card-h">
+            <div>
+                <h2>Your care team</h2>
+                <p>Doctors you have seen</p>
+            </div>
+            <a class="dsh-link" asp-controller="PatientDoctors" asp-action="Index">
+                Find a doctor
+                <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            </a>
+        </div>
+
+        @if (Model.CareTeam.Count == 0)
+        {
+            <div class="dsh-note" style="margin:6px 8px 12px">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 8v.01M11 12h1v5h1" /></svg>
+                <span>No care team yet. Doctors show up here after your first completed visit.</span>
+            </div>
+        }
+        else
+        {
+            <div class="dsh-team">
+                @foreach (PatientCareMember member in Model.CareTeam)
+                {
+                    <div class="dsh-team-row">
+                        <span class="dsh-avatar">@Initials(member.Name)</span>
+                        <div class="dsh-item-main">
+                            <div class="dsh-item-name">@member.Name</div>
+                            <div class="dsh-item-sub">
+                                @member.Specialization · last visit @CairoTime.FromUtc(member.LastVisitUtc).ToString("d MMM", CultureInfo.InvariantCulture)
+                            </div>
+                        </div>
+                        <a class="dsh-btn" asp-controller="Booking" asp-action="Book" asp-route-doctorId="@member.DoctorId">Book again</a>
+                    </div>
+                }
+            </div>
+        }
+    </article>
+</section>
+
+<section class="dsh-row dsh-row-2">
+    <article class="dsh-card">
+        <div class="dsh-card-h">
+            <div>
+                <h2>Recent prescriptions</h2>
+                <p>Your latest medicines</p>
+            </div>
+            <a class="dsh-link" asp-controller="MedicalRecords" asp-action="Index">
+                All
+                <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            </a>
+        </div>
+
+        @if (Model.RecentPrescriptions.Count == 0)
+        {
+            <div class="dsh-note" style="margin:6px 8px 12px">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 8v.01M11 12h1v5h1" /></svg>
+                <span>No prescriptions yet. Your doctor adds them after a visit.</span>
+            </div>
+        }
+        else
+        {
+            <div class="dsh-list">
+                @foreach (PatientPrescriptionRow row in Model.RecentPrescriptions)
+                {
+                    <a class="dsh-item" asp-controller="MedicalRecords" asp-action="Details" asp-route-id="@row.MedicalRecordId">
+                        <span class="dsh-avatar">Rx</span>
+                        <div class="dsh-item-main">
+                            <div class="dsh-item-name">@row.Title</div>
+                            <div class="dsh-item-sub">
+                                @row.DoctorName · @CairoTime.FromUtc(row.IssuedAtUtc).ToString("d MMM", CultureInfo.InvariantCulture) · @(row.ItemCount == 1 ? "1 medicine" : row.ItemCount + " medicines")
+                            </div>
+                        </div>
+                    </a>
+                }
+            </div>
+        }
+    </article>
+
+    <article class="dsh-card">
+        <div class="dsh-card-h">
+            <div>
+                <h2>Your records</h2>
+                <p>Notes from your visits</p>
+            </div>
+            <a class="dsh-link" asp-controller="MedicalRecords" asp-action="Index">
+                All
+                <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            </a>
+        </div>
+
+        @if (Model.RecentRecords.Count == 0)
+        {
+            <div class="dsh-note" style="margin:6px 8px 12px">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 8v.01M11 12h1v5h1" /></svg>
+                <span>No records yet. They are written when you finish a visit.</span>
+            </div>
+        }
+        else
+        {
+            <div class="dsh-list">
+                @foreach (MedicalRecordApiDto record in Model.RecentRecords)
+                {
+                    <a class="dsh-item" asp-controller="MedicalRecords" asp-action="Details" asp-route-id="@record.MedicalRecordId">
+                        <span class="dsh-avatar">@Initials(record.DoctorName)</span>
+                        <div class="dsh-item-main">
+                            <div class="dsh-item-name">@(string.IsNullOrWhiteSpace(record.Diagnosis) ? "Visit notes" : record.Diagnosis)</div>
+                            <div class="dsh-item-sub">
+                                @record.DoctorName · @CairoTime.FromUtc(record.CreatedAtUtc).ToString("d MMM", CultureInfo.InvariantCulture)
+                            </div>
+                        </div>
+                    </a>
+                }
+            </div>
+        }
+    </article>
+</section>
+
+<div class="dsh-quick">
+    <a asp-controller="PatientDoctors" asp-action="Index">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+        Find a doctor
+    </a>
+    <a asp-controller="PatientAppointments" asp-action="Index">
+        <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2.5" /><path d="M8 3v4M16 3v4M3 10h18" /></svg>
+        My appointments
+    </a>
+    <a asp-controller="MedicalRecords" asp-action="Index">
+        <svg viewBox="0 0 24 24"><path d="M10.5 20.5 3.5 13.5a4.95 4.95 0 0 1 7-7l7 7a4.95 4.95 0 0 1-7 7Z" /><path d="m8.5 8.5 7 7" /></svg>
+        Prescriptions
+    </a>
+</div>
+
+<div class="dsh-foot">
+    <span>@fullName</span><span class="sep"></span><span>Patient console</span><span class="sep"></span><span>@today</span>
+</div>

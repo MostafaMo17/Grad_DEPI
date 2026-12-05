@@ -1629,3 +1629,285 @@ html, body {
     max-width: none;
     margin: 0;
 }
+/* ============================================================
+   Doctor + patient dashboards
+   ضيف الكتلة دي في آخر wwwroot/css/dashboard.css
+   ============================================================ */
+
+/* الروابط اللي بشكل صف */
+a.dsh-item {
+    color: inherit;
+    text-decoration: none
+}
+
+    a.dsh-item:hover {
+        color: inherit;
+        text-decoration: none
+    }
+
+/* أزرار جوه صف الموعد */
+.dsh-slot-act {
+    display: flex;
+    gap: 6px;
+    flex: none;
+    align-self: center
+}
+
+    .dsh-slot-act form {
+        margin: 0;
+        display: flex
+    }
+
+.dsh-slot.is-now {
+    background: var(--berry-soft)
+}
+
+    .dsh-slot.is-now:hover {
+        background: #f5dfea
+    }
+
+/* الكروت تبدأ من فوق */
+.dsh-row {
+    align-items: start
+}
+
+/* كارت الزيارة الجاية (المريض) */
+.dsh-next {
+    display: grid;
+    grid-template-columns: auto minmax(0,1fr) auto;
+    align-items: center;
+    gap: 20px;
+    padding: 20px 22px;
+    background: linear-gradient(112deg,#fff,#fbf4f7 72%,#f6eef5);
+    border: 1px solid #f0e4ec;
+    margin-bottom: 16px
+}
+
+.dsh-next-date {
+    display: grid;
+    place-items: center;
+    width: 74px;
+    height: 74px;
+    border-radius: 20px;
+    background: #fff;
+    border: 1px solid #f0dce5;
+    box-shadow: 0 8px 20px -12px rgba(103,43,72,.45);
+    flex: none
+}
+
+    .dsh-next-date b {
+        font-family: "Fraunces",Georgia,serif;
+        font-size: 26px;
+        line-height: 1;
+        color: var(--ink)
+    }
+
+    .dsh-next-date span {
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+        color: var(--berry)
+    }
+
+.dsh-next-body h2 {
+    font-family: "Fraunces",Georgia,serif;
+    font-size: 19px;
+    margin: 0 0 3px;
+    letter-spacing: -.2px
+}
+
+.dsh-next-body p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--muted)
+}
+
+.dsh-next-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 7px;
+    flex-wrap: wrap;
+    font-size: 12.5px;
+    color: var(--muted)
+}
+
+    .dsh-next-meta .dsh-chip {
+        background: var(--berry-soft);
+        color: var(--berry)
+    }
+
+.dsh-next-act {
+    display: flex;
+    gap: 8px;
+    flex: none;
+    align-items: center
+}
+
+    .dsh-next-act form {
+        margin: 0;
+        display: flex
+    }
+
+/* أعمدة الأسبوع (الدكتور) */
+.dsh-cols {
+    display: grid;
+    grid-template-columns: repeat(7,minmax(0,1fr));
+    gap: 10px;
+    align-items: end;
+    height: 196px;
+    padding: 18px 20px 16px
+}
+
+.dsh-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 7px;
+    height: 100%
+}
+
+.dsh-col-bar {
+    width: 100%;
+    max-width: 42px;
+    border-radius: 9px 9px 5px 5px;
+    background: linear-gradient(180deg,#c76b95,#8f2f5b);
+    transition: transform .2s var(--ease)
+}
+
+.dsh-col.is-today .dsh-col-bar {
+    background: linear-gradient(180deg,#3b4270,#1d2240)
+}
+
+.dsh-col-val {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+    font-variant-numeric: tabular-nums
+}
+
+.dsh-col-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted-2);
+    letter-spacing: .04em
+}
+
+.dsh-chart-foot {
+    padding: 0 20px 16px;
+    font-size: 12.5px;
+    color: var(--muted-2)
+}
+
+/* فريق الرعاية (المريض) */
+.dsh-team {
+    display: grid;
+    gap: 10px;
+    padding: 6px 8px 12px
+}
+
+.dsh-team-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 12px;
+    border-radius: 13px
+}
+
+    .dsh-team-row:hover {
+        background: var(--wash)
+    }
+
+    .dsh-team-row + .dsh-team-row {
+        border-top: 1px solid var(--line-2)
+    }
+
+    .dsh-team-row .dsh-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 13px;
+        font-size: 13px
+    }
+
+/* جدول صغير جوه كارت */
+.dsh-kv {
+    display: grid;
+    gap: 2px;
+    padding: 14px 20px 18px
+}
+
+.dsh-kv-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 7px 0;
+    font-size: 13px
+}
+
+    .dsh-kv-row + .dsh-kv-row {
+        border-top: 1px solid var(--line-2)
+    }
+
+    .dsh-kv-row span {
+        color: var(--muted)
+    }
+
+    .dsh-kv-row b {
+        font-weight: 600
+    }
+
+/* لينكات سريعة تحت (المريض) */
+.dsh-quick {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 12px;
+    margin-top: 16px
+}
+
+    .dsh-quick a {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 13px 15px;
+        border-radius: 14px;
+        background: #fff;
+        border: 1px solid var(--line);
+        box-shadow: var(--shadow);
+        font-size: 13.5px;
+        font-weight: 600;
+        color: var(--text);
+        text-decoration: none
+    }
+
+        .dsh-quick a svg {
+            width: 17px;
+            height: 17px;
+            fill: none;
+            stroke: var(--berry);
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round
+        }
+
+        .dsh-quick a:hover {
+            box-shadow: var(--shadow-lg);
+            border-color: #ded9ec;
+            color: var(--text)
+        }
+
+@media (max-width:900px) {
+    .dsh-next {
+        grid-template-columns: auto minmax(0,1fr)
+    }
+
+    .dsh-next-act {
+        grid-column: 1 / -1
+    }
+
+    .dsh-quick {
+        grid-template-columns: 1fr
+    }
+}
