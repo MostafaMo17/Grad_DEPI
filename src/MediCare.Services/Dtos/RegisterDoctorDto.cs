@@ -36,5 +36,9 @@ namespace MediCare.Services.Dtos
 
         [Range(0, 99999999.99)]
         public decimal ConsultationFee { get; set; }
+
+        // Optional: older clients do not send it.
+        [Range(0, 80)]
+        public int? YearsOfExperience { get; set; }
     }
 }

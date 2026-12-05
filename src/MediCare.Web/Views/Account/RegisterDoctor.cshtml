@@ -84,6 +84,12 @@
                     </div>
 
                     <div class="pt-field">
+                        <label asp-for="YearsOfExperience"></label>
+                        <input asp-for="YearsOfExperience" placeholder="e.g. 8" />
+                        <span class="mc-field-error" asp-validation-for="YearsOfExperience"></span>
+                    </div>
+
+                    <div class="pt-field">
                         <label asp-for="Password"></label>
                         <input asp-for="Password" autocomplete="new-password" placeholder="Create a password" />
                         <span class="mc-field-hint">At least 6 characters with an uppercase letter, a lowercase letter, a digit and a symbol.</span>

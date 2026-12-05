@@ -10,6 +10,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Text;
 
 namespace MediCare.Services.Implementations
@@ -23,6 +24,7 @@ namespace MediCare.Services.Implementations
         private readonly IUnitOfWork _unitOfWork;
         private readonly ITokenService _tokenService;
         private readonly IAccountEmailSender _emailSender;
+        private readonly INotificationService _notificationService;
         private readonly ILogger<AuthService> _logger;
         private readonly IHostEnvironment _environment;
 
@@ -34,6 +36,7 @@ namespace MediCare.Services.Implementations
             IUnitOfWork unitOfWork,
             ITokenService tokenService,
             IAccountEmailSender emailSender,
+            INotificationService notificationService,
             ILogger<AuthService> logger,
             IHostEnvironment environment)
         {
@@ -44,6 +47,7 @@ namespace MediCare.Services.Implementations
             _unitOfWork = unitOfWork;
             _tokenService = tokenService;
             _emailSender = emailSender;
+            _notificationService = notificationService;
             _logger = logger;
             _environment = environment;
         }
@@ -74,8 +78,8 @@ namespace MediCare.Services.Implementations
 
         public async Task<LoginResponseDto> RegisterDoctorAsync(RegisterDoctorDto dto)
         {
-            bool specializationExists = await _specializationRepository.ExistsAsync(dto.SpecializationId);
-            if (!specializationExists)
+            string? specializationName = await _specializationRepository.GetNameAsync(dto.SpecializationId);
+            if (specializationName == null)
             {
                 throw new BadRequestException("The selected specialization does not exist.");
             }
@@ -88,10 +92,16 @@ namespace MediCare.Services.Implementations
                 SpecializationId = dto.SpecializationId,
                 LicenseNumber = dto.LicenseNumber.Trim(),
                 ConsultationFee = dto.ConsultationFee,
-                ApprovalStatus = DoctorApprovalStatus.Pending
+                ApprovalStatus = DoctorApprovalStatus.Pending,
+                YearsOfExperience = dto.YearsOfExperience
             };
 
+            DateTime appliedAtUtc = DateTime.UtcNow;
+
             await CreateAccountAsync(user, dto.Password, RoleNames.Doctor);
+
+            // The application must succeed even if notifying the admins fails.
+            await NotifyAdminsOfDoctorApplicationAsync(user, specializationName, appliedAtUtc);
 
             return await CreateLoginResponseAsync(user, RoleNames.Doctor);
         }
@@ -238,6 +248,80 @@ namespace MediCare.Services.Implementations
         }
 
         //  Helpers 
+
+        // Every Admin receives one detailed notification about the new doctor application.
+        // This is deliberately best-effort: a notification problem must never cancel the registration.
+        private async Task NotifyAdminsOfDoctorApplicationAsync(
+            ApplicationUser user,
+            string specializationName,
+            DateTime appliedAtUtc)
+        {
+            try
+            {
+                IList<ApplicationUser> admins = await _userManager.GetUsersInRoleAsync(RoleNames.Admin);
+                if (admins.Count == 0)
+                {
+                    _logger.LogWarning(
+                        "No Admin accounts were found, so the doctor application from user {UserId} was not announced.",
+                        user.Id);
+                    return;
+                }
+
+                string fullName = string.IsNullOrWhiteSpace(user.FullName) ? "Doctor" : user.FullName.Trim();
+                string displayName = fullName.StartsWith("Dr.", StringComparison.OrdinalIgnoreCase)
+                    ? fullName
+                    : "Dr. " + fullName;
+                string email = string.IsNullOrWhiteSpace(user.Email) ? "not provided" : user.Email;
+                string phone = string.IsNullOrWhiteSpace(user.PhoneNumber) ? "not provided" : user.PhoneNumber;
+                string license = string.IsNullOrWhiteSpace(user.Doctor?.LicenseNumber)
+                    ? "not provided"
+                    : user.Doctor.LicenseNumber;
+                string experience = user.Doctor?.YearsOfExperience is int years
+                    ? years + (years == 1 ? " year" : " years")
+                    : "not provided";
+
+                string appliedAt = appliedAtUtc.ToString(
+                    "dd MMM yyyy, HH:mm 'UTC'",
+                    CultureInfo.InvariantCulture);
+
+                string reviewLink = "/Admin/Doctors?status=Pending&search=" + Uri.EscapeDataString(email);
+
+                string message =
+                    displayName + " (" + specializationName + ") submitted a join request on " + appliedAt + ". "
+                    + "Email: " + email + " | Phone: " + phone + " | License: " + license
+                    + " | Experience: " + experience + ". "
+                    + "Status: Pending Review. Click to review the application.";
+
+                foreach (ApplicationUser admin in admins)
+                {
+                    try
+                    {
+                        await _notificationService.CreateAsync(
+                            admin.Id,
+                            NotificationType.DoctorApplication,
+                            "New Doctor Application",
+                            message,
+                            reviewLink);
+                    }
+                    catch (Exception ex)
+                    {
+                        // One failed admin must not stop the others from being notified.
+                        _logger.LogError(
+                            ex,
+                            "Could not create the new doctor application notification for admin {AdminId}.",
+                            admin.Id);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                // The doctor is already registered; only the announcement failed.
+                _logger.LogError(
+                    ex,
+                    "Could not notify Admins about the doctor application from user {UserId}.",
+                    user.Id);
+            }
+        }
 
         // In Development the console shows the real reason a login failed.
         // In Production only the generic public message is ever shown.

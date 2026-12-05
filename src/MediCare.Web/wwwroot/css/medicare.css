@@ -1046,6 +1046,8 @@
 .mc-notification-unread-label { display: inline-flex; align-items: center; gap: .25rem; border-radius: 999px; background: #f9eaf0; padding: .18rem .42rem; color: var(--mc-berry); font-size: .58rem; font-weight: 800; }
 .mc-notification-unread-label > span { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
 .mc-notification-message { color: #696573; font-size: .74rem; line-height: 1.55; }
+.mc-notification-link { justify-self: start; color: var(--mc-berry); font-size: .7rem; font-weight: 750; text-decoration: none; }
+.mc-notification-link:hover { text-decoration: underline; }
 .mc-notification-time { color: #8d8894; font-size: .65rem; }
 .mc-notification-time span { color: #aaa5af; }
 .mc-notification-form { margin: 0; }

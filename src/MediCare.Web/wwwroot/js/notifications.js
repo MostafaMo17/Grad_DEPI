@@ -134,7 +134,8 @@
             : notification.type === "AppointmentRejected" || notification.type === "DoctorRejected" || notification.type === "AppointmentCancelled" ? "!"
                 : notification.type === "AppointmentReminder" ? "◷"
                     : notification.type === "AppointmentRescheduled" ? "↻"
-                        : notification.type === "PrescriptionIssued" ? "+" : "•";
+                        : notification.type === "PrescriptionIssued" ? "+"
+                            : notification.type === "DoctorApplication" ? "✚" : "•";
 
         const content = document.createElement("div");
         content.className = "mc-notification-content";
@@ -165,7 +166,17 @@
         zone.textContent = "· Cairo time";
         time.appendChild(zone);
 
-        content.append(titleRow, message, time);
+        content.append(titleRow, message);
+
+        if (notification.link) {
+            const link = document.createElement("a");
+            link.className = "mc-notification-link";
+            link.href = notification.link;
+            link.textContent = "Review application";
+            content.appendChild(link);
+        }
+
+        content.appendChild(time);
 
         const form = document.createElement("form");
         form.className = "mc-notification-form";

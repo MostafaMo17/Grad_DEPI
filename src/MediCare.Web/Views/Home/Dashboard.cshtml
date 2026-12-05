@@ -91,8 +91,9 @@
                 <a asp-action="Dashboard" asp-route-days="30" class="@(Model.Days == 30 ? "is-on" : "")">30d</a>
                 <a asp-action="Dashboard" asp-route-days="90" class="@(Model.Days == 90 ? "is-on" : "")">90d</a>
             </div>
-            <a class="dsh-icon-btn" asp-controller="Notifications" asp-action="Index" aria-label="Notifications">
+            <a class="dsh-icon-btn" id="mc-notification-bell" asp-controller="Notifications" asp-action="Index" aria-label="Notifications">
                 <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.7 21a2 2 0 0 1-3.4 0" /></svg>
+                <span id="mc-notification-count" class="dsh-notification-count" hidden>0</span>
             </a>
             <div class="dsh-me">@initial</div>
         </div>

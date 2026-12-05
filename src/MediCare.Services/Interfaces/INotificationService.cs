@@ -17,6 +17,7 @@ namespace MediCare.Services.Interfaces
         Task MarkAllAsReadAsync(int userId);
 
         // Used by the other modules (appointments, doctor approval, prescriptions) to notify a user, The message must not contain medical details
-        Task CreateAsync(int userId, NotificationType type, string title, string message);
+        // Link is optional and is a relative URL the client can open.
+        Task CreateAsync(int userId, NotificationType type, string title, string message, string? link = null);
     }
 }

@@ -16,5 +16,14 @@ namespace MediCare.Data.Repositories
         {
             return await _dbContext.Specializations.AnyAsync(s => s.SpecializationId == specializationId);
         }
+
+        public async Task<string?> GetNameAsync(int specializationId)
+        {
+            return await _dbContext.Specializations
+                .AsNoTracking()
+                .Where(s => s.SpecializationId == specializationId)
+                .Select(s => s.Name)
+                .FirstOrDefaultAsync();
+        }
     }
 }

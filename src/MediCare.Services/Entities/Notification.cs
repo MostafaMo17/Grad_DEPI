@@ -24,6 +24,10 @@ namespace MediCare.Services.Entities
 
         public NotificationType Type { get; set; }
 
+        // Optional relative URL the client can open (for example the admin review page).
+        [MaxLength(500)]
+        public string? Link { get; set; }
+
         public bool IsRead { get; set; } = false;
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;

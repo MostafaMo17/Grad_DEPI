@@ -9,6 +9,10 @@ public class NotificationDto
     public string Type { get; set; } = string.Empty;
     public string Title { get; set; } = string.Empty;
     public string Message { get; set; } = string.Empty;
+
+    // Optional relative URL the client can open (for example the admin review page).
+    public string? Link { get; set; }
+
     public bool IsRead { get; set; }
     public DateTime CreatedAtUtc { get; set; }
 }

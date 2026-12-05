@@ -11,6 +11,7 @@
         "appointmentreminder" => "◷",
         "appointmentrescheduled" => "↻",
         "prescriptionissued" => "+",
+        "doctorapplication" => "✚",
         _ => "•"
     };
 }
@@ -25,6 +26,10 @@
             }
         </div>
         <span class="mc-notification-message">@Model.Message</span>
+        @if (!string.IsNullOrWhiteSpace(Model.Link))
+        {
+            <a class="mc-notification-link" href="@Model.Link">Review application</a>
+        }
         <time class="mc-notification-time" datetime="@Model.CreatedAtUtc.ToString("o")">@CairoTime.Format(Model.CreatedAtUtc) <span>· Cairo time</span></time>
     </div>
 

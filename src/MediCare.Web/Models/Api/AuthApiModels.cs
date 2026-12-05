@@ -32,6 +32,7 @@ public class RegisterDoctorRequestDto
     public int SpecializationId { get; set; }
     public string LicenseNumber { get; set; } = string.Empty;
     public decimal ConsultationFee { get; set; }
+    public int? YearsOfExperience { get; set; }
 }
 
 public class UserDto

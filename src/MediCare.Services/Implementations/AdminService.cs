@@ -6,6 +6,7 @@ using MediCare.Services.Entities;
 using MediCare.Services.Enums;
 using MediCare.Services.Exceptions;
 using MediCare.Services.Interfaces;
+using Microsoft.Extensions.Logging;
 
 namespace MediCare.Services.Implementations
 {
@@ -13,11 +14,16 @@ namespace MediCare.Services.Implementations
     {
         private readonly IAdminRepository _adminRepository;
         private readonly INotificationService _notificationService;
+        private readonly ILogger<AdminService> _logger;
 
-        public AdminService(IAdminRepository adminRepository, INotificationService notificationService)
+        public AdminService(
+            IAdminRepository adminRepository,
+            INotificationService notificationService,
+            ILogger<AdminService> logger)
         {
             _adminRepository = adminRepository;
             _notificationService = notificationService;
+            _logger = logger;
         }
 
         public async Task<PagedResultDto<DoctorListItemDto>> GetDoctorsAsync(
@@ -40,7 +46,8 @@ namespace MediCare.Services.Implementations
             await _adminRepository.SaveChangesAsync();
 
             // The doctor gets a notification, the same way the rest of the app notifies users.
-            await _notificationService.CreateAsync(
+            // Approval already succeeded, so a notification failure must not turn it into an error.
+            await TryNotifyAsync(
                 doctor.UserId,
                 NotificationType.DoctorApproved,
                 "Account approved",
@@ -66,7 +73,7 @@ namespace MediCare.Services.Implementations
                 ? "Your doctor account was not approved."
                 : "Your doctor account was not approved. Reason: " + reason.Trim();
 
-            await _notificationService.CreateAsync(
+            await TryNotifyAsync(
                 doctor.UserId,
                 NotificationType.DoctorRejected,
                 "Account not approved",
@@ -144,6 +151,27 @@ namespace MediCare.Services.Implementations
             }
 
             throw new BadRequestException("The status must be Pending, Approved, Rejected or All.");
+        }
+
+        // The status change is already committed; only the announcement can fail here.
+        private async Task TryNotifyAsync(
+            int userId,
+            NotificationType type,
+            string title,
+            string message)
+        {
+            try
+            {
+                await _notificationService.CreateAsync(userId, type, title, message);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(
+                    ex,
+                    "Could not create the {NotificationType} notification for user {UserId}.",
+                    type,
+                    userId);
+            }
         }
 
         private static void NormalizePaging(ref int page, ref int pageSize)

@@ -40,6 +40,10 @@ namespace MediCare.Services.Entities
         // New doctor registrations start as Pending and are not bookable until Admin approval.
         public DoctorApprovalStatus ApprovalStatus { get; set; } = DoctorApprovalStatus.Pending;
 
+        // Optional because existing accounts and demo data predate this field.
+        [Range(0, 80)]
+        public int? YearsOfExperience { get; set; }
+
         public ICollection<DoctorSchedule> DoctorSchedules { get; set; } = new List<DoctorSchedule>();
         public ICollection<DoctorVacation> DoctorVacations { get; set; } = new List<DoctorVacation>();
         public ICollection<Appointment> Appointments { get; set; } = new List<Appointment>();

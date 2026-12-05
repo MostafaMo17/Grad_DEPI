@@ -3,6 +3,7 @@ using MediCare.Services.Dtos;
 using MediCare.Services.Enums;
 using MediCare.Services.Exceptions;
 using MediCare.Services.Interfaces;
+using Microsoft.Extensions.Logging;
 
 namespace MediCare.Services.Implementations
 {
@@ -10,13 +11,19 @@ namespace MediCare.Services.Implementations
     {
         private readonly IDoctorRepository _doctorRepository;
         private readonly IUnitOfWork _unitOfWork;
+        private readonly INotificationService _notificationService;
+        private readonly ILogger<DoctorService> _logger;
 
         public DoctorService(
             IDoctorRepository doctorRepository,
-            IUnitOfWork unitOfWork)
+            IUnitOfWork unitOfWork,
+            INotificationService notificationService,
+            ILogger<DoctorService> logger)
         {
             _doctorRepository = doctorRepository;
             _unitOfWork = unitOfWork;
+            _notificationService = notificationService;
+            _logger = logger;
         }
 
         public async Task<IReadOnlyList<DoctorDto>> GetApprovedDoctorsAsync()
@@ -78,6 +85,12 @@ namespace MediCare.Services.Implementations
             doctor.ApprovalStatus = DoctorApprovalStatus.Approved;
 
             await _unitOfWork.SaveChangesAsync();
+
+            await TryNotifyAsync(
+                doctor.UserId,
+                NotificationType.DoctorApproved,
+                "Account approved",
+                "Your doctor account was approved. Patients can book appointments with you now.");
         }
 
         public async Task RejectDoctorAsync(int doctorId)
@@ -87,6 +100,33 @@ namespace MediCare.Services.Implementations
             doctor.ApprovalStatus = DoctorApprovalStatus.Rejected;
 
             await _unitOfWork.SaveChangesAsync();
+
+            await TryNotifyAsync(
+                doctor.UserId,
+                NotificationType.DoctorRejected,
+                "Account not approved",
+                "Your doctor account was not approved.");
+        }
+
+        // The status change is already committed; a notification failure is logged, not rethrown.
+        private async Task TryNotifyAsync(
+            int userId,
+            NotificationType type,
+            string title,
+            string message)
+        {
+            try
+            {
+                await _notificationService.CreateAsync(userId, type, title, message);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(
+                    ex,
+                    "Could not create the {NotificationType} notification for user {UserId}.",
+                    type,
+                    userId);
+            }
         }
 
         private async Task<MediCare.Services.Entities.Doctor>

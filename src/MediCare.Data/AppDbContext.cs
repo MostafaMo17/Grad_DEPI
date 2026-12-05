@@ -209,6 +209,10 @@ namespace MediCare.Data
                 b.Property(n => n.Type)
                     .HasConversion<string>()
                     .HasMaxLength(50);
+
+                // The bell count and list always filter by owner (and usually unread)
+                // then sort newest first. This one index covers both reads.
+                b.HasIndex(n => new { n.UserId, n.IsRead, n.CreatedAt });
             });
             #endregion
         }

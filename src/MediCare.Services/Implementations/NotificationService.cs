@@ -78,13 +78,14 @@ namespace MediCare.Services.Implementations
             await _repository.MarkAllAsReadAsync(userId);
         }
 
-        public async Task CreateAsync(int userId, NotificationType type, string title, string message)
+        public async Task CreateAsync(int userId, NotificationType type, string title, string message, string? link = null)
         {
             Notification notification = new Notification();
             notification.UserId = userId;
             notification.Type = type;
             notification.Title = title;
             notification.Message = message;
+            notification.Link = link;
 
             // الاول هنعملها save , so it is never lost
             await _repository.AddAsync(notification);
@@ -100,6 +101,7 @@ namespace MediCare.Services.Implementations
             dto.Type = notification.Type.ToString();
             dto.Title = notification.Title;
             dto.Message = notification.Message;
+            dto.Link = notification.Link;
             dto.IsRead = notification.IsRead;
 
             dto.CreatedAtUtc = notification.CreatedAt;

@@ -143,6 +143,7 @@ public class AccountController : Controller
             request.SpecializationId = model.SpecializationId;
             request.LicenseNumber = model.LicenseNumber;
             request.ConsultationFee = model.ConsultationFee;
+            request.YearsOfExperience = model.YearsOfExperience;
 
             // The new doctor is Pending: Home sends them to the PendingApproval page.
             LoginResponseDto result = await _api.RegisterDoctorAsync(request);

@@ -43,4 +43,8 @@ public class RegisterDoctorViewModel
     [Range(0, 99999999.99)]
     [Display(Name = "Consultation fee")]
     public decimal ConsultationFee { get; set; }
+
+    [Range(0, 80, ErrorMessage = "Years of experience must be between 0 and 80.")]
+    [Display(Name = "Years of experience (optional)")]
+    public int? YearsOfExperience { get; set; }
 }

@@ -10,6 +10,7 @@
         AppointmentReminder = 5,
         DoctorApproved = 6,
         DoctorRejected = 7,
-        PrescriptionIssued = 8
+        PrescriptionIssued = 8,
+        DoctorApplication = 9
     }
 }
