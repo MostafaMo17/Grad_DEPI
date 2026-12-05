@@ -1,0 +1,367 @@
+@using System.Globalization
+@model PatientDashboardViewModel
+@{
+    ViewData["Title"] = "Home";
+
+    DateTime? nextStart = Model.NextVisit == null ? null : CairoTime.FromUtc(Model.NextVisit.StartDateTimeUtc);
+    DateTime? nextEnd = Model.NextVisit == null ? null : CairoTime.FromUtc(Model.NextVisit.EndDateTimeUtc);
+    string durationText = nextStart.HasValue && nextEnd.HasValue
+        ? Math.Max(0, (int)Math.Round((nextEnd.Value - nextStart.Value).TotalMinutes)) + " min"
+        : "-";
+
+    string Initials(string value)
+    {
+        string[] words = (value ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (words.Length == 0)
+        {
+            return "DR";
+        }
+
+        string first = words[0].Substring(0, 1).ToUpperInvariant();
+        string second = words.Length > 1 ? words[1].Substring(0, 1).ToUpperInvariant() : string.Empty;
+        return first + second;
+    }
+
+    string DayText(DateTime utc) => CairoTime.FromUtc(utc).ToString("ddd, d MMM", CultureInfo.InvariantCulture);
+    string DateText(DateTime utc) => CairoTime.FromUtc(utc).ToString("d MMM yyyy", CultureInfo.InvariantCulture);
+    string ShortTime(DateTime utc) => CairoTime.FromUtc(utc).ToString("h:mm tt", CultureInfo.InvariantCulture);
+}
+
+<div class="pd-page">
+    <header class="pd-top">
+        <div class="pd-top-copy">
+            <span class="pd-kicker">Patient home</span>
+            <h1 class="pd-greeting">@Model.Greeting, <em>@Model.FirstName</em></h1>
+            <p class="pd-subline">
+                <span class="pd-date">@Model.TodayText</span>
+                @if (Model.DaysUntilNextVisit.HasValue)
+                {
+                    <span class="pd-dot" aria-hidden="true"></span>
+                    <span class="pd-next-note">Next visit @Model.NextVisitText</span>
+                }
+            </p>
+        </div>
+        <div class="pd-top-actions">
+            <a class="pd-icon-link" asp-controller="Notifications" asp-action="Index" aria-label="Notifications" title="Notifications">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.7 21a2 2 0 0 1-3.4 0" /></svg>
+                @if (Model.UnreadNotifications > 0)
+                {
+                    <span class="pd-icon-badge">@Model.UnreadNotifications</span>
+                }
+            </a>
+            <a class="pd-btn pd-btn--primary" asp-controller="PatientDoctors" asp-action="Index">
+                <span aria-hidden="true">+</span> Book a visit
+            </a>
+        </div>
+    </header>
+
+    @if (ViewBag.AppointmentSuccess is string appointmentSuccess)
+    {
+        <div class="mc-alert mc-alert--success">@appointmentSuccess</div>
+    }
+    @if (ViewBag.AppointmentError is string appointmentError)
+    {
+        <div class="mc-alert mc-alert--error">@appointmentError</div>
+    }
+    @if (!string.IsNullOrWhiteSpace(Model.LoadError))
+    {
+        <div class="mc-alert mc-alert--error" role="alert">@Model.LoadError</div>
+    }
+
+    @if (Model.NextVisit != null && nextStart.HasValue)
+    {
+        <section class="pd-hero" aria-label="Next visit">
+            <div class="pd-hero-date">
+                <span class="pd-hero-month">@nextStart.Value.ToString("MMM", CultureInfo.InvariantCulture)</span>
+                <strong class="pd-hero-day">@nextStart.Value.Day</strong>
+                <span class="pd-hero-weekday">@nextStart.Value.ToString("ddd", CultureInfo.InvariantCulture)</span>
+            </div>
+
+            <div class="pd-hero-body">
+                <div class="pd-hero-line">
+                    <span class="pd-hero-kicker">Next visit @Model.NextVisitText</span>
+                    <span class="@AppointmentDisplay.StatusClass(Model.NextVisit.Status)">@AppointmentDisplay.StatusText(Model.NextVisit.Status)</span>
+                </div>
+                <h2>@Model.NextVisit.DoctorName</h2>
+                <p class="pd-hero-specialty">@Model.NextVisit.SpecializationName</p>
+
+                <div class="pd-hero-meta">
+                    <span class="pd-meta-item">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M8 3v4M16 3v4M3 11h18" /></svg>
+                        @nextStart.Value.ToString("dddd, d MMMM yyyy", CultureInfo.InvariantCulture)
+                    </span>
+                    <span class="pd-meta-item">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+                        @ShortTime(Model.NextVisit.StartDateTimeUtc) - @ShortTime(Model.NextVisit.EndDateTimeUtc)
+                    </span>
+                    <span class="pd-meta-item">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-5.4 7-11a7 7 0 1 0-14 0c0 5.6 7 11 7 11Z" /><circle cx="12" cy="10" r="2.5" /></svg>
+                        @(string.IsNullOrWhiteSpace(Model.NextVisit.Location) ? "Clinic location to be confirmed" : Model.NextVisit.Location)
+                    </span>
+                    <span class="pd-meta-item">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+                        @durationText
+                    </span>
+                </div>
+            </div>
+
+            <div class="pd-hero-actions">
+                <a class="pd-btn pd-btn--glass" asp-controller="PatientAppointments" asp-action="Details" asp-route-id="@Model.NextVisit.AppointmentId">
+                    View details
+                </a>
+                @if (Model.NextVisit.CanReschedule)
+                {
+                    <a class="pd-btn pd-btn--light" asp-controller="PatientAppointments" asp-action="Reschedule" asp-route-id="@Model.NextVisit.AppointmentId">
+                        Reschedule
+                    </a>
+                }
+                @if (Model.NextVisit.CanCancel)
+                {
+                    <form asp-controller="PatientAppointments" asp-action="Cancel" asp-route-id="@Model.NextVisit.AppointmentId"
+                          method="post" class="pd-inline-form" onsubmit="return confirm('Cancel this appointment?');">
+                        <button type="submit" class="pd-btn pd-btn--danger">Cancel</button>
+                    </form>
+                }
+            </div>
+        </section>
+    }
+    else
+    {
+        <section class="pd-hero pd-hero--empty" aria-label="Next visit">
+            <div class="pd-hero-date pd-hero-date--empty" aria-hidden="true">
+                <span class="pd-hero-month">No</span>
+                <strong class="pd-hero-day">--</strong>
+                <span class="pd-hero-weekday">visit</span>
+            </div>
+            <div class="pd-hero-body">
+                <span class="pd-hero-kicker">Next visit</span>
+                <h2>No upcoming visit yet</h2>
+                <p class="pd-hero-specialty">Book a time with one of our approved doctors and your next visit will appear here.</p>
+            </div>
+            <div class="pd-hero-actions">
+                <a class="pd-btn pd-btn--light" asp-controller="PatientDoctors" asp-action="Index">Find a doctor</a>
+            </div>
+        </section>
+    }
+
+    <section class="pd-stats" aria-label="Your numbers">
+        <article class="pd-stat">
+            <span class="pd-stat-icon pd-stat-icon--rose">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M8 3v4M16 3v4M3 11h18" /></svg>
+            </span>
+            <div class="pd-stat-copy">
+                <strong>@Model.UpcomingCount</strong>
+                <span>Upcoming</span>
+                <small>Confirmed and pending visits</small>
+            </div>
+        </article>
+
+        <article class="pd-stat">
+            <span class="pd-stat-icon pd-stat-icon--green">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+            </span>
+            <div class="pd-stat-copy">
+                <strong>@Model.CompletedCount</strong>
+                <span>Visits</span>
+                <small>Completed appointments</small>
+            </div>
+        </article>
+
+        <article class="pd-stat">
+            <span class="pd-stat-icon pd-stat-icon--amber">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3h3l.5 3a6 6 0 0 1 2.1 1.2l2.9-1 1.5 2.6-2.2 2a6 6 0 0 1 0 2.4l2.2 2-1.5 2.6-2.9-1A6 6 0 0 1 14 18l-.5 3h-3l-.5-3a6 6 0 0 1-2.1-1.2l-2.9 1L3.5 15l2.2-2a6 6 0 0 1 0-2.4l-2.2-2L5 6l2.9 1A6 6 0 0 1 10 5.8Z" /><circle cx="12" cy="12" r="3" /></svg>
+            </span>
+            <div class="pd-stat-copy">
+                <strong>@Model.PrescriptionCount</strong>
+                <span>Prescriptions</span>
+                <small>Current prescriptions</small>
+            </div>
+        </article>
+
+        <article class="pd-stat">
+            <span class="pd-stat-icon pd-stat-icon--blue">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" /><path d="M14 2v6h6M8 13h8M8 17h6" /></svg>
+            </span>
+            <div class="pd-stat-copy">
+                <strong>@Model.RecordCount</strong>
+                <span>Records</span>
+                <small>Medical records on file</small>
+            </div>
+        </article>
+    </section>
+
+    <div class="pd-grid pd-grid--main">
+        <section class="pd-card">
+            <header class="pd-card-head">
+                <div>
+                    <span class="pd-card-kicker">Schedule</span>
+                    <h2>Your appointments</h2>
+                </div>
+                <a class="pd-link" asp-controller="PatientAppointments" asp-action="Index">All <span aria-hidden="true">&rarr;</span></a>
+            </header>
+
+            @if (Model.RecentAppointments.Count == 0)
+            {
+                <div class="pd-empty">
+                    <span class="pd-empty-mark" aria-hidden="true">+</span>
+                    <strong>No appointments yet</strong>
+                    <p>When you book a visit, it will show here.</p>
+                    <a class="pd-btn pd-btn--soft" asp-controller="PatientDoctors" asp-action="Index">Find a doctor</a>
+                </div>
+            }
+            else
+            {
+                <div class="pd-appts">
+                    @for (int i = 0; i < Model.RecentAppointments.Count; i++)
+                    {
+                        AppointmentDto appointment = Model.RecentAppointments[i];
+                        <a class="pd-appt" asp-controller="PatientAppointments" asp-action="Details" asp-route-id="@appointment.AppointmentId">
+                            <span class="pd-avatar pd-avatar--@(i % 4)" aria-hidden="true">@Initials(appointment.DoctorName)</span>
+                            <span class="pd-appt-main">
+                                <strong>@appointment.DoctorName</strong>
+                                <span>@appointment.SpecializationName</span>
+                            </span>
+                            <span class="pd-appt-when">
+                                <strong>@DayText(appointment.StartDateTimeUtc)</strong>
+                                <span>@ShortTime(appointment.StartDateTimeUtc)</span>
+                            </span>
+                            <span class="@AppointmentDisplay.StatusClass(appointment.Status)">@AppointmentDisplay.StatusText(appointment.Status)</span>
+                        </a>
+                    }
+                </div>
+            }
+        </section>
+
+        <section class="pd-card">
+            <header class="pd-card-head">
+                <div>
+                    <span class="pd-card-kicker">People who care for you</span>
+                    <h2>Your care team</h2>
+                </div>
+            </header>
+
+            @if (Model.CareTeam.Count == 0)
+            {
+                <div class="pd-empty pd-empty--small">
+                    <span class="pd-empty-mark" aria-hidden="true">DR</span>
+                    <strong>No care team yet</strong>
+                    <p>Doctors you visit will be listed here.</p>
+                </div>
+            }
+            else
+            {
+                <div class="pd-team">
+                    @for (int i = 0; i < Model.CareTeam.Count; i++)
+                    {
+                        CareTeamMemberViewModel member = Model.CareTeam[i];
+                        <article class="pd-team-member">
+                            <span class="pd-avatar pd-avatar--@(i % 4)" aria-hidden="true">@Initials(member.DoctorName)</span>
+                            <div class="pd-team-copy">
+                                <strong>@member.DoctorName</strong>
+                                <span>@member.Specialization</span>
+                                <small>Last visit @DateText(member.LastVisitUtc)</small>
+                            </div>
+                            <a class="pd-mini-btn" asp-controller="Booking" asp-action="Book" asp-route-doctorId="@member.DoctorId">Book again</a>
+                        </article>
+                    }
+                </div>
+            }
+        </section>
+    </div>
+
+    <div class="pd-grid pd-grid--two">
+        <section class="pd-card">
+            <header class="pd-card-head">
+                <div>
+                    <span class="pd-card-kicker">Pharmacy</span>
+                    <h2>Recent prescriptions</h2>
+                </div>
+                <a class="pd-link" asp-controller="MedicalRecords" asp-action="Index" title="Open your records to see every prescription">All <span aria-hidden="true">&rarr;</span></a>
+            </header>
+
+            @if (Model.RecentPrescriptions.Count == 0)
+            {
+                <div class="pd-empty pd-empty--small">
+                    <span class="pd-empty-mark" aria-hidden="true">Rx</span>
+                    <strong>No prescriptions yet</strong>
+                    <p>Medicines from your visits will appear here.</p>
+                </div>
+            }
+            else
+            {
+                <div class="pd-rows">
+                    @foreach (PrescriptionSummaryViewModel prescription in Model.RecentPrescriptions)
+                    {
+                        <a class="pd-row" asp-controller="Prescriptions" asp-action="Details" asp-route-id="@prescription.PrescriptionId">
+                            <span class="pd-line-icon pd-line-icon--amber" aria-hidden="true">Rx</span>
+                            <span class="pd-row-main">
+                                <strong>@prescription.MedicationNames</strong>
+                                <span>@prescription.DoctorName@(prescription.MedicationCount > 0 ? " · " + prescription.MedicationCount + (prescription.MedicationCount == 1 ? " medicine" : " medicines") : "")</span>
+                            </span>
+                            <time datetime="@prescription.IssuedAtUtc.ToString("O", CultureInfo.InvariantCulture)">@DateText(prescription.IssuedAtUtc)</time>
+                        </a>
+                    }
+                </div>
+            }
+        </section>
+
+        <section class="pd-card">
+            <header class="pd-card-head">
+                <div>
+                    <span class="pd-card-kicker">Clinical history</span>
+                    <h2>Your records</h2>
+                </div>
+                <a class="pd-link" asp-controller="MedicalRecords" asp-action="Index">All <span aria-hidden="true">&rarr;</span></a>
+            </header>
+
+            @if (Model.RecentRecords.Count == 0)
+            {
+                <div class="pd-empty pd-empty--small">
+                    <span class="pd-empty-mark" aria-hidden="true">MR</span>
+                    <strong>No medical records yet</strong>
+                    <p>Your visit notes and diagnoses will appear here.</p>
+                </div>
+            }
+            else
+            {
+                <div class="pd-rows">
+                    @foreach (MedicalRecordApiDto record in Model.RecentRecords)
+                    {
+                        <a class="pd-row" asp-controller="MedicalRecords" asp-action="Details" asp-route-id="@record.MedicalRecordId">
+                            <span class="pd-line-icon pd-line-icon--blue" aria-hidden="true">MR</span>
+                            <span class="pd-row-main">
+                                <strong>@record.Diagnosis</strong>
+                                <span>@record.DoctorName</span>
+                            </span>
+                            <time datetime="@record.CreatedAtUtc.ToString("O", CultureInfo.InvariantCulture)">@DateText(record.CreatedAtUtc)</time>
+                        </a>
+                    }
+                </div>
+            }
+        </section>
+    </div>
+
+    <nav class="pd-quick" aria-label="Quick links">
+        <a class="pd-quick-link" asp-controller="PatientDoctors" asp-action="Index">
+            <span class="pd-quick-icon pd-quick-icon--rose" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M4 21v-1a6 6 0 0 1 6-6h1" /><circle cx="10" cy="7" r="4" /><path d="M17 15v6M14 18h6" /></svg>
+            </span>
+            <span><strong>Find a doctor</strong><small>Browse approved doctors and book a visit</small></span>
+            <span class="pd-quick-arrow" aria-hidden="true">&rarr;</span>
+        </a>
+        <a class="pd-quick-link" asp-controller="PatientAppointments" asp-action="Index">
+            <span class="pd-quick-icon pd-quick-icon--green" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M8 3v4M16 3v4M3 11h18" /></svg>
+            </span>
+            <span><strong>My appointments</strong><small>See every visit and manage your requests</small></span>
+            <span class="pd-quick-arrow" aria-hidden="true">&rarr;</span>
+        </a>
+        <a class="pd-quick-link" asp-controller="MedicalRecords" asp-action="Index" title="Open your records to see every prescription">
+            <span class="pd-quick-icon pd-quick-icon--amber" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M10.5 3h3l.5 3a6 6 0 0 1 2.1 1.2l2.9-1 1.5 2.6-2.2 2a6 6 0 0 1 0 2.4l2.2 2-1.5 2.6-2.9-1A6 6 0 0 1 14 18l-.5 3h-3l-.5-3a6 6 0 0 1-2.1-1.2l-2.9 1L3.5 15l2.2-2a6 6 0 0 1 0-2.4l-2.2-2L5 6l2.9 1A6 6 0 0 1 10 5.8Z" /><circle cx="12" cy="12" r="3" /></svg>
+            </span>
+            <span><strong>Prescriptions</strong><small>Review the medicines from your visits</small></span>
+            <span class="pd-quick-arrow" aria-hidden="true">&rarr;</span>
+        </a>
+    </nav>
+</div>

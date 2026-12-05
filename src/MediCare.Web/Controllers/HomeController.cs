@@ -44,6 +44,12 @@ public class HomeController : Controller
         string role = User.FindFirst(ClaimTypes.Role)?.Value ?? string.Empty;
         string status = User.FindFirst(AppClaims.DoctorApprovalStatus)?.Value ?? string.Empty;
 
+        // Patients have their own home page.
+        if (role == AppRoles.Patient)
+        {
+            return RedirectToAction("Index", "PatientDashboard");
+        }
+
         // A doctor that is not approved yet can only see the "pending approval" page.
         if (role == AppRoles.Doctor && status != DoctorApprovalStatuses.Approved)
         {
