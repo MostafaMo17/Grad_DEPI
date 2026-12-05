@@ -17,6 +17,13 @@ builder.Services.AddControllersWithViews(options =>
     options.Filters.Add<ApiExceptionFilter>();
 });
 
+// The anti-forgery cookie is SameSite=Strict by default. Lax still blocks cross-site form posts
+// but allows the first page opened from an email link (the token is still validated on every POST)
+builder.Services.AddAntiforgery(options =>
+{
+    options.Cookie.SameSite = SameSiteMode.Lax;
+});
+
 // The browser gets only a cookie that holds a random key. The real session,
 // including the API JWT, stays in this server's memory.
 builder.Services.AddMemoryCache();
