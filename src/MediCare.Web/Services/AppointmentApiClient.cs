@@ -78,6 +78,36 @@ public class AppointmentApiClient
         return SendAsync<PagedResultDto<AppointmentDto>>(HttpMethod.Get, url, null);
     }
 
+    // Admin: every appointment in the clinic (GET api/v1/admin/appointments)
+    // status / from / to are optional, from and to are Cairo dates
+    public Task<PagedResultDto<AppointmentDto>> GetAdminAppointmentsAsync(
+        string? status, DateOnly? from, DateOnly? to, bool ascending, int page, int pageSize)
+    {
+        List<string> parts = new List<string>();
+
+        if (!string.IsNullOrWhiteSpace(status))
+        {
+            parts.Add("status=" + Uri.EscapeDataString(status));
+        }
+
+        if (from.HasValue)
+        {
+            parts.Add("from=" + FormatDate(from.Value));
+        }
+
+        if (to.HasValue)
+        {
+            parts.Add("to=" + FormatDate(to.Value));
+        }
+
+        parts.Add("ascending=" + (ascending ? "true" : "false"));
+        parts.Add("page=" + page);
+        parts.Add("pageSize=" + pageSize);
+
+        string url = "admin/appointments?" + string.Join("&", parts);
+        return SendAsync<PagedResultDto<AppointmentDto>>(HttpMethod.Get, url, null);
+    }
+
     public Task<AppointmentDto> GetAppointmentAsync(int appointmentId)
     {
         return SendAsync<AppointmentDto>(HttpMethod.Get, "appointments/" + appointmentId, null);

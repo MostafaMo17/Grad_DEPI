@@ -1,6 +1,12 @@
 @model NotificationsViewModel
 @{
     ViewData["Title"] = "Notifications";
+
+    if (User.IsInRole(AppRoles.Admin))
+    {
+        Layout = "_AdminShellLayout";
+    }
+
     string unreadRoute = Model.UnreadOnly ? "true" : "false";
 }
 

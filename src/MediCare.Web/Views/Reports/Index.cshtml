@@ -1,7 +1,7 @@
 ﻿@using System.Text.Json
 @model ReportsViewModel
 @{
-    Layout = "_AdminLayout";
+    Layout = "_AdminShellLayout";
     ViewData["Title"] = "Reports";
     string statusLabels = JsonSerializer.Serialize(Model.ByStatus.Select(x => x.Label));
     string statusData = JsonSerializer.Serialize(Model.ByStatus.Select(x => x.Count));

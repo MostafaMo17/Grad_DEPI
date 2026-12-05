@@ -6,14 +6,17 @@
 
 <div class="hm-page" id="top">
 
+    <div class="hm-progress" id="pg"></div>
+
     <header class="hm-nav">
         <div class="hm-nav-in">
-            <a class="hm-nav-brand" href="#top" aria-label="MediCare home">
-                <img src="~/Logo-no-bg.png" alt="MediCare" />
+            <a class="hm-nav-brand" asp-controller="Home" asp-action="Index">
+                <span class="hm-brand-mark"><img src="~/Logo-no-bg.png" alt="" /></span>
+                <b>MediCare</b>
             </a>
-            <nav class="hm-nav-links" aria-label="Main">
-                <a href="#top" class="on">Home</a>
-                <a href="#about">About</a>
+            <nav class="hm-nav-links">
+                <a href="#top" class="hm-on">Home</a>
+                <a href="#idea">About</a>
                 <a href="#contact">Contact</a>
             </nav>
             <div class="hm-nav-cta">
@@ -23,238 +26,280 @@
         </div>
     </header>
 
-    <!-- HERO -->
     <section class="hm-hero">
-        <div class="hm-inner hm-hero-grid">
-            <div class="hm-hero-text">
-                <h1 class="hm-title">Find a doctor and book your visit in minutes.</h1>
-                <p class="hm-sub">MediCare puts patients, doctors and clinic admins in one place. Choose a specialty, pick an open time, and your doctor confirms the booking.</p>
-                <div class="hm-actions">
-                    <a class="hm-btn hm-btn-primary" asp-controller="Home" asp-action="Roles">Get started</a>
-                    <a class="hm-btn hm-btn-light" asp-controller="Account" asp-action="Login">Login</a>
-                </div>
-                <ul class="hm-trust">
-                    <li>
-                        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" /></svg>
-                        Doctors approved by the admin
-                    </li>
-                    <li>
-                        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" /></svg>
-                        Every booking confirmed by the doctor
-                    </li>
-                    <li>
-                        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" /></svg>
-                        Track your booking status online
-                    </li>
-                </ul>
-            </div>
-
-            <div class="hm-demo" aria-label="Booking preview">
-                <div class="hm-demo-head">
-                    <h2>Book an appointment</h2>
-                    <span class="hm-tag">Preview</span>
-                </div>
-
-                <div class="hm-field">
-                    <span class="hm-field-label">Specialty</span>
-                    <div class="hm-chips" id="hmSpecs">
-                        <button type="button" class="on">Cardiology</button>
-                        <button type="button">Pediatrics</button>
-                        <button type="button">Dermatology</button>
-                        <button type="button">General Practice</button>
-                    </div>
-                </div>
-
-                <div class="hm-field">
-                    <span class="hm-field-label">Available times</span>
-                    <div class="hm-slots" id="hmSlots">
-                        <button type="button">09:30 AM</button>
-                        <button type="button" class="on">11:15 AM</button>
-                        <button type="button">02:00 PM</button>
-                        <button type="button">03:45 PM</button>
-                        <button type="button">04:30 PM</button>
-                        <button type="button">05:15 PM</button>
-                    </div>
-                </div>
-
-                <p class="hm-demo-note">The appointment is confirmed once the doctor accepts it.</p>
-                <a class="hm-demo-btn" asp-controller="Home" asp-action="Roles">Book <span id="hmPicked">11:15 AM</span></a>
-            </div>
-        </div>
-    </section>
-
-    <!-- FEATURES -->
-    <section class="hm-features">
-        <div class="hm-inner hm-split">
-            <div class="hm-split-head">
-                <h2>Everything a visit needs, and nothing it doesn't.</h2>
-                <p>No phone calls and no waiting for a callback. You see what is open and book it yourself.</p>
-            </div>
-            <ul class="hm-rows">
-                <li>
-                    <span class="hm-icon">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l5 5" /></svg>
-                    </span>
-                    <div>
-                        <h3>Find the right specialist</h3>
-                        <p>Search doctors by specialty and read their details before you book.</p>
-                    </div>
-                </li>
-                <li>
-                    <span class="hm-icon">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 7v5l3.5 2" /></svg>
-                    </span>
-                    <div>
-                        <h3>See real availability</h3>
-                        <p>Open slots come straight from each doctor's schedule, so you pick what fits your day.</p>
-                    </div>
-                </li>
-                <li>
-                    <span class="hm-icon">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4" /></svg>
-                    </span>
-                    <div>
-                        <h3>Follow every appointment</h3>
-                        <p>Check whether your booking is pending, confirmed or rejected from your account.</p>
-                    </div>
-                </li>
-            </ul>
-        </div>
-    </section>
-
-    <!-- HOW IT WORKS -->
-    <section class="hm-how">
-        <div class="hm-inner">
-            <h2 class="hm-h2">Book in three steps</h2>
-            <ol class="hm-steps">
-                <li><b>1</b><h3>Choose a specialty</h3><p>Start with what you need.</p></li>
-                <li><b>2</b><h3>Pick a time</h3><p>Select any open slot.</p></li>
-                <li><b>3</b><h3>Get confirmed</h3><p>The doctor accepts and you're set.</p></li>
-            </ol>
-        </div>
-    </section>
-
-    <!-- SPECIALTIES -->
-    <section class="hm-spec">
-        <div class="hm-inner">
-            <h2 class="hm-h2">Specialties</h2>
-            <ul class="hm-spec-list">
-                <li><strong>Cardiology</strong><span>Heart and blood pressure</span></li>
-                <li><strong>Neurology</strong><span>Brain, nerves and headaches</span></li>
-                <li><strong>Pediatrics</strong><span>Care for children</span></li>
-                <li><strong>Dermatology</strong><span>Skin, hair and nails</span></li>
-                <li><strong>Orthopedics</strong><span>Bones, joints and muscles</span></li>
-                <li><strong>General Practice</strong><span>First visits and check-ups</span></li>
-            </ul>
-        </div>
-    </section>
-
-    <!-- ABOUT -->
-    <section class="hm-about" id="about">
-        <div class="hm-inner hm-about-grid">
+        <div class="hm-wrap hm-hero-in">
             <div>
-                <h2 class="hm-h2">One system for everyone in the clinic</h2>
-                <p>MediCare covers the whole appointment cycle in one web app. A patient looks for a doctor, picks an open slot and books it. The doctor sees the request and accepts or rejects it. The admin follows the clinic through reports and statistics.</p>
-                <p>It is a graduation project, built as a web app on top of its own API, so every screen works with the same live data.</p>
+                <div class="hm-hero-eyebrow hm-fade-up"><span class="hm-dot"></span>Graduation project · Clinic management</div>
+                <h1><span class="hm-ln"><span>One clinic.</span></span><span class="hm-ln"><span>Three paths.</span></span><span class="hm-ln"><span><em>Nobody gets lost.</em></span></span></h1>
+                <p class="hm-hero-sub hm-fade-up">MediCare runs the whole appointment cycle in one web app: a patient books a real open slot, the doctor confirms it and writes the record, and the admin sees the clinic as it happens.</p>
+                <div class="hm-hero-actions hm-fade-up">
+                    <a class="hm-btn hm-btn-primary" asp-controller="Home" asp-action="Roles">Choose your path</a>
+                    <a class="hm-btn hm-btn-ghost" asp-controller="Account" asp-action="Login">Sign in</a>
+                </div>
+                <div class="hm-hero-stats hm-fade-up">
+                    <span><b>3</b> roles</span><i></i>
+                    <span><b>8</b> modules</span><i></i>
+                    <span><b>1</b> shared API</span>
+                </div>
             </div>
-            <div class="hm-roles">
-                <div class="hm-role">
-                    <h3>Patients</h3>
-                    <ul>
-                        <li>Browse doctors by specialty</li>
-                        <li>See each doctor's open times</li>
-                        <li>Book and follow your appointment</li>
-                    </ul>
+
+            <aside class="hm-map hm-fade-up">
+                <div class="hm-map-head">
+                    <h3>The system at a glance</h3>
+                    <span>3 doors</span>
                 </div>
-                <div class="hm-role">
-                    <h3>Doctors</h3>
-                    <ul>
-                        <li>Set a weekly clinic schedule</li>
-                        <li>Add vacations and days off</li>
-                        <li>Accept or reject booking requests</li>
-                    </ul>
+                <div class="hm-map-row">
+                    <span class="hm-map-num hm-p">01</span>
+                    <div><h4>Patient</h4><p>Finds a doctor and books an open slot.</p></div>
+                    <span class="hm-map-tag">4 steps</span>
                 </div>
-                <div class="hm-role">
-                    <h3>Admins</h3>
-                    <ul>
-                        <li>Manage doctors and accounts</li>
-                        <li>Clinic overview dashboard</li>
-                        <li>Reports and statistics</li>
-                    </ul>
+                <div class="hm-map-row">
+                    <span class="hm-map-num hm-d">02</span>
+                    <div><h4>Doctor</h4><p>Sets the week and answers every request.</p></div>
+                    <span class="hm-map-tag">4 steps</span>
+                </div>
+                <div class="hm-map-row">
+                    <span class="hm-map-num hm-a">03</span>
+                    <div><h4>Admin</h4><p>Approves doctors and reads the numbers.</p></div>
+                    <span class="hm-map-tag">4 steps</span>
+                </div>
+                <div class="hm-map-foot">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3.6 3 14.4 0 18M12 3c-3 3.6-3 14.4 0 18" /></svg>
+                    All three share one API and one database.
+                </div>
+            </aside>
+        </div>
+        <svg class="hm-ecg" viewBox="0 0 1440 64" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 40 H320 l14 -18 l12 34 l14 -44 l13 28 H520 H700 l14 -14 l12 26 l13 -34 l12 22 H980 H1180 l14 -16 l12 30 l13 -40 l12 26 H1440"
+                  fill="none" stroke="#e9a7c2" stroke-width="1.6" stroke-linejoin="round" />
+        </svg>
+    </section>
+
+    <section class="hm-idea" id="idea">
+        <div class="hm-wrap">
+            <span class="hm-eyebrow">The idea</span>
+            <h2 class="hm-sec">A clinic day, written down once.</h2>
+            <div class="hm-idea-grid" data-reveal>
+                <div class="hm-idea-copy">
+                    <p>Most small clinics still run the day on phone calls, a paper diary and a folder of notes. A slot gets booked twice, the record stays in a drawer, and nobody can say what the week actually looks like.</p>
+                    <p>MediCare puts the whole cycle in one place. Every screen reads and writes the same data through one API, so the patient, the doctor and the admin are always looking at the same clinic, not three different versions of it.</p>
+                    <p>It is a graduation project, but it is built and run like a real product: real accounts, real schedules, real medical records.</p>
+                    <p class="hm-note">The goal is simple: whatever page you open, you know where you are, what happened before it, and what comes next.</p>
+                </div>
+                <div class="hm-pillars">
+                    <div class="hm-pillar" data-reveal>
+                        <span class="hm-pillar-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5v5l3.2 1.9" /></svg></span>
+                        <div><h4>Real availability</h4><p>Open times come from the doctor's own schedule and time off, never from a guess.</p></div>
+                    </div>
+                    <div class="hm-pillar" data-reveal>
+                        <span class="hm-pillar-ico"><svg viewBox="0 0 24 24"><path d="M7 3.5h10a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5Z" /><path d="M9 8h6M9 12h6M9 16h3.5" /></svg></span>
+                        <div><h4>One record per visit</h4><p>The medical record and the prescription are written on the appointment itself.</p></div>
+                    </div>
+                    <div class="hm-pillar" data-reveal>
+                        <span class="hm-pillar-ico"><svg viewBox="0 0 24 24"><path d="M12 4a6 6 0 0 1 6 6v3.2l1.6 3.1a1 1 0 0 1-.9 1.5H5.3a1 1 0 0 1-.9-1.5L6 13.2V10a6 6 0 0 1 6-6Z" /><path d="M9.8 20a2.4 2.4 0 0 0 4.4 0" /></svg></span>
+                        <div><h4>Nothing happens silently</h4><p>A booking stays pending until the doctor answers, and both sides see the status change.</p></div>
+                    </div>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- TECH -->
-    <section class="hm-tech">
-        <div class="hm-inner">
-            <h2 class="hm-h2">How it's built</h2>
-            <dl class="hm-tech-grid">
-                <div><dt>Web (MVC)</dt><dd>ASP.NET MVC front end used by every role</dd></div>
-                <div><dt>REST API</dt><dd>ASP.NET API with JWT sign-in and role-based access</dd></div>
-                <div><dt>Services</dt><dd>Business logic, DTOs and interfaces kept separate</dd></div>
-                <div><dt>Data</dt><dd>Entity Framework Core, SQL Server and migrations</dd></div>
-            </dl>
+    <section class="hm-journeys" id="journeys">
+        <div class="hm-wrap">
+            <span class="hm-eyebrow">Three journeys, one system</span>
+            <h2 class="hm-sec">Where each role starts, and what happens next.</h2>
+            <p class="hm-lede">Follow the path for your role. Every step below is a page that already exists in the app.</p>
+
+            <div class="hm-j-grid" data-reveal>
+                <article class="hm-j-card hm-p" data-reveal>
+                    <span class="hm-j-role">01 — Patient</span>
+                    <h3>Books the visit</h3>
+                    <p class="hm-j-sub">Starts at the register page, ends with a confirmed appointment on record.</p>
+                    <ol class="hm-j-steps">
+                        <li class="hm-j-step"><span class="hm-j-dot">1</span><div><h4>Create your account</h4><p>Register with your details and sign in.</p></div></li>
+                        <li class="hm-j-step"><span class="hm-j-dot">2</span><div><h4>Find a doctor</h4><p>Search by name or specialty and open the doctor's page.</p></div></li>
+                        <li class="hm-j-step"><span class="hm-j-dot">3</span><div><h4>Pick an open slot</h4><p>Review the details, then confirm the booking.</p></div></li>
+                        <li class="hm-j-step"><span class="hm-j-dot">4</span><div><h4>Track it</h4><p>Pending until the doctor answers. Reschedule from My Appointments.</p></div></li>
+                    </ol>
+                    <p class="hm-j-end"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" /></svg>A confirmed visit, with the record and prescription in your account.</p>
+                </article>
+
+                <article class="hm-j-card hm-d" data-reveal>
+                    <span class="hm-j-role">02 — Doctor</span>
+                    <h3>Runs the clinic day</h3>
+                    <p class="hm-j-sub">Starts with the admin's approval, ends with the day closed and written.</p>
+                    <ol class="hm-j-steps">
+                        <li class="hm-j-step"><span class="hm-j-dot">1</span><div><h4>Register your practice</h4><p>Your account waits on the pending page until the admin approves it.</p></div></li>
+                        <li class="hm-j-step"><span class="hm-j-dot">2</span><div><h4>Set your week</h4><p>Weekly working hours, plus vacations and days off.</p></div></li>
+                        <li class="hm-j-step"><span class="hm-j-dot">3</span><div><h4>Answer the requests</h4><p>Accept or reject each booking, with the reason when you reject.</p></div></li>
+                        <li class="hm-j-step"><span class="hm-j-dot">4</span><div><h4>Close the visit</h4><p>Work from the day or week view, then write the record and prescription.</p></div></li>
+                    </ol>
+                    <p class="hm-j-end"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" /></svg>A schedule that matches reality, and a record behind every appointment.</p>
+                </article>
+
+                <article class="hm-j-card hm-a" data-reveal>
+                    <span class="hm-j-role">03 — Admin</span>
+                    <h3>Keeps the clinic in order</h3>
+                    <p class="hm-j-sub">Starts at the admin dashboard, ends with numbers you can defend.</p>
+                    <ol class="hm-j-steps">
+                        <li class="hm-j-step"><span class="hm-j-dot">1</span><div><h4>Approve doctors</h4><p>Review new doctor accounts, approve or reject with a reason.</p></div></li>
+                        <li class="hm-j-step"><span class="hm-j-dot">2</span><div><h4>Manage the people</h4><p>Doctors, patients and specializations in one place.</p></div></li>
+                        <li class="hm-j-step"><span class="hm-j-dot">3</span><div><h4>Watch the dashboard</h4><p>Today's clinic at a glance, with alerts for what needs attention.</p></div></li>
+                        <li class="hm-j-step"><span class="hm-j-dot">4</span><div><h4>Read the numbers</h4><p>Reports for 7, 30 or 90 days: appointments by status, per day, doctors per specialty.</p></div></li>
+                    </ol>
+                    <p class="hm-j-end"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" /></svg>A clinic you can describe with numbers instead of guesses.</p>
+                </article>
+            </div>
         </div>
     </section>
 
-    <!-- CONTACT -->
+    <section class="hm-mods">
+        <div class="hm-wrap">
+            <span class="hm-eyebrow">Inside the system</span>
+            <h2 class="hm-sec">Everything the project covers, in one map.</h2>
+            <p class="hm-lede">New to the project? These are the eight areas that make it up, so you know what exists before you go looking for it.</p>
+            <div class="hm-m-grid" data-reveal>
+                <div class="hm-mod" data-reveal>
+                    <span class="hm-mod-ico"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4" /></svg></span>
+                    <h4>Booking</h4><p>Specialty, doctor, slot, review, confirmation. One flow, no phone calls.</p>
+                </div>
+                <div class="hm-mod" data-reveal>
+                    <span class="hm-mod-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5v5l3.2 1.9" /></svg></span>
+                    <h4>Schedules &amp; time off</h4><p>A weekly template per doctor, with vacations that block slots.</p>
+                </div>
+                <div class="hm-mod" data-reveal>
+                    <span class="hm-mod-ico"><svg viewBox="0 0 24 24"><path d="M5 5.5h14v13H5z" /><path d="M8 9h8M8 12.5h8M8 16h4" /></svg></span>
+                    <h4>Appointments</h4><p>Separate patient and doctor views: list, details and week.</p>
+                </div>
+                <div class="hm-mod" data-reveal>
+                    <span class="hm-mod-ico"><svg viewBox="0 0 24 24"><path d="M7 3.5h10A1.5 1.5 0 0 1 18.5 5v14a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5Z" /><path d="M9 8h6M9 12h6M9 16h3.5" /></svg></span>
+                    <h4>Medical records</h4><p>Written on the appointment, kept on the patient's file.</p>
+                </div>
+                <div class="hm-mod" data-reveal>
+                    <span class="hm-mod-ico"><svg viewBox="0 0 24 24"><path d="M10.5 4h3v4h-3zM10.5 16h3v4h-3zM4 10.5h4v3H4zM16 10.5h4v3h-4z" /><path d="M8 12h2.5M13.5 12H16M12 8v2.5M12 13.5V16" /></svg></span>
+                    <h4>Prescriptions</h4><p>Added to a record and readable by the patient afterwards.</p>
+                </div>
+                <div class="hm-mod" data-reveal>
+                    <span class="hm-mod-ico"><svg viewBox="0 0 24 24"><path d="M12 4a6 6 0 0 1 6 6v3.2l1.6 3.1a1 1 0 0 1-.9 1.5H5.3a1 1 0 0 1-.9-1.5L6 13.2V10a6 6 0 0 1 6-6Z" /><path d="M9.8 20a2.4 2.4 0 0 0 4.4 0" /></svg></span>
+                    <h4>Notifications</h4><p>Status changes land in the app while you are using it.</p>
+                </div>
+                <div class="hm-mod" data-reveal>
+                    <span class="hm-mod-ico"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V5M16 20v-7M22 20H2" /></svg></span>
+                    <h4>Reports &amp; statistics</h4><p>Appointments per day, by status, and doctors per specialty.</p>
+                </div>
+                <div class="hm-mod" data-reveal>
+                    <span class="hm-mod-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5" /><path d="M5 20c0-3.3 3.1-5.5 7-5.5s7 2.2 7 5.5" /></svg></span>
+                    <h4>Admin &amp; accounts</h4><p>Doctor approval, patients, specializations and roles.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="hm-tech" id="tech">
+        <div class="hm-wrap">
+            <span class="hm-eyebrow hm-eyebrow--light">How it's built</span>
+            <h2 class="hm-sec">Two apps, one API, one database.</h2>
+            <p class="hm-lede">The web app never touches the database directly. Every screen goes through the API, so the same rules apply to every role.</p>
+            <div class="hm-flow" data-reveal>
+                <div class="hm-step-box" data-reveal><span>01 · Web</span><h4>MediCare.Web</h4><p>ASP.NET Core MVC. One front end for every role, with its own layouts.</p></div>
+                <div class="hm-step-box" data-reveal><span>02 · API</span><h4>MediCare.API</h4><p>REST endpoints, JWT sign-in, role-based access, live notifications.</p></div>
+                <div class="hm-step-box" data-reveal><span>03 · Services</span><h4>MediCare.Services</h4><p>Business rules, DTOs and interfaces kept out of the controllers.</p></div>
+                <div class="hm-step-box" data-reveal><span>04 · Data</span><h4>MediCare.Data</h4><p>Entity Framework Core, SQL Server and migrations.</p></div>
+            </div>
+            <p class="hm-tech-note">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 11v6M12 7.5v.5" /></svg>
+                This is why the same appointment shows up correctly on the patient's screen, the doctor's schedule and the admin's report at the same moment.
+            </p>
+        </div>
+    </section>
+
     <section class="hm-contact" id="contact">
-        <div class="hm-inner hm-contact-in">
-            <h2 class="hm-h2">Questions about MediCare?</h2>
-            <p>MediCare is a graduation project built by a team of students. If you want to know more about how it works or how it was built, contact the project team.</p>
+        <div class="hm-wrap">
+            <span class="hm-eyebrow">Contact</span>
+            <h2 class="hm-sec">Questions about MediCare?</h2>
+            <p class="hm-lede">MediCare is a graduation project built by a team of students. If you want to know more about how it works or how it was built, contact the project team.</p>
         </div>
     </section>
 
-    <!-- CTA -->
-    <section class="hm-cta-band">
-        <div class="hm-inner hm-cta">
+    <section class="hm-cta">
+        <div class="hm-wrap hm-cta-in" data-reveal>
             <div>
-                <h2>Ready to book your first visit?</h2>
-                <p>Create your account in a minute.</p>
+                <h2>Start where your role starts.</h2>
+                <p>Patients register in a minute. Doctors register and wait for approval. Admins sign in.</p>
             </div>
-            <a class="hm-btn hm-btn-white" asp-controller="Home" asp-action="Roles">Get started</a>
+            <div class="hm-cta-actions">
+                <a class="hm-btn hm-btn-white" asp-controller="Home" asp-action="Roles">Choose your path</a>
+                <a class="hm-btn hm-btn-ghost" asp-controller="Account" asp-action="Login">Sign in</a>
+            </div>
         </div>
     </section>
+
+    <footer class="hm-foot">
+        <div class="hm-wrap hm-foot-in">
+            <div class="hm-foot-brand"><span class="hm-brand-mark"><img src="~/Logo-no-bg.png" alt="" /></span><b>MediCare</b></div>
+            <div>Clinic management &amp; appointment system · Graduation project</div>
+            <div class="hm-foot-links"><a asp-controller="Home" asp-action="Index">Home</a><a href="#idea">About</a><a href="#contact">Contact</a></div>
+        </div>
+    </footer>
+
+
+    <script>
+        (function () {
+          document.documentElement.classList.add('js');
+          var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          var bar = document.getElementById('pg');
+          function onScroll() {
+            var h = document.documentElement;
+            var max = h.scrollHeight - h.clientHeight;
+            var p = max > 0 ? (h.scrollTop || document.body.scrollTop) / max : 0;
+            if (bar) bar.style.width = (p * 100).toFixed(2) + '%';
+          }
+          window.addEventListener('scroll', onScroll, { passive: true });
+          onScroll();
+
+          if (reduce || !('IntersectionObserver' in window)) {
+            document.querySelectorAll('[data-reveal]').forEach(function (el) { el.classList.add('in'); });
+            return;
+          }
+
+          // stagger children inside each revealed group
+          document.querySelectorAll('[data-reveal]').forEach(function (group) {
+            var kids = group.querySelectorAll(':scope > *');
+            kids.forEach(function (k, i) { k.style.transitionDelay = (i * 0.09) + 's'; });
+          });
+
+          var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (e) {
+              if (e.isIntersecting) {
+                e.target.classList.add('in');
+                io.unobserve(e.target);
+              }
+            });
+          }, { rootMargin: '0px 0px -12% 0px', threshold: 0.12 });
+
+          document.querySelectorAll('[data-reveal]').forEach(function (el) { io.observe(el); });
+
+          // safety net: nothing stays hidden if the observer misses an element
+          setTimeout(function () {
+            document.querySelectorAll('[data-reveal]:not(.in)').forEach(function (el) {
+              var r = el.getBoundingClientRect();
+              if (r.top < window.innerHeight) { el.classList.add('in'); }
+            });
+          }, 2000);
+
+          // keep the nav link in sync with the section in view
+          var links = document.querySelectorAll('.hm-nav-links a');
+          function setActive(hash) {
+            links.forEach(function (l) { l.classList.toggle('hm-on', l.getAttribute('href') === hash); });
+          }
+          links.forEach(function (l) { l.addEventListener('click', function () { setActive(l.getAttribute('href')); }); });
+          var spy = new IntersectionObserver(function (entries) {
+            entries.forEach(function (e) { if (e.isIntersecting) { setActive('#' + e.target.id); } });
+          }, { rootMargin: '-45% 0px -50% 0px' });
+          ['top', 'idea', 'contact'].forEach(function (id) {
+            var el = document.getElementById(id); if (el) spy.observe(el);
+          });
+        })();
+    </script>
+
 </div>
-
-<script>
-    (function () {
-        function pick(groupId, onPick) {
-            var btns = document.querySelectorAll('#' + groupId + ' button');
-            btns.forEach(function (b) {
-                b.addEventListener('click', function () {
-                    btns.forEach(function (x) { x.classList.remove('on'); });
-                    b.classList.add('on');
-                    if (onPick) { onPick(b); }
-                });
-            });
-        }
-
-        var picked = document.getElementById('hmPicked');
-        pick('hmSlots', function (b) { if (picked) { picked.textContent = b.textContent; } });
-        pick('hmSpecs');
-
-        // Highlight the nav link of the section in view
-        var links = document.querySelectorAll('.hm-nav-links a');
-        function setActive(id) {
-            links.forEach(function (l) {
-                l.classList.toggle('on', l.getAttribute('href') === '#' + id);
-            });
-        }
-        links.forEach(function (l) {
-            l.addEventListener('click', function () { setActive(l.getAttribute('href').slice(1)); });
-        });
-
-        if ('IntersectionObserver' in window) {
-            var io = new IntersectionObserver(function (entries) {
-                entries.forEach(function (e) { if (e.isIntersecting) { setActive(e.target.id); } });
-            }, { rootMargin: '-45% 0px -50% 0px' });
-            ['top', 'about', 'contact'].forEach(function (id) {
-                var el = document.getElementById(id);
-                if (el) { io.observe(el); }
-            });
-        }
-    })();
-</script>
