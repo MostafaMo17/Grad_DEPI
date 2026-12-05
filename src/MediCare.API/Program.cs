@@ -17,6 +17,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 
@@ -224,9 +225,25 @@ var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
 {
+    bool isDevelopment = app.Environment.IsDevelopment();
+    bool isLocalDatabase = SeedConnection.IsLocal(connectionString);
+
+    // Apply pending migrations automatically, but only for a local Development
+    // database. A shared or production database is never changed on startup.
+    if (isDevelopment && isLocalDatabase && builder.Configuration.GetValue<bool>("Seed:ApplyMigrations"))
+    {
+        AppDbContext db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        await db.Database.MigrateAsync();
+    }
+
     await scope.ServiceProvider.GetRequiredService<IdentitySeeder>().SeedAsync();
     await scope.ServiceProvider.GetRequiredService<SpecializationSeeder>().SeedAsync();
-    if (app.Environment.IsDevelopment()) await ActivatorUtilities.CreateInstance<DemoDataSeeder>(scope.ServiceProvider).SeedAsync();
+
+    // Demo data is fake and local-only.
+    if (isDevelopment && isLocalDatabase)
+    {
+        await ActivatorUtilities.CreateInstance<DemoDataSeeder>(scope.ServiceProvider).SeedAsync();
+    }
 }
 
 #endregion

@@ -6,6 +6,8 @@ using MediCare.Services.Interfaces;
 using MediCare.Services.Security;
 using MediCare.Services.Time;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -21,6 +23,8 @@ namespace MediCare.Services.Implementations
         private readonly IUnitOfWork _unitOfWork;
         private readonly ITokenService _tokenService;
         private readonly IAccountEmailSender _emailSender;
+        private readonly ILogger<AuthService> _logger;
+        private readonly IHostEnvironment _environment;
 
         public AuthService(
             UserManager<ApplicationUser> userManager,
@@ -29,7 +33,9 @@ namespace MediCare.Services.Implementations
             ISpecializationRepository specializationRepository,
             IUnitOfWork unitOfWork,
             ITokenService tokenService,
-            IAccountEmailSender emailSender)
+            IAccountEmailSender emailSender,
+            ILogger<AuthService> logger,
+            IHostEnvironment environment)
         {
             _userManager = userManager;
             _patientRepository = patientRepository;
@@ -38,6 +44,8 @@ namespace MediCare.Services.Implementations
             _unitOfWork = unitOfWork;
             _tokenService = tokenService;
             _emailSender = emailSender;
+            _logger = logger;
+            _environment = environment;
         }
 
         //  Register 
@@ -99,12 +107,14 @@ namespace MediCare.Services.Implementations
             ApplicationUser? user = await _userManager.FindByEmailAsync(dto.Email.Trim());
             if (user == null)
             {
+                LogLoginFailure(dto.Email, "user not found");
                 throw new UnauthorizedException(invalidLoginMessage);
             }
 
             // locked account cannot log in, even with the correct password
             if (await _userManager.IsLockedOutAsync(user))
             {
+                LogLoginFailure(dto.Email, "account locked out");
                 throw new LockedException(lockedMessage);
             }
 
@@ -117,9 +127,20 @@ namespace MediCare.Services.Implementations
 
                 if (await _userManager.IsLockedOutAsync(user))
                 {
+                    LogLoginFailure(dto.Email, "wrong password (account is now locked out)");
                     throw new LockedException(lockedMessage);
                 }
 
+                LogLoginFailure(dto.Email, "wrong password");
+                throw new UnauthorizedException(invalidLoginMessage);
+            }
+
+            // There is no email confirmation flow in this clinic app, so a user
+            // whose address is somehow unconfirmed must not be able to log in,
+            // but the public message stays the same as for a wrong password.
+            if (!user.EmailConfirmed)
+            {
+                LogLoginFailure(dto.Email, "email not confirmed");
                 throw new UnauthorizedException(invalidLoginMessage);
             }
 
@@ -129,6 +150,7 @@ namespace MediCare.Services.Implementations
             // The account was deactivated by an Admin, We say after the password was proven correct
             if (!user.IsActive)
             {
+                LogLoginFailure(dto.Email, "account is inactive");
                 throw new ForbiddenException("This account is not active. Please contact the clinic.");
             }
 
@@ -217,6 +239,16 @@ namespace MediCare.Services.Implementations
 
         //  Helpers 
 
+        // In Development the console shows the real reason a login failed.
+        // In Production only the generic public message is ever shown.
+        private void LogLoginFailure(string email, string reason)
+        {
+            if (_environment.IsDevelopment())
+            {
+                _logger.LogWarning("Login failed for {Email}: {Reason}.", email?.Trim(), reason);
+            }
+        }
+
         private ApplicationUser CreateUserObject(string fullName, string email, string phoneNumber)
         {
             ApplicationUser user = new ApplicationUser();
@@ -225,6 +257,7 @@ namespace MediCare.Services.Implementations
             user.UserName = email.Trim();   // email is the user name
             user.PhoneNumber = phoneNumber.Trim();
             user.IsActive = true;
+            user.EmailConfirmed = true;     // there is no confirmation email flow in this app
             return user;
         }
 

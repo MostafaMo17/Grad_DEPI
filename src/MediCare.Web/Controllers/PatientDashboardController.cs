@@ -33,7 +33,7 @@ public class PatientDashboardController : Controller
     [HttpGet]
     public async Task<IActionResult> Index()
     {
-        PatientDashboardViewModel model = new PatientDashboardViewModel();
+        PatientPageViewModel model = new PatientPageViewModel();
 
         string fullName = User.Identity?.Name ?? "Patient";
         model.FullName = fullName;
@@ -102,7 +102,7 @@ public class PatientDashboardController : Controller
         return View(model);
     }
 
-    private static void FillAppointments(PatientDashboardViewModel model, List<AppointmentDto> appointments)
+    private static void FillAppointments(PatientPageViewModel model, List<AppointmentDto> appointments)
     {
         DateTime nowUtc = DateTime.UtcNow;
         DateOnly todayCairo = CairoTime.Today();
@@ -164,7 +164,7 @@ public class PatientDashboardController : Controller
     }
 
     private static void FillRecordsAndPrescriptions(
-        PatientDashboardViewModel model,
+        PatientPageViewModel model,
         List<MedicalRecordApiDto> records)
     {
         model.RecordCount = records.Count;

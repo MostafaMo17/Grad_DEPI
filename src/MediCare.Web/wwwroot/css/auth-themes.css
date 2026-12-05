@@ -147,6 +147,22 @@ body:has(.pt-screen) {
     padding: 40px 44px;
 }
 
+/* Shared MediCare logo shown above the form on every auth screen. */
+.pt-logo {
+    display: flex;
+    justify-content: center;
+    margin: 0 0 1.25rem;
+}
+
+    .pt-logo img {
+        display: block;
+        width: 88px;
+        height: 88px;
+        max-width: 96px;
+        max-height: 96px;
+        object-fit: contain;
+    }
+
     .pt-card h2 {
         font-family: 'Cormorant Garamond', Georgia, serif;
         font-size: 2.4rem;

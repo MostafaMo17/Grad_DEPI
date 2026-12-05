@@ -93,7 +93,9 @@ namespace MediCare.Services.Implementations
                 DoctorId = doctor.DoctorId,
                 From = from,
                 To = to,
-                Slots = slots.OrderBy(s => s.StartDateTimeUtc).ToList()
+                Slots = slots.OrderBy(s => s.StartDateTimeUtc)
+                    .DistinctBy(s => s.StartDateTimeUtc)
+                    .ToList()
             };
 
             return result;
