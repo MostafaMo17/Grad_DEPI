@@ -1,133 +1,648 @@
 ﻿@model AdminDoctorsViewModel
 @{
     Layout = "_AdminLayout";
-    ViewData["Title"] = "Doctors";
+    ViewData["Title"] = "Doctors Management";
     string[] statuses = { "Pending", "Approved", "Rejected", "All" };
-    string Initials(string fullName)
+
+    var items = Model?.Result?.Items ?? new();
+    int totalCount = Model?.Result?.TotalCount ?? items.Count;
+    int approvedCount = items.Count(d => d.ApprovalStatus == "Approved");
+    int pendingCount = items.Count(d => d.ApprovalStatus == "Pending");
+    int rejectedCount = items.Count(d => d.ApprovalStatus == "Rejected");
+    double activePercent = totalCount > 0 ? Math.Round((double)approvedCount / totalCount * 100, 1) : 0;
+
+    var specialties = items
+        .Where(d => !string.IsNullOrWhiteSpace(d.Specialization))
+        .Select(d => d.Specialization!)
+        .Distinct()
+        .OrderBy(s => s)
+        .ToList();
+
+    string Initials(string? fullName)
     {
-        var parts = fullName.Replace("Dr.", string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (string.IsNullOrWhiteSpace(fullName)) return "?";
+        var parts = fullName.Replace("Dr.", string.Empty, StringComparison.OrdinalIgnoreCase)
+                            .Split(' ', StringSplitOptions.RemoveEmptyEntries);
         if (parts.Length == 0) return "?";
-        return parts.Length == 1 ? parts[0].Substring(0, 1).ToUpperInvariant()
-            : (parts[0].Substring(0, 1) + parts[^1].Substring(0, 1)).ToUpperInvariant();
+        return parts.Length == 1
+            ? parts[0][..1].ToUpperInvariant()
+            : (parts[0][..1] + parts[^1][..1]).ToUpperInvariant();
     }
 }
 
-<div class="ad-header">
-    <div>
-        <h1 class="ad-title">Doctors</h1>
-        <p class="ad-subtitle">Review registrations and approve or reject doctor accounts.</p>
-    </div>
-</div>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 
-<partial name="_AdminAlerts" model="Model.ErrorMessage" />
+<style>
+    .mc-figma-wrap {
+        background: #faf8f5;
+        border-radius: 16px;
+        padding: 24px;
+        color: #11132f;
+    }
 
-<div class="ad-toolbar">
-    <div class="ad-tabs" role="tablist">
-        @foreach (var s in statuses)
-        {
-            <a class="ad-tab @(Model.Status == s ? "active" : "")" asp-action="Doctors" asp-route-status="@s" asp-route-search="@Model.Search">@s</a>
+    .mc-kpi-box {
+        background: #fff;
+        border: 1px solid #eeeae7;
+        border-radius: 16px;
+        padding: 18px 20px;
+        height: 100%;
+    }
+
+    .mc-kpi-box-pink {
+        background: linear-gradient(135deg, #ffffff 55%, #fcf0f5 100%);
+    }
+
+    .mc-kpi-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+        color: #777783;
+    }
+
+    .mc-kpi-icon {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        background: #f6f4f1;
+        color: #11132f;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+    }
+
+    .mc-kpi-icon-pink {
+        background: #f9dce8;
+        color: #a23968;
+    }
+
+    .mc-kpi-num {
+        font-size: 30px;
+        font-weight: 700;
+        line-height: 1.1;
+        margin-top: 12px;
+        color: #11132f;
+    }
+
+    .mc-kpi-sub {
+        margin-top: 10px;
+        font-size: 12px;
+        color: #777783;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .mc-pill-pink {
+        background: #f9dce8;
+        color: #a23968;
+        border-radius: 20px;
+        padding: 3px 10px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .mc-dot-pink {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #a23968;
+        display: inline-block;
+    }
+
+    .mc-btn-burgundy {
+        background: #a23968;
+        color: #fff;
+        border: 0;
+        border-radius: 10px;
+        padding: 10px 18px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+        .mc-btn-burgundy:hover {
+            background: #852c55;
+            color: #fff;
         }
-    </div>
-    <form method="get" asp-action="Doctors" class="ad-search">
-        <input type="hidden" name="status" value="@Model.Status" />
-        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-        <input name="search" value="@Model.Search" class="ad-input" placeholder="Search by name or email" />
-        <button type="submit" class="ad-btn ad-btn-primary">Search</button>
-    </form>
-</div>
 
-<div class="ad-card">
-    <div class="ad-table-wrap">
-        <table class="ad-table">
-            <thead>
-                <tr>
-                    <th scope="col">Doctor</th>
-                    <th scope="col">Specialization</th>
-                    <th scope="col">License</th>
-                    <th scope="col">Fee</th>
-                    <th scope="col">Status</th>
-                    <th scope="col" class="ad-right">Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                @if (Model.Result.Items.Count == 0)
-                {
-                    <tr>
-                        <td colspan="6">
-                            <div class="ad-empty">
-                                <div class="ad-empty-icon"><svg viewBox="0 0 24 24"><path d="M4 21v-1a6 6 0 0 1 6-6h1" /><circle cx="10" cy="7" r="4" /><path d="M17 15v6M14 18h6" /></svg></div>
-                                <strong>No doctors in this list</strong>
-                                Try another status or clear the search.
-                            </div>
-                        </td>
-                    </tr>
-                }
-                @foreach (var doctor in Model.Result.Items)
-                {
-                    <tr>
-                        <td>
-                            <div class="ad-person">
-                                <span class="ad-avatar">@Initials(doctor.FullName)</span>
-                                <div>
-                                    <div class="ad-person-name">@doctor.FullName</div>
-                                    <div class="ad-person-sub">@doctor.Email</div>
-                                </div>
-                            </div>
-                        </td>
-                        <td><span class="ad-chip">@doctor.Specialization</span></td>
-                        <td><span class="ad-mono">@doctor.LicenseNumber</span></td>
-                        <td class="ad-num">@doctor.ConsultationFee.ToString("0.##")</td>
-                        <td>
-                            <span class="ad-pill @(doctor.ApprovalStatus == "Approved" ? "ad-pill-approved" : doctor.ApprovalStatus == "Rejected" ? "ad-pill-rejected" : "ad-pill-pending")">@doctor.ApprovalStatus</span>
-                        </td>
-                        <td>
-                            <div class="ad-actions">
-                                @if (doctor.ApprovalStatus != "Approved")
-                                {
-                                    <form asp-action="ApproveDoctor" method="post">
-                                        <input type="hidden" name="id" value="@doctor.DoctorId" />
-                                        <input type="hidden" name="status" value="@Model.Status" />
-                                        <input type="hidden" name="search" value="@Model.Search" />
-                                        <input type="hidden" name="page" value="@Model.Page" />
-                                        <button type="submit" class="ad-btn ad-btn-primary ad-btn-sm">Approve</button>
-                                    </form>
-                                }
-                                @if (doctor.ApprovalStatus != "Rejected")
-                                {
-                                    <details class="ad-reject">
-                                        <summary class="ad-btn ad-btn-ghost-danger ad-btn-sm">Reject</summary>
-                                        <form asp-action="RejectDoctor" method="post" class="ad-reject-form">
-                                            <input type="hidden" name="id" value="@doctor.DoctorId" />
-                                            <input type="hidden" name="status" value="@Model.Status" />
-                                            <input type="hidden" name="search" value="@Model.Search" />
-                                            <input type="hidden" name="page" value="@Model.Page" />
-                                            <input name="reason" class="ad-input" placeholder="Reason (optional)" maxlength="500" />
-                                            <button type="submit" class="ad-btn ad-btn-ghost-danger ad-btn-sm">Confirm</button>
-                                        </form>
-                                    </details>
-                                }
-                            </div>
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
-</div>
+    .mc-btn-light-outline {
+        background: #fff;
+        color: #11132f;
+        border: 1px solid #e5e0dc;
+        border-radius: 10px;
+        padding: 9px 15px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
 
-@if (Model.TotalPages > 1)
-{
-    <div class="ad-pager">
-        <span>Page @Model.Page of @Model.TotalPages</span>
-        <div class="ad-pager-links">
-            @if (Model.Page > 1)
-            {
-                <a class="ad-btn ad-btn-ghost ad-btn-sm" asp-action="Doctors" asp-route-status="@Model.Status" asp-route-search="@Model.Search" asp-route-page="@(Model.Page - 1)">Previous</a>
-            }
-            @if (Model.Page < Model.TotalPages)
-            {
-                <a class="ad-btn ad-btn-ghost ad-btn-sm" asp-action="Doctors" asp-route-status="@Model.Status" asp-route-search="@Model.Search" asp-route-page="@(Model.Page + 1)">Next</a>
-            }
+    .mc-panel {
+        background: #fff;
+        border: 1px solid #eeeae7;
+        border-radius: 16px;
+        padding: 18px;
+        margin: 20px 0;
+    }
+
+    .mc-field {
+        background: #f6f4f1;
+        border: 1px solid transparent;
+        border-radius: 10px;
+        min-height: 40px;
+        padding: 8px 12px;
+        font-size: 13px;
+        width: 100%;
+    }
+
+    .mc-tabs-bar {
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        background: #f6f4f1;
+        padding: 4px;
+        border-radius: 11px;
+    }
+
+    .mc-tab-link {
+        color: #62616d;
+        text-decoration: none;
+        font-size: 13px;
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-weight: 500;
+    }
+
+        .mc-tab-link.active {
+            background: #fff;
+            color: #11132f;
+            font-weight: 700;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+        }
+
+    .mc-grid-table {
+        width: 100%;
+        min-width: 820px;
+        border-collapse: collapse;
+        margin-top: 14px;
+    }
+
+        .mc-grid-table thead th {
+            background: #faf8f5;
+            color: #777783;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .4px;
+            padding: 14px;
+            border-bottom: 1px solid #eeeae7;
+            text-align: left;
+        }
+
+        .mc-grid-table tbody td {
+            padding: 15px 14px;
+            border-bottom: 1px solid #f2efec;
+            vertical-align: middle;
+            font-size: 13px;
+        }
+
+    .mc-row-pending {
+        background: #fdf8fa;
+    }
+
+    .mc-avatar-badge {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: #11132f;
+        color: #fff;
+        font-weight: 700;
+        font-size: 12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .mc-avatar-pink {
+        background: #f9dce8;
+        color: #a23968;
+    }
+
+    .mc-license-code {
+        background: #f6f4f1;
+        padding: 4px 8px;
+        border-radius: 6px;
+        font-family: monospace;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .mc-status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 11px;
+        border-radius: 20px;
+        font-size: 11.5px;
+        font-weight: 600;
+    }
+
+    .mc-st-approved {
+        background: #f1efec;
+        color: #34343c;
+    }
+
+    .mc-st-pending {
+        background: #f9dce8;
+        color: #a23968;
+    }
+
+    .mc-st-rejected {
+        background: #fce8e8;
+        color: #a33c3c;
+    }
+
+    .mc-bottom-card {
+        background: #fff;
+        border: 1px solid #eeeae7;
+        border-radius: 16px;
+        padding: 18px;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .mc-notice-dark {
+        background: #11132f;
+        color: #fff;
+        border-radius: 16px;
+        padding: 20px;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+</style>
+
+<div class="mc-figma-wrap">
+
+    <partial name="_AdminAlerts" model="Model?.ErrorMessage" />
+
+    <!-- KPI Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="mc-kpi-box">
+                <div class="mc-kpi-top">
+                    <span>Total Directory</span>
+                    <span class="mc-kpi-icon"><i class="bi bi-person-badge"></i></span>
+                </div>
+                <div class="mc-kpi-num">@totalCount</div>
+                <div class="mc-kpi-sub">
+                    <span class="mc-pill-pink">Directory</span>
+                    <span>Registered physicians</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="mc-kpi-box">
+                <div class="mc-kpi-top">
+                    <span>Clinical Duty Active</span>
+                    <span class="mc-kpi-icon"><i class="bi bi-shield-check"></i></span>
+                </div>
+                <div class="mc-kpi-num">@approvedCount</div>
+                <div class="mc-kpi-sub">
+                    <span class="mc-dot-pink"></span>
+                    <span>@activePercent% approved in view</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="mc-kpi-box mc-kpi-box-pink">
+                <div class="mc-kpi-top" style="color:#a23968">
+                    <span>Credential Review</span>
+                    <span class="mc-kpi-icon mc-kpi-icon-pink"><i class="bi bi-clipboard-check"></i></span>
+                </div>
+                <div class="mc-kpi-num" style="color:#a23968">@pendingCount</div>
+                <div class="mc-kpi-sub">
+                    <span class="mc-pill-pink">Requires sign-off</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="mc-kpi-box">
+                <div class="mc-kpi-top">
+                    <span>Rejected Accounts</span>
+                    <span class="mc-kpi-icon"><i class="bi bi-person-x"></i></span>
+                </div>
+                <div class="mc-kpi-num">@rejectedCount</div>
+                <div class="mc-kpi-sub">
+                    <span>Declined registrations</span>
+                </div>
+            </div>
         </div>
     </div>
-}
+
+    <!-- Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+        <div>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <h1 class="h3 fw-bold mb-0">Doctors Management</h1>
+                <span class="mc-pill-pink fw-bold">@totalCount Records</span>
+            </div>
+            <p class="text-muted mt-2 mb-0" style="max-width:500px; font-size:13.5px;">
+                Manage active medical staff, review licensing verifications, and authorize credentialing applications across regional facilities.
+            </p>
+        </div>
+
+        <div class="d-flex flex-column align-items-end gap-2">
+            <button type="button" id="mcPrintBtn" class="mc-btn-light-outline">
+                <i class="bi bi-download"></i> Export Registry
+            </button>
+            <a asp-controller="Doctors" asp-action="Create" class="mc-btn-burgundy">
+                <i class="bi bi-person-plus"></i> + Add New Doctor
+            </a>
+        </div>
+    </div>
+
+    <!-- Search, Filter & Table -->
+    <div class="mc-panel">
+        <form id="mcDoctorsFilterForm" method="get" asp-action="Doctors" class="row g-2 mb-3">
+            <input type="hidden" name="status" value="@Model?.Status" />
+            <div class="col-12 col-lg-6">
+                <input id="mcSearchInput" name="search" value="@Model?.Search" class="mc-field" placeholder="Search doctor by name, email, specialty, or license ID..." />
+            </div>
+            <div class="col-12 col-md-5 col-lg-3">
+                <select id="mcSpecialtyFilter" class="mc-field">
+                    <option value="">All Specialties</option>
+                    @foreach (var spec in specialties)
+                    {
+                        <option value="@spec">@spec</option>
+                    }
+                </select>
+            </div>
+            <div class="col-12 col-md-5 col-lg-2">
+                <select class="mc-field">
+                    <option value="">All Facilities</option>
+                    <option value="Main">Main Clinic</option>
+                </select>
+            </div>
+            <div class="col-12 col-md-2 col-lg-1">
+                <button type="submit" class="mc-btn-burgundy w-100 justify-content-center">Search</button>
+            </div>
+        </form>
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div class="mc-tabs-bar" role="tablist">
+                @foreach (var s in statuses)
+                {
+                    <a class="mc-tab-link @(Model?.Status == s ? "active" : "")"
+                       asp-action="Doctors"
+                       asp-route-status="@s"
+                       asp-route-search="@Model?.Search">@s</a>
+                }
+            </div>
+            <span class="text-muted small">Sort by: <strong class="text-dark">Recent Activity</strong></span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="mc-grid-table" id="mcDoctorsTable">
+                <thead>
+                    <tr>
+                        <th>Doctor &amp; Specialty</th>
+                        <th>Department / Clinic</th>
+                        <th>License ID</th>
+                        <th>Fee</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (items.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">
+                                <i class="bi bi-person-plus fs-4 d-block mb-2"></i>
+                                <strong>No doctors in this list</strong><br />
+                                Try another status or clear the search.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var doctor in items)
+                        {
+                            var isPending = doctor.ApprovalStatus == "Pending";
+                            var badgeClass = doctor.ApprovalStatus == "Approved"
+                                ? "mc-st-approved"
+                                : doctor.ApprovalStatus == "Rejected"
+                                    ? "mc-st-rejected"
+                                    : "mc-st-pending";
+
+                            <tr class="@(isPending ? "mc-row-pending" : "")" data-specialty="@doctor.Specialization">
+                                <td>
+                                    <div class="d-flex align-items-center gap-3">
+                                        <span class="mc-avatar-badge @(isPending ? "mc-avatar-pink" : "")">@Initials(doctor.FullName)</span>
+                                        <div>
+                                            <div class="fw-bold d-flex align-items-center gap-1">
+                                                <span>@doctor.FullName</span>
+                                                @if (isPending)
+                                                {
+                                                    <span class="mc-pill-pink" style="font-size:10px; padding:1px 6px;">NEW</span>
+                                                }
+                                            </div>
+                                            <div class="text-muted small">@doctor.Specialization &bull; @doctor.Email</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="fw-semibold">MediCare Medical Center</div>
+                                    <div class="text-muted small">@doctor.Specialization Unit</div>
+                                </td>
+                                <td>
+                                    <span class="mc-license-code">@doctor.LicenseNumber</span>
+                                </td>
+                                <td class="fw-bold">
+                                    @doctor.ConsultationFee.ToString("0.##")
+                                </td>
+                                <td>
+                                    <span class="mc-status-badge @badgeClass">@doctor.ApprovalStatus</span>
+                                </td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex align-items-center gap-2">
+                                        @if (doctor.ApprovalStatus != "Approved")
+                                        {
+                                            <form asp-action="ApproveDoctor" method="post" class="m-0">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@doctor.DoctorId" />
+                                                <input type="hidden" name="status" value="@Model?.Status" />
+                                                <input type="hidden" name="search" value="@Model?.Search" />
+                                                <input type="hidden" name="page" value="@Model?.Page" />
+                                                <button type="submit" class="mc-btn-burgundy py-1 px-3 small">Approve</button>
+                                            </form>
+                                        }
+                                        @if (doctor.ApprovalStatus != "Rejected")
+                                        {
+                                            <details class="d-inline-block">
+                                                <summary class="btn btn-sm btn-outline-danger rounded-3">Reject</summary>
+                                                <form asp-action="RejectDoctor" method="post" class="mt-2 d-flex gap-1">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="id" value="@doctor.DoctorId" />
+                                                    <input type="hidden" name="status" value="@Model?.Status" />
+                                                    <input type="hidden" name="search" value="@Model?.Search" />
+                                                    <input type="hidden" name="page" value="@Model?.Page" />
+                                                    <input name="reason" class="mc-field py-1 px-2 small" placeholder="Reason (optional)" maxlength="500" />
+                                                    <button type="submit" class="btn btn-sm btn-danger rounded-3">Confirm</button>
+                                                </form>
+                                            </details>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if ((Model?.TotalPages ?? 1) > 1)
+        {
+            <div class="d-flex justify-content-between align-items-center pt-3 mt-2 border-top small">
+                <span>Page @Model?.Page of @Model?.TotalPages</span>
+                <div class="d-flex gap-2">
+                    @if ((Model?.Page ?? 1) > 1)
+                    {
+                        <a class="mc-btn-light-outline py-1 px-3"
+                           asp-action="Doctors"
+                           asp-route-status="@Model?.Status"
+                           asp-route-search="@Model?.Search"
+                           asp-route-page="@((Model?.Page ?? 2) - 1)">Previous</a>
+                    }
+                    @if ((Model?.Page ?? 1) < (Model?.TotalPages ?? 1))
+                    {
+                        <a class="mc-btn-light-outline py-1 px-3"
+                           asp-action="Doctors"
+                           asp-route-status="@Model?.Status"
+                           asp-route-search="@Model?.Search"
+                           asp-route-page="@((Model?.Page ?? 1) + 1)">Next</a>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Bottom Cards -->
+    <div class="row g-3">
+        <div class="col-12 col-lg-4">
+            <div class="mc-bottom-card">
+                <div>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="fw-bold mb-0"><i class="bi bi-clipboard2-check me-2" style="color:#a23968;"></i>Licensure Pipeline</h6>
+                        <span class="mc-field py-1 px-2 w-auto small fw-semibold">Active Cycle</span>
+                    </div>
+                    <p class="text-muted small">Credential verification progress across current records.</p>
+                    <div class="d-flex justify-content-between small fw-semibold mb-1">
+                        <span>Approval Rate</span>
+                        <span style="color:#a23968;">@activePercent%</span>
+                    </div>
+                    <div class="progress" style="height:6px; background:#f6f4f1;">
+                        <div class="progress-bar" style="width:@activePercent%; background:#a23968;"></div>
+                    </div>
+                </div>
+                <div class="pt-2 mt-3 border-top small text-muted">
+                    Pending sign-offs: <strong class="text-dark">@pendingCount</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-4">
+            <div class="mc-bottom-card">
+                <div>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="fw-bold mb-0"><i class="bi bi-diagram-3 me-2" style="color:#a23968;"></i>Specialty Breakdown</h6>
+                        <span class="mc-pill-pink">@specialties.Count Specialties</span>
+                    </div>
+                    <div class="d-flex flex-column gap-2 mt-2">
+                        @foreach (var spec in specialties.Take(3))
+                        {
+                            <div class="d-flex justify-content-between align-items-center p-2 rounded-3" style="background:#faf8f5; font-size:13px;">
+                                <span><span class="mc-dot-pink me-2"></span>@spec</span>
+                                <strong>@items.Count(d => d.Specialization == spec) Doctors</strong>
+                            </div>
+                        }
+                    </div>
+                </div>
+                <div class="pt-2 mt-3 border-top small text-muted">
+                    Synced with AdminDoctorsViewModel
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-4">
+            <div class="mc-notice-dark">
+                <div>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="small fw-bold" style="color:#e58db2; letter-spacing:.6px;">CHIEF ADMIN NOTICE</span>
+                        <i class="bi bi-megaphone" style="color:#e58db2;"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Credentialing Review</h5>
+                    <p class="small mb-3" style="color:#b2b4c7;">
+                        Verify license numbers and consultation fees before approving doctor accounts. Pending requests: <strong>@pendingCount</strong>.
+                    </p>
+                </div>
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="small" style="color:#9e9fb1;">Admin Portal</span>
+                    <a asp-controller="Doctors" asp-action="Create" class="mc-btn-burgundy py-1 px-3 small">
+                        + New Doctor
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    (function () {
+        var rawSelect = document.getElementById('mcSpecialtyFilter');
+        var rawTable = document.getElementById('mcDoctorsTable');
+
+        if (rawSelect instanceof HTMLSelectElement && rawTable instanceof HTMLTableElement) {
+            var selectEl = rawSelect;
+            var tableEl = rawTable;
+
+            selectEl.addEventListener('change', function () {
+                var selected = selectEl.value;
+                var rows = tableEl.querySelectorAll('tbody tr[data-specialty]');
+
+                rows.forEach(function (row) {
+                    if (row instanceof HTMLElement) {
+                        var rowSpec = row.getAttribute('data-specialty') || '';
+                        row.style.display = (!selected || rowSpec === selected) ? '' : 'none';
+                    }
+                });
+            });
+        }
+
+        var rawPrintBtn = document.getElementById('mcPrintBtn');
+        if (rawPrintBtn instanceof HTMLElement) {
+            rawPrintBtn.addEventListener('click', function () {
+                window.print();
+            });
+        }
+    })();
+</script>

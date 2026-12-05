@@ -1,6 +1,8 @@
-﻿using MediCare.Web.Models;
+﻿
+using MediCare.Web.Models;
 using MediCare.Web.Models.Api;
 using MediCare.Web.Services;
+using MedicalRecordDto = MediCare.Services.Dtos.MedicalRecordDto;
 using MediCare.Web.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -17,14 +19,23 @@ public class DoctorAppointmentsController : Controller
     private const int WeekPageSize = 100; // the API maximum
 
     private readonly AppointmentApiClient _appointmentClient;
+    private readonly MedicalRecordsApiClient _medicalRecordsClient;
 
-    public DoctorAppointmentsController(AppointmentApiClient appointmentClient)
+    public DoctorAppointmentsController(
+        AppointmentApiClient appointmentClient,
+        MedicalRecordsApiClient medicalRecordsClient)
     {
         _appointmentClient = appointmentClient;
+        _medicalRecordsClient = medicalRecordsClient;
     }
 
     [HttpGet]
-    public async Task<IActionResult> Index(string? status, DateOnly? from, DateOnly? to, bool oldestFirst = false, int page = 1)
+    public async Task<IActionResult> Index(
+        string? status,
+        DateOnly? from,
+        DateOnly? to,
+        bool oldestFirst = false,
+        int page = 1)
     {
         DoctorAppointmentsListViewModel model = new DoctorAppointmentsListViewModel
         {
@@ -38,8 +49,9 @@ public class DoctorAppointmentsController : Controller
 
         try
         {
-            PagedResultDto<AppointmentDto> result = await _appointmentClient.GetMyAppointmentsAsync(
-                status, from, to, oldestFirst, page, ListPageSize);
+            PagedResultDto<AppointmentDto> result =
+                await _appointmentClient.GetMyAppointmentsAsync(
+                    status, from, to, oldestFirst, page, ListPageSize);
 
             model.Items = result.Items;
             model.Page = result.Page;
@@ -77,13 +89,18 @@ public class DoctorAppointmentsController : Controller
         for (int i = 0; i < 7; i++)
         {
             DateOnly date = weekStart.AddDays(i);
-            model.Days.Add(new DoctorWeekDayViewModel { Date = date, IsToday = date == today });
+            model.Days.Add(new DoctorWeekDayViewModel
+            {
+                Date = date,
+                IsToday = date == today
+            });
         }
 
         try
         {
-            PagedResultDto<AppointmentDto> result = await _appointmentClient.GetMyAppointmentsAsync(
-                null, weekStart, weekEnd, true, 1, WeekPageSize);
+            PagedResultDto<AppointmentDto> result =
+                await _appointmentClient.GetMyAppointmentsAsync(
+                    null, weekStart, weekEnd, true, 1, WeekPageSize);
 
             foreach (AppointmentDto appointment in result.Items)
             {
@@ -118,7 +135,14 @@ public class DoctorAppointmentsController : Controller
     {
         try
         {
-            AppointmentDto appointment = await _appointmentClient.GetAppointmentAsync(id);
+            AppointmentDto appointment =
+                await _appointmentClient.GetAppointmentAsync(id);
+
+            MedicalRecordDto? medicalRecord =
+                await _medicalRecordsClient.GetByAppointmentIdAsync(id);
+
+            ViewBag.MedicalRecord = medicalRecord;
+
             return View(appointment);
         }
         catch (ApiException ex) when (ex.StatusCode != 401 && ex.StatusCode != 403)
@@ -127,7 +151,8 @@ public class DoctorAppointmentsController : Controller
         }
         catch (HttpRequestException)
         {
-            TempData["AppointmentError"] = "Cannot reach the API. Make sure MediCare.API is running.";
+            TempData["AppointmentError"] =
+                "Cannot reach the API. Make sure MediCare.API is running.";
         }
 
         return RedirectToAction(nameof(Index));
@@ -147,18 +172,23 @@ public class DoctorAppointmentsController : Controller
         }
         catch (HttpRequestException)
         {
-            TempData["AppointmentError"] = "Cannot reach the API. Make sure MediCare.API is running.";
+            TempData["AppointmentError"] =
+                "Cannot reach the API. Make sure MediCare.API is running.";
         }
 
         return RedirectToAction(nameof(Details), new { id });
     }
 
     [HttpPost]
-    public async Task<IActionResult> Reject(int id, RejectAppointmentFormViewModel form)
+    public async Task<IActionResult> Reject(
+        int id,
+        RejectAppointmentFormViewModel form)
     {
         if (!ModelState.IsValid)
         {
-            TempData["AppointmentError"] = "Please write the reason for rejecting the appointment.";
+            TempData["AppointmentError"] =
+                "Please write the reason for rejecting the appointment.";
+
             return RedirectToAction(nameof(Details), new { id });
         }
 
@@ -173,7 +203,8 @@ public class DoctorAppointmentsController : Controller
         }
         catch (HttpRequestException)
         {
-            TempData["AppointmentError"] = "Cannot reach the API. Make sure MediCare.API is running.";
+            TempData["AppointmentError"] =
+                "Cannot reach the API. Make sure MediCare.API is running.";
         }
 
         return RedirectToAction(nameof(Details), new { id });
@@ -185,7 +216,8 @@ public class DoctorAppointmentsController : Controller
         try
         {
             await _appointmentClient.CompleteAsync(id);
-            TempData["AppointmentSuccess"] = "The appointment was marked as completed.";
+            TempData["AppointmentSuccess"] =
+                "The appointment was marked as completed.";
         }
         catch (ApiException ex) when (ex.StatusCode != 401 && ex.StatusCode != 403)
         {
@@ -193,7 +225,8 @@ public class DoctorAppointmentsController : Controller
         }
         catch (HttpRequestException)
         {
-            TempData["AppointmentError"] = "Cannot reach the API. Make sure MediCare.API is running.";
+            TempData["AppointmentError"] =
+                "Cannot reach the API. Make sure MediCare.API is running.";
         }
 
         return RedirectToAction(nameof(Details), new { id });
@@ -205,7 +238,8 @@ public class DoctorAppointmentsController : Controller
         try
         {
             await _appointmentClient.NoShowAsync(id);
-            TempData["AppointmentSuccess"] = "The appointment was marked as no-show.";
+            TempData["AppointmentSuccess"] =
+                "The appointment was marked as no-show.";
         }
         catch (ApiException ex) when (ex.StatusCode != 401 && ex.StatusCode != 403)
         {
@@ -213,7 +247,8 @@ public class DoctorAppointmentsController : Controller
         }
         catch (HttpRequestException)
         {
-            TempData["AppointmentError"] = "Cannot reach the API. Make sure MediCare.API is running.";
+            TempData["AppointmentError"] =
+                "Cannot reach the API. Make sure MediCare.API is running.";
         }
 
         return RedirectToAction(nameof(Details), new { id });

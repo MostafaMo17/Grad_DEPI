@@ -1,257 +1,90 @@
 ﻿@model List<MediCare.Services.Dtos.DoctorDto>
 
 @{
+    Layout = "_AdminLayout";
     ViewData["Title"] = "Doctors Management";
 
     var doctors = Model ?? new List<MediCare.Services.Dtos.DoctorDto>();
-    var totalDoctors = doctors.Count;
-    var approvedDoctors = doctors.Count(d => d.ApprovalStatus == "Approved");
-    var pendingDoctors = doctors.Count(d => d.ApprovalStatus == "Pending");
-    var rejectedDoctors = doctors.Count(d => d.ApprovalStatus == "Rejected");
+
+    int CountOf(string key, int fallback) => ViewData[key] is int n ? n : fallback;
+
+    var totalDoctors = CountOf("TotalCount", doctors.Count);
+    var approvedDoctors = CountOf("ApprovedCount", doctors.Count(d => d.ApprovalStatus == "Approved"));
+    var pendingDoctors = CountOf("PendingCount", doctors.Count(d => d.ApprovalStatus == "Pending"));
+    var rejectedDoctors = CountOf("RejectedCount", doctors.Count(d => d.ApprovalStatus == "Rejected"));
 
     var currentStatus = ViewBag.Status?.ToString() ?? "All";
     var searchValue = ViewBag.Search?.ToString() ?? "";
     var selectedSpecialty = ViewBag.Specialty?.ToString() ?? "";
+    var hasFilter = !string.IsNullOrWhiteSpace(searchValue) || !string.IsNullOrEmpty(selectedSpecialty) || currentStatus != "All";
+
+    var sortValue = ViewBag.Sort?.ToString() ?? "default";
+    var pgNum = ViewData["Page"] as int? ?? 1;
+    var pgSize = ViewData["PageSize"] as int? ?? 10;
+    var pgTotal = ViewData["TotalPages"] as int? ?? 1;
+    var filteredCount = ViewData["FilteredCount"] as int? ?? doctors.Count;
+    var rowFrom = filteredCount == 0 ? 0 : (pgNum - 1) * pgSize + 1;
+    var rowTo = Math.Min(pgNum * pgSize, filteredCount);
+
+    string PageUrl(int target) => Url.Action("Index", new
+    {
+        search = searchValue,
+        status = currentStatus,
+        specialty = selectedSpecialty,
+        sort = sortValue,
+        pageSize = pgSize,
+        page = target
+    })!;
+
+    var pageWindow = new List<int?>();
+    if (pgTotal <= 7)
+    {
+        for (var i = 1; i <= pgTotal; i++)
+            pageWindow.Add(i);
+    }
+    else
+    {
+        pageWindow.Add(1);
+
+        if (pgNum > 3)
+            pageWindow.Add(null);
+
+        for (var i = Math.Max(2, pgNum - 1); i <= Math.Min(pgTotal - 1, pgNum + 1); i++)
+            pageWindow.Add(i);
+
+        if (pgNum < pgTotal - 2)
+            pageWindow.Add(null);
+
+        pageWindow.Add(pgTotal);
+    }
+
+    var specialties = (ViewBag.Specialties as IEnumerable<string>)
+        ?? doctors.Where(d => !string.IsNullOrWhiteSpace(d.Specialization))
+                  .Select(d => d.Specialization!)
+                  .Distinct()
+                  .OrderBy(s => s)
+                  .ToList();
+
+    string Initials(string? name)
+    {
+        var parts = (name ?? "").Replace("Dr.", "", StringComparison.OrdinalIgnoreCase)
+                                .Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+        return parts.Length == 0
+            ? "?"
+            : string.Concat(parts.Take(2).Select(p => char.ToUpperInvariant(p[0])));
+    }
 }
 
-<style>
-    .doctors-page {
-        background: #faf8f5;
-        min-height: 100vh;
-        padding: 28px;
-        color: #11132f;
-    }
+<link rel="stylesheet" href="~/css/doctors.css" asp-append-version="true" />
 
-    .doctor-stat {
-        background: #fff;
-        border: 1px solid #eeeae7;
-        border-radius: 14px;
-        padding: 22px;
-        height: 100%;
-    }
+<div class="dm-page">
 
-    .stat-label {
-        color: #777783;
-        font-size: 12px;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: .4px;
-    }
-
-    .stat-number {
-        font-size: 30px;
-        font-weight: 700;
-        margin-top: 15px;
-        color: #11132f;
-    }
-
-    .stat-note {
-        color: #777783;
-        font-size: 12px;
-    }
-
-    .doctors-heading h2 {
-        font-size: 26px;
-        font-weight: 700;
-        color: #11132f;
-    }
-
-    .doctors-heading p {
-        color: #777783;
-        max-width: 480px;
-        line-height: 1.6;
-    }
-
-    .records-count {
-        background: #f9dce8;
-        color: #a23968;
-        border-radius: 20px;
-        padding: 5px 11px;
-        font-size: 12px;
-        font-weight: 600;
-    }
-
-    .btn-doctor-primary {
-        background: #a23968;
-        color: #fff;
-        border: 0;
-        border-radius: 8px;
-        padding: 10px 16px;
-    }
-
-        .btn-doctor-primary:hover {
-            background: #852c55;
-            color: #fff;
-        }
-
-    .doctor-filter-box {
-        background: #fff;
-        border: 1px solid #eeeae7;
-        border-radius: 14px;
-        padding: 16px;
-        margin: 22px 0;
-    }
-
-        .doctor-filter-box .form-control,
-        .doctor-filter-box .form-select {
-            background-color: #f6f4f1;
-            border: 1px solid transparent;
-            border-radius: 8px;
-            min-height: 42px;
-            font-size: 13px;
-        }
-
-    .doctor-tabs {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-        margin-top: 18px;
-    }
-
-        .doctor-tabs a {
-            color: #62616d;
-            text-decoration: none;
-            font-size: 13px;
-            padding: 8px 12px;
-            border-radius: 8px;
-        }
-
-            .doctor-tabs a.active {
-                background: #f6f4f1;
-                color: #11132f;
-                font-weight: 700;
-            }
-
-    .doctor-table-wrapper {
-        background: #fff;
-        border: 1px solid #eeeae7;
-        border-radius: 14px;
-        overflow-x: auto;
-    }
-
-    .doctor-table {
-        min-width: 850px;
-        margin: 0;
-    }
-
-        .doctor-table thead th {
-            background: #f6f4f1;
-            color: #777783;
-            font-size: 11px;
-            font-weight: 600;
-            text-transform: uppercase;
-            padding: 17px 14px;
-            white-space: nowrap;
-        }
-
-        .doctor-table tbody td {
-            padding: 18px 14px;
-            vertical-align: middle;
-            font-size: 13px;
-            border-bottom: 1px solid #f1eeee;
-        }
-
-    .doctor-name {
-        font-weight: 700;
-        color: #11132f;
-    }
-
-    .doctor-specialty {
-        color: #777783;
-        font-size: 12px;
-        margin-top: 4px;
-    }
-
-    .doctor-license {
-        background: #f6f4f1;
-        padding: 5px 8px;
-        border-radius: 5px;
-        font-size: 11px;
-        font-weight: 600;
-    }
-
-    .doctor-status {
-        display: inline-block;
-        padding: 6px 11px;
-        border-radius: 20px;
-        font-size: 11px;
-        font-weight: 600;
-        white-space: nowrap;
-    }
-
-    .status-approved {
-        background: #eae9e7;
-        color: #34343c;
-    }
-
-    .status-pending {
-        background: #f9dce8;
-        color: #a23968;
-    }
-
-    .status-rejected {
-        background: #fce8e8;
-        color: #a33c3c;
-    }
-
-    .doctor-action {
-        border: 0;
-        border-radius: 6px;
-        padding: 7px 11px;
-        font-size: 12px;
-        text-decoration: none;
-        display: inline-block;
-        cursor: pointer;
-    }
-
-    .approve-action {
-        background: #a23968;
-        color: #fff;
-    }
-
-        .approve-action:hover {
-            background: #852c55;
-            color: #fff;
-        }
-
-    .reject-action {
-        background: #fce8e8;
-        color: #a33c3c;
-    }
-
-        .reject-action:hover {
-            background: #f5d3d3;
-            color: #842d2d;
-        }
-
-    .doctor-action-form {
-        display: inline-block;
-        margin: 0;
-    }
-
-    .empty-value {
-        color: #aaa;
-    }
-
-    @@media (max-width: 768px) {
-        .doctors-page {
-            padding: 15px;
-        }
-
-        .doctors-heading h2 {
-            font-size: 22px;
-        }
-    }
-</style>
-
-<div class="doctors-page">
-
-    <!-- Operation Messages -->
     @if (TempData["Success"] != null)
     {
         <div class="alert alert-success alert-dismissible fade show" role="alert">
             @TempData["Success"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
     }
 
@@ -259,133 +92,132 @@
     {
         <div class="alert alert-danger alert-dismissible fade show" role="alert">
             @TempData["Error"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
     }
 
     @if (ViewBag.Error != null)
     {
-        <div class="alert alert-danger" role="alert">
-            @ViewBag.Error
-        </div>
+        <div class="alert alert-danger" role="alert">@ViewBag.Error</div>
     }
 
     <!-- Statistics -->
     <div class="row g-3 mb-4">
-
         <div class="col-12 col-sm-6 col-xl-3">
-            <div class="doctor-stat">
-                <div class="stat-label">Total Directory</div>
-                <div class="stat-number">@totalDoctors</div>
+            <div class="dm-card dm-stat">
+                <div class="dm-stat-label">Total Directory</div>
+                <div class="dm-stat-num">@totalDoctors</div>
+                <div class="dm-note">Registered doctors</div>
             </div>
         </div>
 
         <div class="col-12 col-sm-6 col-xl-3">
-            <div class="doctor-stat">
-                <div class="stat-label">Clinical Duty Active</div>
-                <div class="stat-number">@approvedDoctors</div>
-                <div class="stat-note">Approved doctors</div>
-            </div>
-        </div>
-
-        <div class="col-12 col-sm-6 col-xl-3">
-            <div class="doctor-stat">
-                <div class="stat-label">Credential Review</div>
-                <div class="stat-number" style="color:#a23968">
-                    @pendingDoctors
+            <div class="dm-card dm-stat">
+                <div class="dm-stat-label">Clinical Duty Active</div>
+                <div class="dm-stat-num">@approvedDoctors</div>
+                <div class="dm-note">
+                    <span class="dm-dot"></span>
+                    @(totalDoctors == 0 ? "0" : (approvedDoctors * 100.0 / totalDoctors).ToString("0.0"))% approved
                 </div>
-                <div class="stat-note">Requires review</div>
             </div>
         </div>
 
         <div class="col-12 col-sm-6 col-xl-3">
-            <div class="doctor-stat">
-                <div class="stat-label">Clinical Load</div>
-                <div class="stat-number">—</div>
-                <div class="stat-note">Patient statistics unavailable</div>
+            <div class="dm-card dm-stat">
+                <div class="dm-stat-label" style="color:#a23968">Credential Review</div>
+                <div class="dm-stat-num wine">@pendingDoctors</div>
+                <div><span class="dm-chip">Requires sign-off</span></div>
             </div>
         </div>
 
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="dm-card dm-stat">
+                <div class="dm-stat-label">Clinical Load</div>
+                <div class="dm-stat-num">—</div>
+                <div class="dm-note">Patient statistics unavailable</div>
+            </div>
+        </div>
     </div>
 
-    <!-- Page Heading -->
-    <div class="doctors-heading d-flex flex-wrap justify-content-between align-items-center gap-3">
-
+    <!-- Page heading -->
+    <div class="dm-head d-flex flex-wrap justify-content-between align-items-center gap-3">
         <div>
             <div class="d-flex align-items-center gap-2 flex-wrap">
-                <h2 class="mb-0">Doctors Management</h2>
-                <span class="records-count">@totalDoctors Records</span>
+                <h2>Doctors Management</h2>
+                <span class="dm-count">@filteredCount Records</span>
             </div>
 
             <p class="mt-2 mb-0">
-                Manage active medical staff, review licensing
-                verifications, and authorize credentialing applications
-                across regional facilities.
+                Manage active medical staff, review licensing verifications, and authorize
+                credentialing applications across regional facilities.
             </p>
         </div>
 
         <div class="d-flex gap-2">
-            <button type="button" class="btn btn-light border">
+            <a asp-action="Export"
+               asp-route-search="@searchValue"
+               asp-route-status="@currentStatus"
+               asp-route-specialty="@selectedSpecialty"
+               asp-route-sort="@sortValue"
+               asp-route-pageSize="@pgSize"
+               class="btn btn-light border">
                 Export Registry
-            </button>
+            </a>
 
-            <a asp-controller="Doctors"
-               asp-action="Create"
-               class="btn btn-doctor-primary">
+            <a asp-controller="Doctors" asp-action="Create" class="btn dm-btn-primary">
                 + Add New Doctor
             </a>
         </div>
-
     </div>
 
-    <!-- Search and Filters -->
-    <div class="doctor-filter-box">
+    <!-- Search & filters -->
+    <div class="dm-card dm-filters">
+        <form id="filters" asp-controller="Doctors" asp-action="Index" method="get">
 
-        <form asp-controller="Doctors" asp-action="Index" method="get">
+            <input type="hidden" name="status" value="@currentStatus" />
 
             <div class="row g-2">
-
-                <div class="col-12 col-lg-6">
-                    <input type="text"
+                <div class="col-12 col-lg-8">
+                    <input type="search"
                            name="search"
                            value="@searchValue"
                            class="form-control"
                            placeholder="Search doctor by name, specialty, or license ID..." />
                 </div>
 
-                <div class="col-12 col-md-6 col-lg-3">
-                    <select name="specialty" class="form-select">
+                <div class="col-12 col-md-8 col-lg-3">
+                    <select name="specialty" class="form-select" aria-label="Specialty">
                         <option value="">All Specialties</option>
 
-                        @foreach (var specialty in doctors
-                            .Where(d => !string.IsNullOrWhiteSpace(d.Specialization))
-                            .Select(d => d.Specialization)
-                            .Distinct())
+                        @foreach (var specialty in specialties)
                         {
-                            <option value="@specialty"
-                                    selected="@(selectedSpecialty == specialty)">
+                            <option value="@specialty" selected="@(selectedSpecialty == specialty)">
                                 @specialty
                             </option>
                         }
                     </select>
                 </div>
 
-                <div class="col-12 col-md-6 col-lg-3">
-                    <select name="facility" class="form-select">
-                        <option value="">All Facilities</option>
-                    </select>
+                <div class="col-12 col-md-4 col-lg-1">
+                    <a asp-action="Index"
+                       class="btn btn-light border w-100 @(hasFilter ? "" : "disabled")"
+                       style="min-height:44px;display:grid;place-items:center"
+                       title="Clear filters"
+                       aria-label="Clear filters">
+                        ✕
+                    </a>
                 </div>
-
             </div>
 
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
 
-                <div class="doctor-tabs">
-
+                <div class="dm-tabs">
                     <a asp-action="Index"
                        asp-route-status="All"
                        asp-route-search="@searchValue"
                        asp-route-specialty="@selectedSpecialty"
+                       asp-route-sort="@sortValue"
+                       asp-route-pageSize="@pgSize"
                        class="@(currentStatus == "All" ? "active" : "")">
                         All Doctors (@totalDoctors)
                     </a>
@@ -394,6 +226,8 @@
                        asp-route-status="Approved"
                        asp-route-search="@searchValue"
                        asp-route-specialty="@selectedSpecialty"
+                       asp-route-sort="@sortValue"
+                       asp-route-pageSize="@pgSize"
                        class="@(currentStatus == "Approved" ? "active" : "")">
                         Active (@approvedDoctors)
                     </a>
@@ -402,168 +236,210 @@
                        asp-route-status="Pending"
                        asp-route-search="@searchValue"
                        asp-route-specialty="@selectedSpecialty"
+                       asp-route-sort="@sortValue"
+                       asp-route-pageSize="@pgSize"
                        class="@(currentStatus == "Pending" ? "active" : "")">
-                        Pending Approval (@pendingDoctors)
+                        Pending Approval <span class="dm-badge">@pendingDoctors</span>
                     </a>
 
                     <a asp-action="Index"
-                       asp-route-status="On Leave"
+                       asp-route-status="Rejected"
                        asp-route-search="@searchValue"
                        asp-route-specialty="@selectedSpecialty"
-                       class="@(currentStatus == "On Leave" ? "active" : "")">
-                        On Leave
+                       asp-route-sort="@sortValue"
+                       asp-route-pageSize="@pgSize"
+                       class="@(currentStatus == "Rejected" ? "active" : "")">
+                        Rejected (@rejectedDoctors)
                     </a>
-
                 </div>
 
-                <span class="stat-note">
-                    Sort by: Recent Activity
-                </span>
+                <label class="dm-sort">
+                    Sort by:
+
+                    <select name="sort">
+                        <option value="default" selected="@(sortValue == "default")">Default</option>
+                        <option value="name" selected="@(sortValue == "name")">Name (A–Z)</option>
+                        <option value="specialty" selected="@(sortValue == "specialty")">Specialization</option>
+                        <option value="status" selected="@(sortValue == "status")">Pending first</option>
+                    </select>
+                </label>
+
+                <button type="submit" class="btn btn-light border">
+                    Apply Filters
+                </button>
 
             </div>
-
         </form>
-
     </div>
 
-    <!-- Doctors Table -->
-    <div class="doctor-table-wrapper">
-
-        <table class="table doctor-table">
-
-            <thead>
-                <tr>
-                    <th>Doctor & Specialty</th>
-                    <th>Department / Clinic</th>
-                    <th>License ID</th>
-                    <th>Patients</th>
-                    <th>Status</th>
-                    <th class="text-end">Actions</th>
-                </tr>
-            </thead>
-
-            <tbody>
-
-                @if (!doctors.Any())
-                {
+    <!-- Table -->
+    <div class="dm-card">
+        <div class="dm-table-wrap">
+            <table class="table dm-table">
+                <thead>
                     <tr>
-                        <td colspan="6" class="text-center py-5">
-                            No doctors found.
-                        </td>
+                        <th>Doctor &amp; Specialty</th>
+                        <th>Department / Clinic</th>
+                        <th>License ID</th>
+                        <th>Patients</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
                     </tr>
+                </thead>
+
+                <tbody>
+                    @if (!doctors.Any())
+                    {
+                        <tr>
+                            <td colspan="6" class="dm-empty-state">
+                                No doctors match these filters.
+
+                                @if (hasFilter)
+                                {
+                                    <a asp-action="Index">Clear filters</a>
+                                    <span>to see everyone.</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var doctor in doctors)
+                        {
+                            var statusClass = doctor.ApprovalStatus switch
+                            {
+                                "Approved" => "dm-status-approved",
+                                "Pending" => "dm-status-pending",
+                                "Rejected" => "dm-status-rejected",
+                                _ => "dm-status-approved"
+                            };
+
+                            var avatarTone = (doctor.FullName ?? "").Sum(c => c) % 4;
+
+                            <tr class="@(doctor.ApprovalStatus == "Pending" ? "dm-row-pending" : "")">
+                                <td>
+                                    <div class="dm-who">
+                                        <span class="dm-avatar dm-av-@avatarTone" aria-hidden="true">
+                                            @Initials(doctor.FullName)
+                                        </span>
+
+                                        <div>
+                                            <div class="dm-name">@doctor.FullName</div>
+                                            <div class="dm-sub">@doctor.Specialization</div>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td><span class="dm-empty">—</span></td>
+
+                                <td>
+                                    <span class="dm-license">@doctor.LicenseNumber</span>
+                                </td>
+
+                                <td><span class="dm-empty">—</span></td>
+
+                                <td>
+                                    <span class="dm-status @statusClass">@doctor.ApprovalStatus</span>
+                                </td>
+
+                                <td class="text-end">
+                                    @if (doctor.ApprovalStatus == "Pending")
+                                    {
+                                        <div class="dm-actions">
+                                            <form asp-controller="Doctors"
+                                                  asp-action="Approve"
+                                                  asp-route-id="@doctor.DoctorId"
+                                                  method="post">
+                                                <button type="submit" class="dm-act dm-act-approve">
+                                                    ✓ Approve
+                                                </button>
+                                            </form>
+
+                                            <form asp-controller="Doctors"
+                                                  asp-action="Reject"
+                                                  asp-route-id="@doctor.DoctorId"
+                                                  method="post">
+                                                <button type="submit"
+                                                        class="dm-act dm-act-reject"
+                                                        aria-label="Reject application">
+                                                    ✕
+                                                </button>
+                                            </form>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="dm-empty">—</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="dm-pager">
+            <div class="dm-note">
+                Showing <strong>@rowFrom</strong> to <strong>@rowTo</strong> of
+                <strong>@filteredCount</strong> doctors
+
+                <span class="mx-2">•</span>
+
+                <label>
+                    Rows per page:
+
+                    <select name="pageSize" form="filters">
+                        @foreach (var size in new[] { 10, 20, 50 })
+                        {
+                            <option value="@size" selected="@(size == pgSize)">
+                                @size
+                            </option>
+                        }
+                    </select>
+                </label>
+
+                <button type="submit" form="filters" class="btn btn-sm btn-light border">
+                    Apply
+                </button>
+            </div>
+
+            <nav class="dm-pages" aria-label="Pagination">
+                @if (pgNum > 1)
+                {
+                    <a href="@PageUrl(pgNum - 1)" aria-label="Previous page">‹</a>
                 }
                 else
                 {
-                    @foreach (var doctor in doctors)
+                    <span class="off">‹</span>
+                }
+
+                @foreach (var pg in pageWindow)
+                {
+                    if (pg is null)
                     {
-                        <tr>
-
-                            <td>
-                                <div class="doctor-name">
-                                    @doctor.FullName
-                                </div>
-
-                                <div class="doctor-specialty">
-                                    @doctor.Specialization
-                                </div>
-                            </td>
-
-                            <td>
-                                <span class="empty-value">—</span>
-                            </td>
-
-                            <td>
-                                <span class="doctor-license">
-                                    @doctor.LicenseNumber
-                                </span>
-                            </td>
-
-                            <td>
-                                <span class="empty-value">—</span>
-                            </td>
-
-                            <td>
-                                @{
-                                    var statusClass = doctor.ApprovalStatus switch
-                                    {
-                                        "Approved" => "status-approved",
-                                        "Pending" => "status-pending",
-                                        "Rejected" => "status-rejected",
-                                        _ => "status-approved"
-                                    };
-                                }
-
-                                <span class="doctor-status @statusClass">
-                                    @doctor.ApprovalStatus
-                                </span>
-                            </td>
-
-                            <!-- Actions -->
-                            <td class="text-end">
-
-                                @if (doctor.ApprovalStatus == "Pending")
-                                {
-                                    <div class="d-inline-flex gap-2">
-
-                                        <form asp-controller="Doctors"
-                                              asp-action="Approve"
-                                              asp-route-id="@doctor.DoctorId"
-                                              method="post"
-                                              class="doctor-action-form">
-
-                                            @Html.AntiForgeryToken()
-
-                                            <button type="submit"
-                                                    class="doctor-action approve-action">
-                                                Approve
-                                            </button>
-
-                                        </form>
-
-                                        <form asp-controller="Doctors"
-                                              asp-action="Reject"
-                                              asp-route-id="@doctor.DoctorId"
-                                              method="post"
-                                              class="doctor-action-form">
-
-                                            @Html.AntiForgeryToken()
-
-                                            <button type="submit"
-                                                    class="doctor-action reject-action">
-                                                ×
-                                            </button>
-
-                                        </form>
-
-                                    </div>
-                                }
-                                else
-                                {
-                                    <span class="empty-value">—</span>
-                                }
-
-                            </td>
-
-                        </tr>
+                        <span class="gap">…</span>
+                    }
+                    else if (pg == pgNum)
+                    {
+                        <span class="cur" aria-current="page">@pg</span>
+                    }
+                    else
+                    {
+                        <a href="@PageUrl(pg.Value)">@pg</a>
                     }
                 }
 
-            </tbody>
-
-        </table>
-
-        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 p-3">
-
-            <span class="stat-note">
-                Showing @doctors.Count doctors
-            </span>
-
-            <span class="stat-note">
-                @rejectedDoctors Rejected
-            </span>
-
+                @if (pgNum < pgTotal)
+                {
+                    <a href="@PageUrl(pgNum + 1)" aria-label="Next page">›</a>
+                }
+                else
+                {
+                    <span class="off">›</span>
+                }
+            </nav>
         </div>
-
     </div>
 
 </div>

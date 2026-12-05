@@ -1,10 +1,13 @@
 ﻿
 using MediCare.Services.Dtos;
+using MediCare.Web.Models;
 using MediCare.Web.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace MediCare.Web.Controllers
 {
+    [Authorize(Roles = AppRoles.Doctor)]
     public class MedicalRecordsController : Controller
     {
         private readonly MedicalRecordsApiClient _medicalRecordsApiClient;
@@ -18,17 +21,12 @@ namespace MediCare.Web.Controllers
             _appointmentApiClient = appointmentApiClient;
         }
 
+        [HttpGet]
         public async Task<IActionResult> Index()
         {
-            var accessToken = HttpContext.Session.GetString("DoctorsAccessToken");
-
-            if (string.IsNullOrWhiteSpace(accessToken))
-                return RedirectToAction("Index", "DoctorsToken");
-
             try
             {
-                var records =
-                    await _medicalRecordsApiClient.GetMyRecordsAsync(accessToken);
+                var records = await _medicalRecordsApiClient.GetMyRecordsAsync();
 
                 return View(records);
             }
@@ -42,16 +40,11 @@ namespace MediCare.Web.Controllers
         [HttpGet]
         public async Task<IActionResult> Details(int appointmentId)
         {
-            var accessToken = HttpContext.Session.GetString("DoctorsAccessToken");
-
-            if (string.IsNullOrWhiteSpace(accessToken))
-                return RedirectToAction("Index", "DoctorsToken");
-
             try
             {
                 var record =
                     await _medicalRecordsApiClient.GetByAppointmentIdAsync(
-                        appointmentId, accessToken);
+                        appointmentId);
 
                 if (record == null)
                     return NotFound();
@@ -68,25 +61,21 @@ namespace MediCare.Web.Controllers
         [HttpGet]
         public async Task<IActionResult> Create(int appointmentId)
         {
-            var accessToken = HttpContext.Session.GetString("DoctorsAccessToken");
-
-            if (string.IsNullOrWhiteSpace(accessToken))
-                return RedirectToAction("Index", "DoctorsToken");
-
             try
             {
                 var appointment =
-                    await _appointmentApiClient.GetAppointmentAsync(
-                        appointmentId, accessToken);
+                    await _appointmentApiClient.GetAppointmentAsync(appointmentId);
 
-                var status = appointment.Status.ToString();
-
-                if (status != "Confirmed" && status != "Completed")
+                if (appointment.Status != "Confirmed" &&
+                    appointment.Status != "Completed")
                 {
                     TempData["Error"] =
                         "A medical record can only be created for confirmed or completed appointments.";
 
-                    return RedirectToAction("Index", "Home");
+                    return RedirectToAction(
+                        "Details",
+                        "DoctorAppointments",
+                        new { id = appointmentId });
                 }
 
                 ViewBag.Appointment = appointment;
@@ -96,7 +85,11 @@ namespace MediCare.Web.Controllers
             catch (HttpRequestException)
             {
                 TempData["Error"] = "Could not load appointment details.";
-                return RedirectToAction("Index", "Home");
+
+                return RedirectToAction(
+                    "Details",
+                    "DoctorAppointments",
+                    new { id = appointmentId });
             }
         }
 
@@ -106,22 +99,19 @@ namespace MediCare.Web.Controllers
             int appointmentId,
             CreateMedicalRecordDto dto)
         {
-            var accessToken = HttpContext.Session.GetString("DoctorsAccessToken");
-
-            if (string.IsNullOrWhiteSpace(accessToken))
-                return RedirectToAction("Index", "DoctorsToken");
-
             if (!ModelState.IsValid)
             {
                 try
                 {
                     ViewBag.Appointment =
-                        await _appointmentApiClient.GetAppointmentAsync(
-                            appointmentId, accessToken);
+                        await _appointmentApiClient.GetAppointmentAsync(appointmentId);
                 }
                 catch (HttpRequestException)
                 {
-                    return RedirectToAction("Index", "Home");
+                    return RedirectToAction(
+                        "Details",
+                        "DoctorAppointments",
+                        new { id = appointmentId });
                 }
 
                 return View(dto);
@@ -129,12 +119,15 @@ namespace MediCare.Web.Controllers
 
             try
             {
-                await _medicalRecordsApiClient.CreateAsync(
-                    appointmentId, dto, accessToken);
+                await _medicalRecordsApiClient.CreateAsync(appointmentId, dto);
 
-                TempData["Success"] = "Medical record created successfully.";
+                TempData["AppointmentSuccess"] =
+                    "Medical record created successfully.";
 
-                return RedirectToAction(nameof(Details), new { appointmentId });
+                return RedirectToAction(
+                    "Details",
+                    "DoctorAppointments",
+                    new { id = appointmentId });
             }
             catch (HttpRequestException)
             {
@@ -145,12 +138,14 @@ namespace MediCare.Web.Controllers
                 try
                 {
                     ViewBag.Appointment =
-                        await _appointmentApiClient.GetAppointmentAsync(
-                            appointmentId, accessToken);
+                        await _appointmentApiClient.GetAppointmentAsync(appointmentId);
                 }
                 catch (HttpRequestException)
                 {
-                    return RedirectToAction("Index", "Home");
+                    return RedirectToAction(
+                        "Details",
+                        "DoctorAppointments",
+                        new { id = appointmentId });
                 }
 
                 return View(dto);

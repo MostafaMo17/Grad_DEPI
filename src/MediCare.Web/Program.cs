@@ -62,7 +62,14 @@ builder.Services.AddHttpClient<ReportsApiClient>(client =>
     client.BaseAddress = new Uri(apiBaseUrl);
 }).AddHttpMessageHandler<BearerTokenHandler>();
 
+// Appointments API
 builder.Services.AddHttpClient<AppointmentApiClient>(client =>
+{
+    client.BaseAddress = new Uri(apiBaseUrl);
+}).AddHttpMessageHandler<BearerTokenHandler>();
+
+// Medical Records API
+builder.Services.AddHttpClient<MedicalRecordsApiClient>(client =>
 {
     client.BaseAddress = new Uri(apiBaseUrl);
 }).AddHttpMessageHandler<BearerTokenHandler>();
@@ -84,15 +91,13 @@ builder.Services.AddSession(options =>
 // Authorization
 builder.Services.AddAuthorization();
 
-// API clients
+// Named API client used by clients that pass the access token explicitly
 builder.Services.AddHttpClient("MediCareAPI", client =>
 {
-    client.BaseAddress = new Uri("https://localhost:7285/");
+    client.BaseAddress = new Uri(apiBaseUrl);
 });
 
-builder.Services.AddScoped<DoctorsApiClient>();
-builder.Services.AddScoped<AppointmentApiClient>();
-builder.Services.AddScoped<MedicalRecordsApiClient>();
+// API clients
 
 var app = builder.Build();
 

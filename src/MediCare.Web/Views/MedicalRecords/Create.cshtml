@@ -2,12 +2,14 @@
 
 @{
     ViewData["Title"] = "Create Medical Record";
-    var appointment = ViewBag.Appointment as MediCare.Services.Dtos.AppointmentDto;
+    var appointment = ViewBag.Appointment as MediCare.Web.Models.Api.AppointmentDto;
 }
 
 <div class="container-fluid py-4">
     <div class="mb-4">
-        <a asp-controller="Home" asp-action="Index"
+        <a asp-controller="DoctorAppointments"
+           asp-action="Details"
+           asp-route-id="@appointment?.AppointmentId"
            class="text-decoration-none text-muted">
             <i class="bi bi-arrow-left"></i> Back
         </a>
@@ -93,8 +95,9 @@
                 </div>
 
                 <div class="d-flex justify-content-end gap-2">
-                    <a asp-controller="Home"
-                       asp-action="Index"
+                    <a asp-controller="DoctorAppointments"
+                       asp-action="Details"
+                       asp-route-id="@appointment?.AppointmentId"
                        class="btn btn-light">
                         Cancel
                     </a>

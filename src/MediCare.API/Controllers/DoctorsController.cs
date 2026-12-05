@@ -28,7 +28,7 @@ namespace MediCare.API.Controllers
             return Ok(doctors);
         }
 
-        [HttpGet("~/api/v1/admin/doctors")]
+        [HttpGet("all")]
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> GetAllDoctors()
         {

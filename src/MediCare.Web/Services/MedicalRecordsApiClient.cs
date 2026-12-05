@@ -1,39 +1,26 @@
 ﻿
 using MediCare.Services.Dtos;
-using System.Net.Http.Headers;
+using System.Net;
 using System.Net.Http.Json;
 
 namespace MediCare.Web.Services
 {
     public class MedicalRecordsApiClient
     {
-        private readonly IHttpClientFactory _httpClientFactory;
+        private readonly HttpClient _httpClient;
 
-        public MedicalRecordsApiClient(IHttpClientFactory httpClientFactory)
+        public MedicalRecordsApiClient(HttpClient httpClient)
         {
-            _httpClientFactory = httpClientFactory;
-        }
-
-        private HttpClient CreateAuthorizedClient(string accessToken)
-        {
-            var client = _httpClientFactory.CreateClient("MediCareAPI");
-
-            client.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", accessToken);
-
-            return client;
+            _httpClient = httpClient;
         }
 
         public async Task<MedicalRecordDto?> GetByAppointmentIdAsync(
-            int appointmentId,
-            string accessToken)
+            int appointmentId)
         {
-            var client = CreateAuthorizedClient(accessToken);
+            using var response = await _httpClient.GetAsync(
+                $"medical-records/appointments/{appointmentId}");
 
-            var response = await client.GetAsync(
-                $"api/v1/medical-records/appointments/{appointmentId}");
-
-            if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
+            if (response.StatusCode == HttpStatusCode.NotFound)
                 return null;
 
             response.EnsureSuccessStatusCode();
@@ -41,13 +28,10 @@ namespace MediCare.Web.Services
             return await response.Content.ReadFromJsonAsync<MedicalRecordDto>();
         }
 
-        public async Task<List<MedicalRecordDto>> GetMyRecordsAsync(
-            string accessToken)
+        public async Task<List<MedicalRecordDto>> GetMyRecordsAsync()
         {
-            var client = CreateAuthorizedClient(accessToken);
-
-            var response = await client.GetAsync(
-                "api/v1/medical-records/my-records");
+            using var response = await _httpClient.GetAsync(
+                "medical-records/my-records");
 
             response.EnsureSuccessStatusCode();
 
@@ -59,22 +43,17 @@ namespace MediCare.Web.Services
 
         public async Task<MedicalRecordDto> CreateAsync(
             int appointmentId,
-            CreateMedicalRecordDto dto,
-            string accessToken)
+            CreateMedicalRecordDto dto)
         {
-            var client = CreateAuthorizedClient(accessToken);
-
-            var response = await client.PostAsJsonAsync(
-                $"api/v1/medical-records/appointments/{appointmentId}",
+            using var response = await _httpClient.PostAsJsonAsync(
+                $"medical-records/appointments/{appointmentId}",
                 dto);
 
             response.EnsureSuccessStatusCode();
 
-            var record =
-                await response.Content.ReadFromJsonAsync<MedicalRecordDto>();
-
-            return record ?? throw new InvalidOperationException(
-                "Medical record response was empty.");
+            return await response.Content.ReadFromJsonAsync<MedicalRecordDto>()
+                ?? throw new InvalidOperationException(
+                    "Medical record response was empty.");
         }
     }
 }

@@ -1,8 +1,13 @@
 ﻿@model MediCare.Web.Models.Api.AppointmentDto
 @using MediCare.Web.Services
+@using MediCare.Services.Dtos
+
 @{
     Layout = "_DoctorLayout";
     ViewData["Title"] = "Appointment Details";
+
+    var medicalRecord = ViewBag.MedicalRecord as MedicalRecordDto;
+    var canCreateRecord = Model.Status == "Confirmed" || Model.Status == "Completed";
 }
 
 <div class="mc-page">
@@ -88,6 +93,44 @@
                   onsubmit="return confirm('Mark this appointment as no-show?');">
                 <button type="submit" class="mc-btn mc-btn-danger">Mark as no-show</button>
             </form>
+        </div>
+    }
+
+    @if (canCreateRecord)
+    {
+        <div class="mc-card mc-decision" id="mc-medical-record">
+            <h2 class="mc-section-title">Medical Record</h2>
+
+            @if (medicalRecord != null)
+            {
+                <p class="mc-muted">A medical record has already been created for this appointment.</p>
+
+                <dl class="mc-detail-list">
+                    <dt>Diagnosis</dt>
+                    <dd>@medicalRecord.Diagnosis</dd>
+
+                    <dt>Created on</dt>
+                    <dd>@CairoTime.Format(medicalRecord.CreatedAtUtc)</dd>
+                </dl>
+
+                <a class="mc-btn mc-btn-primary"
+                   asp-controller="MedicalRecords"
+                   asp-action="Details"
+                   asp-route-appointmentId="@Model.AppointmentId">
+                    View Medical Record
+                </a>
+            }
+            else
+            {
+                <p class="mc-muted">No medical record has been created for this appointment yet.</p>
+
+                <a class="mc-btn mc-btn-primary"
+                   asp-controller="MedicalRecords"
+                   asp-action="Create"
+                   asp-route-appointmentId="@Model.AppointmentId">
+                    Create Medical Record
+                </a>
+            }
         </div>
     }
 </div>
