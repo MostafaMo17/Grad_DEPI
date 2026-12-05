@@ -9,6 +9,5 @@ public class ForgotPasswordViewModel
     [StringLength(256)]
     public string Email { get; set; } = string.Empty;
 
-   
     public bool Sent { get; set; }
 }
