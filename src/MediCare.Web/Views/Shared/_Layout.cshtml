@@ -97,9 +97,10 @@
 
     @if (isAuthenticated)
     {
-        <!-- The SignalR client. TODO: serve it from our own files before production (now: CDN). -->
         <script src="~/js/password-tools.js" asp-append-version="true"></script>
-        <script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@8.0.7/dist/browser/signalr.min.js"></script>
+        <!-- Use our own copy first; the CDN is only a fallback. -->
+        <script src="~/lib/signalr/signalr.min.js" asp-append-version="true"
+                onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/@@microsoft/signalr@@8.0.7/dist/browser/signalr.min.js';"></script>
         <script src="~/js/notifications.js" asp-append-version="true"></script>
     }
 

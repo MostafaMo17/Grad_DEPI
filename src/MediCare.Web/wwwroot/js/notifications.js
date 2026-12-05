@@ -215,14 +215,39 @@
 
     //  The live connection 
 
-    async function connectWithRetry(connection) {
+    const RETRY_DELAY_MS = 5000;
+    const POLL_INTERVAL_MS = 30000;
+    let connection = null;
+
+    function isConnected() {
+        return connection !== null
+            && typeof signalR !== "undefined"
+            && connection.state === signalR.HubConnectionState.Connected;
+    }
+
+    // After a reconnect we may have missed notifications. Reloading the page is the
+    // simplest way to bring the server-rendered list, counts and pager back in sync.
+    function refreshAfterReconnect() {
+        if (notificationPage) {
+            window.location.reload();
+            return;
+        }
+
+        loadUnreadCount();
+    }
+
+    async function connectWithRetry() {
+        if (!connection || connection.state !== signalR.HubConnectionState.Disconnected) {
+            return;
+        }
+
         try {
             await connection.start();
             console.info("Notifications: connected.");
         } catch (error) {
-            // The API may be starting or down: try again in 5 seconds.
+            // The API may be starting or down: keep trying forever.
             console.warn("Notifications: could not connect, retrying in 5 seconds.");
-            setTimeout(function () { connectWithRetry(connection); }, 5000);
+            setTimeout(connectWithRetry, RETRY_DELAY_MS);
         }
     }
 
@@ -232,7 +257,7 @@
             return;
         }
 
-        const connection = new signalR.HubConnectionBuilder()
+        connection = new signalR.HubConnectionBuilder()
             .withUrl(document.body.dataset.hubUrl, {
                 // Called on every connect and every reconnect, so an expired token is never reused.
                 accessTokenFactory: async function () {
@@ -240,7 +265,13 @@
                     return data ? data.token : "";
                 }
             })
-            .withAutomaticReconnect()
+            .withAutomaticReconnect({
+                // The default policy gives up after four attempts. Always retry so a long
+                // API or network outage recovers without a manual page refresh.
+                nextRetryDelayInMilliseconds: function () {
+                    return RETRY_DELAY_MS;
+                }
+            })
             .build();
 
         // The server calls this method when a notification arrives for this user.
@@ -258,11 +289,24 @@
 
         connection.onreconnected(function () {
             console.info("Notifications: reconnected.");
-            loadUnreadCount(); // we may have missed notifications while disconnected
+            refreshAfterReconnect();
         });
 
-        connectWithRetry(connection);
+        // onclose also runs if the connection is stopped outside the reconnect loop.
+        connection.onclose(function () {
+            console.warn("Notifications: connection closed, retrying in 5 seconds.");
+            setTimeout(connectWithRetry, RETRY_DELAY_MS);
+        });
+
+        connectWithRetry();
     }
+
+    // Polling is a fallback for networks that block WebSockets and while SignalR is disconnected.
+    setInterval(function () {
+        if (!isConnected()) {
+            loadUnreadCount();
+        }
+    }, POLL_INTERVAL_MS);
 
     loadUnreadCount();
     startConnection();
