@@ -19,4 +19,8 @@ public class LoginViewModel
 
     // Shows "your session ended" on the page
     public bool SessionExpired { get; set; }
+
+
+    // Shows "your password was changed" after a successful reset
+    public bool PasswordResetDone { get; set; }
 }

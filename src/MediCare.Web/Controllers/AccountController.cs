@@ -26,7 +26,7 @@ public class AccountController : Controller
     // ---------- Login ----------
 
     [HttpGet]
-    public IActionResult Login(string? returnUrl = null, bool expired = false)
+    public IActionResult Login(string? returnUrl = null, bool expired = false, bool reset = false)
     {
         if (User.Identity?.IsAuthenticated == true)
         {
@@ -36,6 +36,7 @@ public class AccountController : Controller
         ViewModels.LoginViewModel model = new ViewModels.LoginViewModel();
         model.ReturnUrl = returnUrl;
         model.SessionExpired = expired;
+        model.PasswordResetDone = reset;
         return View(model);
     }
 
@@ -151,6 +152,87 @@ public class AccountController : Controller
         }
         catch (ApiException ex)
         {
+            AddApiErrors(ex);
+            return View(model);
+        }
+    }
+
+    // ---------- Forgot / reset password ----------
+
+    [HttpGet]
+    public IActionResult ForgotPassword()
+    {
+        return View(new ForgotPasswordViewModel());
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> ForgotPassword(ForgotPasswordViewModel model)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        try
+        {
+            ForgotPasswordRequestDto request = new ForgotPasswordRequestDto();
+            request.Email = model.Email;
+            await _api.ForgotPasswordAsync(request);
+
+            // The API answers the same way whether the email exists or not, and so do we
+            model.Sent = true;
+            return View(model);
+        }
+        catch (ApiException ex)
+        {
+            // 429 too many requests, or the API is not reachable
+            ModelState.AddModelError(string.Empty, ex.Message);
+            return View(model);
+        }
+    }
+
+    [HttpGet]
+    public IActionResult ResetPassword(string? email, string? token)
+    {
+        // The link contains the token, so the browser must not send it to other sites
+        Response.Headers["Referrer-Policy"] = "no-referrer";
+
+        ResetPasswordViewModel model = new ResetPasswordViewModel();
+
+        if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(token))
+        {
+            model.LinkIsInvalid = true;
+            return View(model);
+        }
+
+        model.Email = email;
+        model.Token = token;
+        return View(model);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> ResetPassword(ResetPasswordViewModel model)
+    {
+        Response.Headers["Referrer-Policy"] = "no-referrer";
+
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        try
+        {
+            ResetPasswordRequestDto request = new ResetPasswordRequestDto();
+            request.Email = model.Email;
+            request.Token = model.Token;
+            request.NewPassword = model.Password;
+            await _api.ResetPasswordAsync(request);
+
+            return RedirectToAction("Login", new { reset = true });
+        }
+        catch (ApiException ex)
+        {
+            // 400: the link is not valid or expired, or the password breaks a rule. The message comes from the API
             AddApiErrors(ex);
             return View(model);
         }

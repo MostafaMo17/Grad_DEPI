@@ -43,6 +43,16 @@
     margin-bottom: 1rem;
 }
 
+.mc-alert--success {
+    color: #1d6b3f;
+    background-color: #e9f7ef;
+    border-left: 3px solid #2e9d5f;
+    padding: 0.65rem 0.9rem;
+    border-radius: 6px;
+    font-size: 0.88rem;
+    margin-bottom: 1rem;
+}
+
 .mc-auth-card > p:first-of-type {
     color: rgba(32, 35, 63, 0.75);
     font-size: 0.92rem;

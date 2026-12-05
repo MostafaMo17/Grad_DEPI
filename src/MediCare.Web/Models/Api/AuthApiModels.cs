@@ -53,3 +53,18 @@ public class LoginResponseDto
     public DateTime ExpiresAtUtc { get; set; }
     public UserDto User { get; set; } = new UserDto();
 }
+
+
+public class ForgotPasswordRequestDto
+{
+    public string Email { get; set; } = string.Empty;
+}
+
+public class ResetPasswordRequestDto
+{
+    public string Email { get; set; } = string.Empty;
+
+    // The token from the email link, sent back to the API exactly as received
+    public string Token { get; set; } = string.Empty;
+    public string NewPassword { get; set; } = string.Empty;
+}

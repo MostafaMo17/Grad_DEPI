@@ -11,6 +11,8 @@ public interface IMediCareApiClient
     Task<LoginResponseDto> RegisterDoctorAsync(RegisterDoctorRequestDto request);
     Task<UserDto> GetMeAsync();
 
+    Task ForgotPasswordAsync(ForgotPasswordRequestDto request);
+    Task ResetPasswordAsync(ResetPasswordRequestDto request);
     Task<List<DoctorApiDto>> GetApprovedDoctorsAsync();
     Task<DoctorApiDto> GetApprovedDoctorAsync(int doctorId);
 

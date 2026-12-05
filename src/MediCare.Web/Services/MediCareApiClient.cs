@@ -120,6 +120,16 @@ public class MediCareApiClient : IMediCareApiClient
         return await SendAsync<UserDto>(HttpMethod.Get, "auth/me");
     }
 
+    public async Task ForgotPasswordAsync(ForgotPasswordRequestDto request)
+    {
+        await SendAsync(HttpMethod.Post, "auth/forgotpassword", request);
+    }
+
+    public async Task ResetPasswordAsync(ResetPasswordRequestDto request)
+    {
+        await SendAsync(HttpMethod.Post, "auth/resetpassword", request);
+    }
+
     public async Task<List<DoctorApiDto>> GetApprovedDoctorsAsync()
     {
         return await SendAsync<List<DoctorApiDto>>(HttpMethod.Get, "doctors");
