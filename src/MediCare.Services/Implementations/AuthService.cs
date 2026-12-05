@@ -258,11 +258,16 @@ namespace MediCare.Services.Implementations
         {
             try
             {
-                IList<ApplicationUser> admins = await _userManager.GetUsersInRoleAsync(RoleNames.Admin);
+                // Deactivated admins cannot log in, so sending them notifications only
+                // creates unread rows nobody will ever see.
+                IList<ApplicationUser> admins = (await _userManager.GetUsersInRoleAsync(RoleNames.Admin))
+                    .Where(admin => admin.IsActive)
+                    .ToList();
+
                 if (admins.Count == 0)
                 {
                     _logger.LogWarning(
-                        "No Admin accounts were found, so the doctor application from user {UserId} was not announced.",
+                        "No active Admin accounts were found, so the doctor application from user {UserId} was not announced.",
                         user.Id);
                     return;
                 }
