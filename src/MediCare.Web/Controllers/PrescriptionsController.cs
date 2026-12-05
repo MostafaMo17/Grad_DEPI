@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace MediCare.Web.Controllers;
 
-[Authorize]
+[Authorize(Policy = "ClinicalAccess")]
 public class PrescriptionsController : Controller
 {
     private readonly PrescriptionApiClient _prescriptionApiClient;

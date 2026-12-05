@@ -8,7 +8,7 @@ using MediCare.Web.ViewModels;
 namespace MediCare.Web.Controllers;
 
 // The doctor's weekly clinic hours (view + edit), calling MediCare.API.
-[Authorize(Roles = "Doctor")]
+[Authorize(Policy = "ApprovedDoctor")]
 public class DoctorScheduleController : Controller
 {
     private static readonly DayOfWeek[] WeekOrder =
@@ -127,7 +127,7 @@ public class DoctorScheduleController : Controller
         {
             await _apiClient.SaveMySchedulesAsync(Token, days);
         }
-        catch (ApiException ex) when (ex.StatusCode is 401 or 403)
+        catch (ApiException ex) when (ex.StatusCode == 401)
         {
             return RedirectToLoginWithExpiry();
         }
@@ -154,7 +154,7 @@ public class DoctorScheduleController : Controller
         {
             return await _apiClient.GetMySchedulesAsync(Token);
         }
-        catch (ApiException ex) when (ex.StatusCode is 401 or 403)
+        catch (ApiException ex) when (ex.StatusCode == 401)
         {
             return null;
         }

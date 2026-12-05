@@ -57,14 +57,16 @@
                 <div class="mc-role-card-content">
                     <div class="mc-role-card-eyebrow mc-role-card-eyebrow--light">02 &mdash; FOR DOCTORS</div>
                     <h2 id="mc-role-doctor-title" class="mc-role-card-title mc-role-card-title--light">Doctor</h2>
-                    <p class="mc-role-card-desc mc-role-card-desc--light">Sign in with your existing account.</p>
-                    <a class="mc-role-btn mc-role-btn--doctor" asp-controller="Account" asp-action="Login">
+                    <p class="mc-role-card-desc mc-role-card-desc--light">Create an account for the clinic admin to review.</p>
+                    <a class="mc-role-btn mc-role-btn--doctor" asp-controller="Account" asp-action="RegisterDoctor">
                         Continue as doctor &rarr;
                     </a>
                 </div>
             </div>
         </section>
     </div>
+
+    <p class="mc-role-login">Already have an account? <a asp-controller="Account" asp-action="Login">Log in</a></p>
 </div>
 
 <script>

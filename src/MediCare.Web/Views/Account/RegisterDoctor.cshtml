@@ -7,7 +7,7 @@
     <section class="pt-hero">
         <div class="pt-top">
             <span class="pt-brand"><i></i>MediCare</span>
-            <a class="pt-back" asp-action="Login" asp-route-role="doctor">&larr; BACK TO LOGIN</a>
+            <a class="pt-back" asp-action="Login">&larr; BACK TO LOGIN</a>
         </div>
 
         <div class="pt-eyebrow">NEW DOCTOR</div>
@@ -23,6 +23,21 @@
     <section class="pt-main">
         <div class="pt-card">
             <h2>Your details</h2>
+
+            <div class="pt-role">
+                <span class="pt-role-label">REGISTER AS</span>
+                <div class="pt-role-seg" role="group" aria-label="Register as">
+                    <a class="pt-role-opt" asp-controller="Account" asp-action="RegisterDoctor" aria-current="page">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 2v2" /><path d="M5 2v2" /><path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1" /><path d="M8 15a6 6 0 0 0 12 0v-3" /><circle cx="20" cy="10" r="2" /></svg>
+                        Doctor
+                    </a>
+                    <a class="pt-role-opt" asp-controller="Account" asp-action="RegisterPatient">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
+                        Patient
+                    </a>
+                </div>
+            </div>
+
             <p class="pt-sub">Your account will be reviewed by the clinic admin before you can use the doctor pages.</p>
 
             <form asp-action="RegisterDoctor" method="post">
@@ -83,7 +98,7 @@
 
                 <div class="pt-actions">
                     <button type="submit" class="pt-btn">Create account &rarr;</button>
-                    <span class="pt-switch">Already registered? <a asp-action="Login" asp-route-role="doctor">Sign in</a></span>
+                    <span class="pt-switch">Already have an account? <a asp-controller="Account" asp-action="Login">Log in</a></span>
                 </div>
             </form>
 

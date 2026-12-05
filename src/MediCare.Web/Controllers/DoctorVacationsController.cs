@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace MediCare.Web.Controllers;
 
 // Actions of the Time Off section, The section itself lives in the DoctorSchedule/Edit page
-[Authorize(Roles = AppRoles.Doctor)]
+[Authorize(Policy = "ApprovedDoctor")]
 public class DoctorVacationsController : Controller
 {
     private readonly AppointmentApiClient _appointmentClient;

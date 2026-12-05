@@ -1,6 +1,346 @@
-﻿namespace MediCare.Web.Views.Home
-{
-    public class DoctorDashboard
+﻿@using System.Globalization
+@using System.Linq
+@model MediCare.Web.ViewModels.DoctorDashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    Layout = "_DoctorLayout";
+
+    string fullName = User.Identity?.Name ?? "Doctor";
+    string bareName = fullName.StartsWith("Dr.", StringComparison.OrdinalIgnoreCase)
+        ? fullName.Substring(3).Trim()
+        : fullName;
+    string firstName = bareName.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? bareName;
+
+    int hour = CairoTime.FromUtc(DateTime.UtcNow).Hour;
+    string greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+
+    string today = CairoTime.Today().ToString("dddd, d MMMM yyyy", CultureInfo.InvariantCulture);
+
+    // الحروف الأولى من الاسم، عشان الأفاتار (بنتخطى "Dr.").
+    string Initials(string? value)
     {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return "?";
+        }
+
+        string clean = value.StartsWith("Dr.", StringComparison.OrdinalIgnoreCase)
+            ? value.Substring(3).Trim()
+            : value;
+
+        string[] parts = clean.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+        if (parts.Length == 0)
+        {
+            return "?";
+        }
+
+        string result = parts[0].Substring(0, 1);
+        if (parts.Length > 1)
+        {
+            result += parts[1].Substring(0, 1);
+        }
+
+        return result.ToUpperInvariant();
+    }
+
+    // لون الشارة حسب حالة الموعد.
+    string Pill(string status)
+    {
+        if (status == AppointmentStatuses.Confirmed)
+        {
+            return "done";
+        }
+
+        if (status == AppointmentStatuses.Pending)
+        {
+            return "pending";
+        }
+
+        if (status == AppointmentStatuses.Cancelled
+            || status == AppointmentStatuses.Rejected
+            || status == AppointmentStatuses.NoShow)
+        {
+            return "cancel";
+        }
+
+        return string.Empty;
+    }
+
+    string Clock(DateTime utc) => CairoTime.FromUtc(utc).ToString("h:mm", CultureInfo.InvariantCulture);
+
+    string Meridiem(DateTime utc) => CairoTime.FromUtc(utc).ToString("tt", CultureInfo.InvariantCulture);
+
+    string DayLabel(DateTime utc) => CairoTime.FromUtc(utc).ToString("ddd d MMM", CultureInfo.InvariantCulture);
+
+    string Sub(AppointmentDto a)
+    {
+        string kind = string.IsNullOrWhiteSpace(a.Reason) ? "Visit" : a.Reason!;
+        int minutes = (int)(a.EndDateTimeUtc - a.StartDateTimeUtc).TotalMinutes;
+        string age = a.PatientAge.HasValue ? a.PatientAge.Value + " yrs" : "age not set";
+
+        return kind + " · " + minutes + " min · " + age;
     }
 }
+
+<div class="dsh-top">
+    <div>
+        <div class="dsh-crumb">Doctor console / Today</div>
+        <h1 class="dsh-hello">@greeting, <em>Dr. @firstName</em></h1>
+        <div class="dsh-date">
+            @today
+            <span class="dsh-live">
+                <span class="dsh-dot"></span>
+                @(Model.TodayCount == 1 ? "1 appointment today" : Model.TodayCount + " appointments today")
+            </span>
+        </div>
+    </div>
+    <div class="dsh-top-r">
+        <a class="dsh-icon-btn" asp-controller="Notifications" asp-action="Index" aria-label="Notifications">
+            <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.7 21a2 2 0 0 1-3.4 0" /></svg>
+        </a>
+        <div class="dsh-me">@Initials(fullName)</div>
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="dsh-note" role="status">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 8v.01M11 12h1v5h1" /></svg>
+        <span>Some numbers could not be loaded right now: @Model.ErrorMessage</span>
+    </div>
+}
+
+<section class="dsh-stats">
+    <article class="dsh-card dsh-stat">
+        <div class="dsh-stat-top">
+            <span class="dsh-stat-label">Today</span>
+            <span class="dsh-stat-ico b">
+                <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2.5" /><path d="M8 3v4M16 3v4M3 10h18" /></svg>
+            </span>
+        </div>
+        <div class="dsh-stat-num">@Model.TodayCount</div>
+        <div class="dsh-stat-foot">appointments booked today</div>
+    </article>
+
+    <article class="dsh-card dsh-stat">
+        <div class="dsh-stat-top">
+            <span class="dsh-stat-label">Requests</span>
+            <span class="dsh-stat-ico a">
+                <svg viewBox="0 0 24 24"><path d="M4 21v-1a6 6 0 0 1 6-6h1" /><circle cx="10" cy="7" r="4" /><path d="M17 15v6M14 18h6" /></svg>
+            </span>
+        </div>
+        <div class="dsh-stat-num">@Model.PendingCount</div>
+        <div class="dsh-stat-foot">waiting for your answer</div>
+    </article>
+
+    <article class="dsh-card dsh-stat">
+        <div class="dsh-stat-top">
+            <span class="dsh-stat-label">This week</span>
+            <span class="dsh-stat-ico">
+                <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2" /><circle cx="10" cy="7" r="4" /><path d="M21 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /></svg>
+            </span>
+        </div>
+        <div class="dsh-stat-num">@Model.WeekPatientCount</div>
+        <div class="dsh-stat-foot">patients booked with you</div>
+    </article>
+
+    <article class="dsh-card dsh-stat">
+        <div class="dsh-stat-top">
+            <span class="dsh-stat-label">Completed</span>
+            <span class="dsh-stat-ico g">
+                <svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg>
+            </span>
+        </div>
+        <div class="dsh-stat-num">@Model.MonthCompletedCount</div>
+        <div class="dsh-stat-foot">visits this month</div>
+    </article>
+</section>
+
+<section class="dsh-row dsh-row-charts">
+    <article class="dsh-card">
+        <div class="dsh-card-h">
+            <div>
+                <h2>Today's schedule</h2>
+                <p>@today · @(Model.TodayCount == 1 ? "1 appointment" : Model.TodayCount + " appointments")</p>
+            </div>
+            <a class="dsh-link" asp-controller="DoctorAppointments" asp-action="Week">
+                Week view
+                <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            </a>
+        </div>
+
+        @if (Model.TodayAppointments.Count == 0)
+        {
+            <div class="dsh-note" style="margin:6px 8px 12px">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 8v.01M11 12h1v5h1" /></svg>
+                <span>Nothing booked today. Your requests and the rest of the week are on the right.</span>
+            </div>
+        }
+        else
+        {
+            <div class="dsh-today">
+                @foreach (AppointmentDto item in Model.TodayAppointments)
+                {
+                    <div class="dsh-slot">
+                        <div class="dsh-time">
+                            @Clock(item.StartDateTimeUtc)<span>@Meridiem(item.StartDateTimeUtc)</span>
+                        </div>
+                        <div class="dsh-slot-main">
+                            <div class="dsh-slot-title">@item.PatientName</div>
+                            <div class="dsh-slot-sub">@Sub(item)</div>
+                        </div>
+
+                        @if (item.Status == AppointmentStatuses.Pending)
+                        {
+                            <div class="dsh-slot-act">
+                                <form asp-controller="DoctorAppointments" asp-action="Confirm" asp-route-id="@item.AppointmentId" method="post">
+                                    <button class="dsh-btn primary" type="submit">Confirm</button>
+                                </form>
+                                <a class="dsh-btn ghost" asp-controller="DoctorAppointments" asp-action="Details" asp-route-id="@item.AppointmentId">Reject</a>
+                            </div>
+                        }
+                        else if (item.Status == AppointmentStatuses.Confirmed)
+                        {
+                            <div class="dsh-slot-act">
+                                <a class="dsh-btn primary" asp-controller="MedicalRecords" asp-action="Create" asp-route-appointmentId="@item.AppointmentId">Start visit</a>
+                            </div>
+                        }
+                        else
+                        {
+                            <span class="dsh-pill @Pill(item.Status)">@AppointmentDisplay.StatusText(item.Status)</span>
+                        }
+                    </div>
+                }
+            </div>
+        }
+    </article>
+
+    <article class="dsh-card">
+        <div class="dsh-card-h">
+            <div>
+                <h2>Requests waiting</h2>
+                <p>Answer to keep the day moving</p>
+            </div>
+            <a class="dsh-link" asp-controller="DoctorAppointments" asp-action="Index" asp-route-status="@AppointmentStatuses.Pending">
+                All
+                <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            </a>
+        </div>
+
+        @if (Model.PendingRequests.Count == 0)
+        {
+            <div class="dsh-note" style="margin:6px 8px 12px">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M20 6 9 17l-5-5" /></svg>
+                <span>No requests waiting. Every request you got is already answered.</span>
+            </div>
+        }
+        else
+        {
+            <div class="dsh-list">
+                @foreach (AppointmentDto item in Model.PendingRequests.Take(4))
+                {
+                    <div class="dsh-item">
+                        <span class="dsh-avatar">@Initials(item.PatientName)</span>
+                        <div class="dsh-item-main">
+                            <div class="dsh-item-name">@item.PatientName</div>
+                            <div class="dsh-item-sub">
+                                @DayLabel(item.StartDateTimeUtc), @Clock(item.StartDateTimeUtc) @Meridiem(item.StartDateTimeUtc)
+                                · @(string.IsNullOrWhiteSpace(item.Reason) ? "visit" : item.Reason)
+                            </div>
+                        </div>
+                        <div class="dsh-item-act">
+                            <form asp-controller="DoctorAppointments" asp-action="Confirm" asp-route-id="@item.AppointmentId" method="post">
+                                <button class="dsh-btn primary" type="submit">Confirm</button>
+                            </form>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+
+        <div class="dsh-note">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 8v.01M11 12h1v5h1" /></svg>
+            <span>Requests older than 24 hours expire on their own, so answer before tomorrow morning.</span>
+        </div>
+    </article>
+</section>
+
+<section class="dsh-row dsh-row-2">
+    <article class="dsh-card">
+        <div class="dsh-card-h">
+            <div>
+                <h2>This week</h2>
+                <p>Appointments per day</p>
+            </div>
+        </div>
+
+        <div class="dsh-cols">
+            @foreach (DoctorWeekDay day in Model.Week)
+            {
+                <div class="dsh-col @(day.IsToday ? "is-today" : string.Empty)">
+                    <span class="dsh-col-val">@day.Count</span>
+                    <span class="dsh-col-bar" style="height:@(day.Percent)%"></span>
+                    <span class="dsh-col-label">@day.Label</span>
+                </div>
+            }
+        </div>
+
+        <div class="dsh-chart-foot">
+            @(Model.WeekTotal == 1 ? "1 appointment this week" : Model.WeekTotal + " appointments this week")
+            @if (!string.IsNullOrEmpty(Model.BusiestDay))
+            {
+                <text>· busiest on @Model.BusiestDay</text>
+            }
+        </div>
+    </article>
+
+    <article class="dsh-card">
+        <div class="dsh-card-h">
+            <div>
+                <h2>Recent records</h2>
+                <p>Notes you wrote last</p>
+            </div>
+            <a class="dsh-link" asp-controller="MedicalRecords" asp-action="Index">
+                All
+                <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            </a>
+        </div>
+
+        @if (Model.RecentRecords.Count == 0)
+        {
+            <div class="dsh-note" style="margin:6px 8px 12px">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 8v.01M11 12h1v5h1" /></svg>
+                <span>No records yet. They are written when you finish a visit.</span>
+            </div>
+        }
+        else
+        {
+            <div class="dsh-list">
+                @foreach (MedicalRecordApiDto record in Model.RecentRecords)
+                {
+                    <a class="dsh-item" asp-controller="MedicalRecords" asp-action="Details" asp-route-id="@record.MedicalRecordId">
+                        <span class="dsh-avatar">@Initials(record.PatientName)</span>
+                        <div class="dsh-item-main">
+                            <div class="dsh-item-name">@record.PatientName</div>
+                            <div class="dsh-item-sub">
+                                @(string.IsNullOrWhiteSpace(record.Diagnosis) ? "Visit notes" : record.Diagnosis)
+                                · @CairoTime.FromUtc(record.CreatedAtUtc).ToString("d MMM", CultureInfo.InvariantCulture)
+                            </div>
+                        </div>
+                    </a>
+                }
+            </div>
+        }
+
+        <div class="dsh-kv">
+            <div class="dsh-kv-row"><span>Clinic hours</span><b>@Model.ClinicHours</b></div>
+            <div class="dsh-kv-row"><span>Patients this week</span><b>@Model.WeekPatientCount</b></div>
+            <div class="dsh-kv-row"><span>Next time off</span><b>@Model.NextTimeOff</b></div>
+        </div>
+    </article>
+</section>
+
+<div class="dsh-foot">
+    <span>@fullName</span><span class="sep"></span><span>Doctor console</span><span class="sep"></span><span>@today</span>
+</div>

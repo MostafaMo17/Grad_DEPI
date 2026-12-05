@@ -13,7 +13,8 @@ namespace MediCare.Web.Controllers;
 
 // Medical records are read by the owning patient, an authorized doctor, or an Admin.
 // Creating and editing is limited to doctors; the API repeats every check.
-[Authorize(Roles = $"{AppRoles.Patient},{AppRoles.Doctor},{AppRoles.Admin}")]
+// The ClinicalAccess policy lets patients/admins in, but only approved doctors.
+[Authorize(Policy = "ClinicalAccess")]
 public class MedicalRecordsController : Controller
 {
     private readonly MedicalRecordApiClient _medicalRecordApiClient;

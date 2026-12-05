@@ -224,6 +224,28 @@
     color: #fff
 }
 
+.mc-role-login {
+    position: relative;
+    z-index: 2;
+    margin: 26px auto 0;
+    text-align: center;
+    font-size: 14px;
+    color: #5b6b85
+}
+
+    .mc-role-login a {
+        color: var(--navy);
+        font-weight: 700;
+        text-decoration: none;
+        border-bottom: 2px solid rgba(232,73,122,.45);
+        padding-bottom: 1px
+    }
+
+        .mc-role-login a:hover {
+            color: var(--pink);
+            border-bottom-color: var(--pink)
+        }
+
 @media (max-width:900px) {
     .mc-role-screen {
         padding: 20px 20px 40px

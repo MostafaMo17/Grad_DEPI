@@ -1,4 +1,5 @@
 using MediCare.Web.Filters;
+using MediCare.Web.Models;
 using MediCare.Web.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
@@ -39,6 +40,28 @@ builder.Services.AddOptions<CookieAuthenticationOptions>(CookieAuthenticationDef
     {
         options.SessionStore = ticketStore;
     });
+
+// A doctor account is created as Pending, so being in the Doctor role is not
+// enough: doctor pages must also see an Approved status claim.
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("ApprovedDoctor", policy =>
+    {
+        policy.RequireRole(AppRoles.Doctor);
+        policy.RequireClaim(AppClaims.DoctorApprovalStatus, DoctorApprovalStatuses.Approved);
+    });
+
+    // Pages shared by patients, admins and doctors (for example medical records).
+    // Patients and admins pass; a doctor must be approved.
+    options.AddPolicy("ClinicalAccess", policy =>
+    {
+        policy.RequireAssertion(context =>
+            context.User.IsInRole(AppRoles.Patient)
+            || context.User.IsInRole(AppRoles.Admin)
+            || (context.User.IsInRole(AppRoles.Doctor)
+                && context.User.HasClaim(AppClaims.DoctorApprovalStatus, DoctorApprovalStatuses.Approved)));
+    });
+});
 
 string apiBaseUrl = builder.Configuration["Api:BaseUrl"]
     ?? throw new InvalidOperationException("Api:BaseUrl is not configured.");
