@@ -40,7 +40,7 @@
             }
 
             [HttpGet("{patientId:int}")]
-            [Authorize(Roles = $"{RoleNames.Admin},{RoleNames.Doctor}")]
+            [Authorize(Policy = "AdminOrApprovedDoctor")]
             [ProducesResponseType(typeof(PatientProfileDto), StatusCodes.Status200OK)]
             public async Task<IActionResult> GetById([FromRoute] int patientId)
             {

@@ -172,6 +172,30 @@ builder.Services.AddAuthorization(options =>
             AppClaimTypes.DoctorApprovalStatus,
             DoctorApprovalStatus.Approved.ToString());
     });
+
+    // Clinical pages shared by patients, admins and doctors.
+    // Patients and admins pass; a doctor must be approved.
+    options.AddPolicy("ClinicalAccess", policy =>
+    {
+        policy.RequireAssertion(context =>
+            context.User.IsInRole(RoleNames.Patient)
+            || context.User.IsInRole(RoleNames.Admin)
+            || (context.User.IsInRole(RoleNames.Doctor)
+                && context.User.HasClaim(
+                    AppClaimTypes.DoctorApprovalStatus,
+                    DoctorApprovalStatus.Approved.ToString())));
+    });
+
+    // Staff-only clinical work. Admins keep access for support and auditing.
+    options.AddPolicy("AdminOrApprovedDoctor", policy =>
+    {
+        policy.RequireAssertion(context =>
+            context.User.IsInRole(RoleNames.Admin)
+            || (context.User.IsInRole(RoleNames.Doctor)
+                && context.User.HasClaim(
+                    AppClaimTypes.DoctorApprovalStatus,
+                    DoctorApprovalStatus.Approved.ToString())));
+    });
 });
 
 #endregion

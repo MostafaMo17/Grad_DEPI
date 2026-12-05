@@ -10,7 +10,7 @@ namespace MediCare.API.Controllers
 {
     [Route("api/v1/medical-records")]
     [ApiController]
-    [Authorize(Roles = RoleNames.Doctor + "," + RoleNames.Patient + "," + RoleNames.Admin)]
+    [Authorize]
     public class MedicalRecordsController : ControllerBase
     {
         private readonly IMedicalRecordService _medicalRecordService;
@@ -23,6 +23,7 @@ namespace MediCare.API.Controllers
 
         // GET: api/v1/medical-records/{id}
         [HttpGet("{id:int}")]
+        [Authorize(Policy = "ClinicalAccess")]
         public async Task<IActionResult> GetById(int id)
         {
             int userId = GetCurrentUserId();
@@ -39,6 +40,7 @@ namespace MediCare.API.Controllers
 
         // GET: api/v1/medical-records/appointments/{appointmentId}
         [HttpGet("appointments/{appointmentId:int}")]
+        [Authorize(Policy = "ClinicalAccess")]
         public async Task<IActionResult> GetByAppointmentId(int appointmentId)
         {
             int userId = GetCurrentUserId();
@@ -55,6 +57,7 @@ namespace MediCare.API.Controllers
 
         // GET: api/v1/medical-records/patients/{patientId}
         [HttpGet("patients/{patientId:int}")]
+        [Authorize(Policy = "ClinicalAccess")]
         public async Task<IActionResult> GetByPatientId(int patientId)
         {
             int userId = GetCurrentUserId();
@@ -68,6 +71,7 @@ namespace MediCare.API.Controllers
 
         // GET: api/v1/medical-records/my-records
         [HttpGet("my-records")]
+        [Authorize(Policy = "ClinicalAccess")]
         public async Task<IActionResult> GetMyRecords()
         {
             int userId = GetCurrentUserId();
@@ -98,7 +102,7 @@ namespace MediCare.API.Controllers
 
         // PUT: api/v1/medical-records/{id}
         [HttpPut("{id:int}")]
-        [Authorize(Roles = RoleNames.Doctor + "," + RoleNames.Admin)]
+        [Authorize(Policy = "AdminOrApprovedDoctor")]
         public async Task<IActionResult> Update(
             int id,
             [FromBody] UpdateMedicalRecordDto dto)
