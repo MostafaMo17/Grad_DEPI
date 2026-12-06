@@ -1,8 +1,10 @@
 ﻿using MediCare.Services.Dtos;
 using MediCare.Services.Entities;
+using MediCare.Services.Enums;
 using MediCare.Services.Exceptions;
 using MediCare.Services.Interfaces;
 using MediCare.Services.Security;
+using Microsoft.Extensions.Logging;
 
 namespace MediCare.Services.Implementations
 {
@@ -11,15 +13,21 @@ namespace MediCare.Services.Implementations
         private readonly IMedicalRecordRepository _medicalRecordRepository;
         private readonly IPrescriptionRepository _prescriptionRepository;
         private readonly IUnitOfWork _unitOfWork;
+        private readonly INotificationService _notificationService;
+        private readonly ILogger<PrescriptionService> _logger;
 
         public PrescriptionService(
             IMedicalRecordRepository medicalRecordRepository,
             IPrescriptionRepository prescriptionRepository,
-            IUnitOfWork unitOfWork)
+            IUnitOfWork unitOfWork,
+            INotificationService notificationService,
+            ILogger<PrescriptionService> logger)
         {
             _medicalRecordRepository = medicalRecordRepository;
             _prescriptionRepository = prescriptionRepository;
             _unitOfWork = unitOfWork;
+            _notificationService = notificationService;
+            _logger = logger;
         }
 
         public async Task<PrescriptionDto> CreatePrescriptionVersionAsync(
@@ -90,6 +98,25 @@ namespace MediCare.Services.Implementations
 
             await _prescriptionRepository.AddAsync(prescription);
             await _unitOfWork.SaveChangesAsync();
+
+            // The prescription is already saved. A notification failure must never
+            // make the doctor think the prescription was not created.
+            try
+            {
+                await _notificationService.CreateAsync(
+                    medicalRecord.Appointment.Patient.UserId,
+                    NotificationType.PrescriptionIssued,
+                    "Prescription issued",
+                    "Your doctor issued a new prescription. Open it to see the details.",
+                    "/Prescriptions/Details/" + prescription.PrescriptionId);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(
+                    ex,
+                    "Could not create the PrescriptionIssued notification for prescription {PrescriptionId}.",
+                    prescription.PrescriptionId);
+            }
 
             return MapToDto(prescription, isCurrent: true);
         }

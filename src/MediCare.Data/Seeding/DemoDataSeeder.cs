@@ -20,7 +20,6 @@ namespace MediCare.Data.Seeding
     // No migration is needed: it uses the existing tables and columns.
     public class DemoDataSeeder
     {
-        private const string DefaultDemoPassword = "Demo@12345";
         private const int HistoryThreshold = 200;
 
         private readonly AppDbContext _db;
@@ -132,6 +131,25 @@ namespace MediCare.Data.Seeding
 
         public async Task SeedAsync()
         {
+            bool demoEnabled =
+                bool.TryParse(_configuration["Seed:Demo:Enabled"], out bool enabled) && enabled;
+
+            if (!demoEnabled)
+            {
+                _logger.LogInformation(
+                    "Demo data seeding is disabled. Set Seed:Demo:Enabled=true to enable it.");
+                return;
+            }
+
+            string demoPassword = _configuration["Seed:Demo:Password"]?.Trim() ?? string.Empty;
+            if (demoPassword.Length == 0)
+            {
+                _logger.LogWarning(
+                    "Demo data was skipped because Seed:Demo:Password is not configured. " +
+                    "Set it with dotnet user-secrets before enabling demo data.");
+                return;
+            }
+
             await EnsureRolesAsync();
 
             List<Specialization> specializations = await _db.Specializations
@@ -142,12 +160,6 @@ namespace MediCare.Data.Seeding
             {
                 _logger.LogWarning("Demo data was skipped because no specializations exist yet.");
                 return;
-            }
-
-            string demoPassword = _configuration["Seed:Demo:Password"]?.Trim() ?? string.Empty;
-            if (demoPassword.Length == 0)
-            {
-                demoPassword = DefaultDemoPassword;
             }
 
             // ---------- Doctors ----------

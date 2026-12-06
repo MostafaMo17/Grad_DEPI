@@ -41,11 +41,42 @@ $env:Api__BaseUrl = "https://api.example.com/api/v1/"
 $env:Api__PublicUrl = "https://api.example.com"
 ```
 
+## Health endpoints
+
+The API exposes two anonymous probes:
+
+- `GET /health` is liveness. It returns `200 healthy` without touching the database.
+- `GET /health/ready` is readiness. It checks the database connection and returns
+  `200 healthy` or `503 unhealthy`. The body never contains exception details.
+
+Point container and load-balancer liveness probes at `/health`, and readiness probes at
+`/health/ready`.
+
 ## Reverse proxy and SignalR
 
 The website connects directly to `Api__PublicUrl` + `/hubs/notifications`.
 The proxy must forward WebSocket upgrade requests (or allow Server-Sent Events / long polling) to the API.
 Keep the API and website on HTTPS in production.
+
+### Forwarded headers (rate limiting)
+
+The API ignores `X-Forwarded-For` and `X-Forwarded-Proto` by default. When the API is
+behind a reverse proxy, the rate limiter would otherwise see the proxy address for every
+user. Enable forwarded headers only when the API is not reachable directly:
+
+```powershell
+$env:Proxy__ForwardedHeaders__Enabled = "true"
+```
+
+If the proxy is not on the API host's loopback address, also list its address:
+
+```powershell
+$env:Proxy__ForwardedHeaders__KnownProxies__0 = "10.0.0.10"
+```
+
+Do not enable this on an internet-facing API without a trusted proxy in front of it:
+a client could spoof `X-Forwarded-For` and bypass per-IP limits. Configure the proxy
+to replace, not append to, client-supplied forwarded headers.
 
 ## Data Protection and multi-instance deployments
 

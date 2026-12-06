@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace MediCare.Web.Controllers;
 
@@ -120,9 +121,11 @@ public class AccountController : Controller
     // ---------- Register doctor ----------
 
     [HttpGet]
-    public IActionResult RegisterDoctor()
+    public async Task<IActionResult> RegisterDoctor()
     {
-        return View(new RegisterDoctorViewModel());
+        RegisterDoctorViewModel model = new RegisterDoctorViewModel();
+        await LoadSpecializationsAsync(model);
+        return View(model);
     }
 
     [HttpPost]
@@ -130,6 +133,7 @@ public class AccountController : Controller
     {
         if (!ModelState.IsValid)
         {
+            await LoadSpecializationsAsync(model);
             return View(model);
         }
 
@@ -154,6 +158,7 @@ public class AccountController : Controller
         catch (ApiException ex)
         {
             AddApiErrors(ex);
+            await LoadSpecializationsAsync(model);
             return View(model);
         }
     }
@@ -328,10 +333,29 @@ public class AccountController : Controller
         await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal, properties);
     }
 
+    // Loads the public specialization list from the API. If the API is down we
+    // keep the page usable and explain the problem instead of showing a 500 page.
+    private async Task LoadSpecializationsAsync(RegisterDoctorViewModel model)
+    {
+        try
+        {
+            List<SpecializationOptionDto> items = await _api.GetSpecializationsAsync();
+            model.Specializations = items
+                .Select(item => new SelectListItem(item.Name, item.SpecializationId.ToString()))
+                .ToList();
+        }
+        catch (ApiException)
+        {
+            model.Specializations = new List<SelectListItem>();
+            ModelState.AddModelError(
+                string.Empty,
+                "We could not load the specialization list right now. Please refresh the page and try again.");
+        }
+    }
+
     // Shows the API's error messages on the form.
     private void AddApiErrors(ApiException ex)
-    {
-        // 409 = the email is already used.
+    {        // 409 = the email is already used.
         if (ex.StatusCode == 409)
         {
             ModelState.AddModelError("Email", ex.Message);

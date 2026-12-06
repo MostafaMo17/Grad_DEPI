@@ -64,6 +64,36 @@ internal static class IntegrationTestHelpers
         return user;
     }
 
+    public static async Task<ApplicationUser> CreatePatientUserAsync(
+        UserManager<ApplicationUser> userManager)
+    {
+        string email = "patient." + Guid.NewGuid().ToString("N") + "@integration.test";
+        ApplicationUser user = new ApplicationUser
+        {
+            FullName = "Test Patient",
+            UserName = email,
+            Email = email,
+            PhoneNumber = "01020000003",
+            IsActive = true,
+            EmailConfirmed = true,
+            Patient = new Patient
+            {
+                DateOfBirth = new DateOnly(1992, 4, 12),
+                Gender = Gender.Female,
+                MedicalHistory = "None",
+                Allergies = "None known"
+            }
+        };
+
+        IdentityResult create = await userManager.CreateAsync(user, DoctorPassword);
+        Assert.True(create.Succeeded, Describe(create));
+
+        IdentityResult role = await userManager.AddToRoleAsync(user, RoleNames.Patient);
+        Assert.True(role.Succeeded, Describe(role));
+
+        return user;
+    }
+
     public static async Task<ApplicationUser> CreateAdminUserAsync(
         UserManager<ApplicationUser> userManager,
         bool isActive)
@@ -88,11 +118,16 @@ internal static class IntegrationTestHelpers
         return user;
     }
 
-    public static async Task<string> LoginAsync(HttpClient client, string email)
+    public static Task<string> LoginAsync(HttpClient client, string email)
+    {
+        return LoginAsync(client, email, DoctorPassword);
+    }
+
+    public static async Task<string> LoginAsync(HttpClient client, string email, string password)
     {
         using HttpResponseMessage response = await client.PostAsJsonAsync(
             "/api/v1/auth/login",
-            new { email, password = DoctorPassword });
+            new { email, password });
 
         string body = await response.Content.ReadAsStringAsync();
         Assert.True(response.IsSuccessStatusCode, body);

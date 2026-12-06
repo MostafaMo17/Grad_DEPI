@@ -43,7 +43,8 @@ namespace MediCare.Data.Repositories
                 .Include(d => d.User)
                 .Include(d => d.Specialization)
                 .FirstOrDefaultAsync(d => d.DoctorId == doctorId
-                    && d.ApprovalStatus == DoctorApprovalStatus.Approved);
+                    && d.ApprovalStatus == DoctorApprovalStatus.Approved
+                    && d.User.IsActive);
         }
 
         public async Task<IReadOnlyList<Doctor>> GetApprovedDoctorsAsync()
@@ -52,7 +53,8 @@ namespace MediCare.Data.Repositories
                 .AsNoTracking()
                 .Include(d => d.User)
                 .Include(d => d.Specialization)
-                .Where(d => d.ApprovalStatus == DoctorApprovalStatus.Approved)
+                .Where(d => d.ApprovalStatus == DoctorApprovalStatus.Approved
+                    && d.User.IsActive)
                 .ToListAsync();
         }
 

@@ -15,6 +15,7 @@ public interface IMediCareApiClient
     Task ResetPasswordAsync(ResetPasswordRequestDto request);
     Task<List<DoctorApiDto>> GetApprovedDoctorsAsync();
     Task<DoctorApiDto> GetApprovedDoctorAsync(int doctorId);
+    Task<List<SpecializationOptionDto>> GetSpecializationsAsync();
 
     Task<PagedResultDto<NotificationDto>> GetNotificationsAsync(bool unreadOnly, int page, int pageSize);
     Task<int> GetUnreadCountAsync();

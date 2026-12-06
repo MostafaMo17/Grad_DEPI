@@ -165,7 +165,9 @@ namespace MediCare.Data.Repositories
 
         public async Task<bool> SpecializationExistsAsync(string name)
         {
-            return await _dbContext.Specializations.AnyAsync(s => s.Name == name);
+            string normalized = name.Trim().ToLower();
+            return await _dbContext.Specializations
+                .AnyAsync(s => s.Name.Trim().ToLower() == normalized);
         }
 
         public async Task AddSpecializationAsync(Specialization specialization)

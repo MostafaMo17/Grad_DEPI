@@ -6,6 +6,10 @@
     {
         Layout = "_AdminShellLayout";
     }
+    else if (User.IsInRole(AppRoles.Doctor))
+    {
+        Layout = "_DoctorLayout";
+    }
 
     string unreadRoute = Model.UnreadOnly ? "true" : "false";
 }

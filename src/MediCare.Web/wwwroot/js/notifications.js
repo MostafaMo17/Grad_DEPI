@@ -39,6 +39,10 @@
     //  The bell 
 
     function showCount() {
+        if (!badge) {
+            return;
+        }
+
         badge.textContent = unreadCount;
         badge.hidden = unreadCount <= 0;
     }
@@ -305,8 +309,14 @@
             return;
         }
 
+        const hubUrl = document.body.dataset.hubUrl;
+        if (!hubUrl) {
+            console.warn("Notifications: the hub URL is not configured on this page.");
+            return;
+        }
+
         connection = new signalR.HubConnectionBuilder()
-            .withUrl(document.body.dataset.hubUrl, {
+            .withUrl(hubUrl, {
                 // Called on every connect and every reconnect, so an expired token is never reused.
                 accessTokenFactory: async function () {
                     const data = await getJson("/Notifications/HubToken");
