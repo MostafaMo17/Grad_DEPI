@@ -139,6 +139,11 @@ public class MediCareApiClient : IMediCareApiClient
         return await SendAsync<DoctorApiDto>(HttpMethod.Get, "doctors/" + doctorId);
     }
 
+    public async Task<List<SpecializationOptionDto>> GetSpecializationsAsync()
+    {
+        return await SendAsync<List<SpecializationOptionDto>>(HttpMethod.Get, "specializations");
+    }
+
     // Notifications.
     public async Task<PagedResultDto<NotificationDto>> GetNotificationsAsync(
         bool unreadOnly,

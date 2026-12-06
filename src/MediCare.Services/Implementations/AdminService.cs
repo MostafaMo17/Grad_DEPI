@@ -111,7 +111,7 @@ namespace MediCare.Services.Implementations
 
             if (await _adminRepository.SpecializationExistsAsync(trimmed))
             {
-                throw new ConflictException("This specialization already exists.");
+                throw new ConflictException("A specialization with this name already exists.");
             }
 
             var specialization = new Specialization { Name = trimmed };
