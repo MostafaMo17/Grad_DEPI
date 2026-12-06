@@ -32,26 +32,38 @@ Open the website at `https://localhost:7200`.
 The API runs at `https://localhost:7100` and exposes Swagger at
 `https://localhost:7100/swagger` in Development.
 
-## Development database and demo data
+## Database seeding
 
-When **all** of the following are true, the API prepares the local database by itself:
+`IdentitySeeder` and `SpecializationSeeder` run on **every API startup**, in **every environment**:
+
+- `IdentitySeeder` ensures the `Admin`, `Doctor` and `Patient` roles exist, and creates the first
+  admin when `Seed:Admin:Email`, `Seed:Admin:FullName` and `Seed:Admin:Password` are configured.
+  It does not reset the password of an existing admin.
+- `SpecializationSeeder` ensures the eight default specializations are present. When the table is
+  empty, it inserts all eight.
+
+Automatic migrations are limited to a local Development database. Migrations run only when **all**
+of the following are true:
 
 1. `ASPNETCORE_ENVIRONMENT` is `Development`,
 2. the connection string points to a local SQL Server (for example `.` or `localhost`),
 3. `Seed:ApplyMigrations` is `true`.
 
-In that case, on startup the API:
+Optional demo data is also limited to a local Development database. It is disabled by default and
+runs only when **all** of the following are true:
 
-- applies all pending EF Core migrations,
-- creates the `Patient`, `Doctor` and `Admin` roles,
-- creates/repairs the demo accounts,
-- sets `EmailConfirmed = true` and the correct role on demo accounts,
-- fills six months of appointment history and two weeks of upcoming visits,
-- adds weekly schedules, doctor vacations, medical records and prescriptions.
+1. `ASPNETCORE_ENVIRONMENT` is `Development`,
+2. the connection string points to a local SQL Server,
+3. `Seed:Demo:Enabled` is `true`,
+4. `Seed:Demo:Password` is set to a non-empty value.
 
-The seeder is idempotent: restarting the API does not create duplicates.
+When demo seeding runs, it creates/repairs the demo accounts, sets `EmailConfirmed = true` and the
+correct role on those accounts, fills six months of appointment history and two weeks of upcoming
+visits, and adds weekly schedules, doctor vacations, medical records and prescriptions. Demo seeding
+is idempotent: restarting the API does not create duplicates.
 
-Nothing is migrated or seeded automatically outside a local Development database.
+`IdentitySeeder` and `SpecializationSeeder` still run outside Development. Migrations and
+`DemoDataSeeder` never run outside a local Development database.
 
 ### Demo accounts
 
@@ -65,7 +77,8 @@ Every demo account uses an `@medicare.test` address:
 | Patients | `demo.patient1@medicare.test` ... `demo.patient12@medicare.test` |
 
 These are fake, local-only accounts. The demo password is configured separately
-with `Seed:Demo:Password`; the seeder has a local-only fallback.
+with `Seed:Demo:Password`. If it is missing, demo seeding is skipped and a warning
+is logged; there is no hardcoded fallback password.
 
 ### Development secrets (required)
 
@@ -84,7 +97,13 @@ Optional local overrides:
 ```bash
 dotnet user-secrets set "Seed:Admin:Email" "admin@medicare.test"
 dotnet user-secrets set "Seed:Admin:FullName" "MediCare Admin"
-dotnet user-secrets set "Seed:Demo:Password" "<a-local-demo-password>"
+```
+
+Demo data is disabled by default. Enable it only for a local Development database:
+
+```bash
+dotnet user-secrets set "Seed:Demo:Enabled" "true"
+dotnet user-secrets set "Seed:Demo:Password" "MediCare@Demo123"
 ```
 
 To test password-reset emails, also set `Smtp:Host`, `Smtp:Port`, `Smtp:Username`,
@@ -94,7 +113,8 @@ the values. Never use Development secrets or demo passwords in Production.
 ### Starting from a clean database
 
 If an old local database has data you no longer want, drop `MediCare_Dev` in SQL
-Server and start the API again. The migrations and demo data will be recreated.
+Server and start the API again. Migrations will be reapplied, and demo data will
+be recreated only when `Seed:Demo:Enabled` is `true` and `Seed:Demo:Password` is set.
 
 ## Login troubleshooting
 

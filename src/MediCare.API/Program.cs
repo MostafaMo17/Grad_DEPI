@@ -285,8 +285,9 @@ using (var scope = app.Services.CreateScope())
     await scope.ServiceProvider.GetRequiredService<IdentitySeeder>().SeedAsync();
     await scope.ServiceProvider.GetRequiredService<SpecializationSeeder>().SeedAsync();
 
-    // Demo data is fake and local-only.
-    if (isDevelopment && isLocalDatabase)
+    // Demo data is fake, local-only and opt-in.
+    bool demoEnabled = builder.Configuration.GetValue<bool>("Seed:Demo:Enabled");
+    if (isDevelopment && isLocalDatabase && demoEnabled)
     {
         await ActivatorUtilities.CreateInstance<DemoDataSeeder>(scope.ServiceProvider).SeedAsync();
     }
