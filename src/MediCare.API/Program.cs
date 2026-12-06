@@ -1,7 +1,9 @@
+using System.Net;
 using System.Text;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 using MediCare.API.Hubs;
+using MediCare.API.HealthChecks;
 using MediCare.API.Middleware;
 using MediCare.API.Security;
 using MediCare.API.Services;
@@ -15,10 +17,13 @@ using MediCare.Services.Security;
 using MediCare.Services.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 
@@ -133,6 +138,9 @@ builder.Services.AddScoped<IPrescriptionService, PrescriptionService>();
 builder.Services.AddScoped<IMedicalRecordService, MedicalRecordService>();
 
 builder.Services.AddHostedService<AppointmentExpirationWorker>();
+
+builder.Services.AddHealthChecks()
+    .AddCheck<DatabaseHealthCheck>("database");
 #endregion
 
 #region Authentication & Authorization
@@ -213,6 +221,33 @@ builder.Services.AddAuthorization(options =>
 
 #region Rate Limiting
 
+// Forwarded headers are ignored unless the operator explicitly enables them.
+// The rate limiter uses Connection.RemoteIpAddress, so behind a reverse proxy
+// this must be enabled for per-client limits to work.
+bool forwardedHeadersEnabled =
+    builder.Configuration.GetValue<bool>("Proxy:ForwardedHeaders:Enabled");
+
+if (forwardedHeadersEnabled)
+{
+    string[] knownProxies = builder.Configuration
+        .GetSection("Proxy:ForwardedHeaders:KnownProxies")
+        .Get<string[]>() ?? [];
+
+    builder.Services.Configure<ForwardedHeadersOptions>(options =>
+    {
+        options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+        options.ForwardLimit = 1;
+
+        foreach (string value in knownProxies)
+        {
+            if (IPAddress.TryParse(value, out IPAddress? proxy))
+            {
+                options.KnownProxies.Add(proxy);
+            }
+        }
+    });
+}
+
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -266,6 +301,12 @@ builder.Services.AddRateLimiter(options =>
 #endregion
 
 var app = builder.Build();
+
+if (forwardedHeadersEnabled)
+{
+    // Must run before UseRateLimiter so the limiter sees the real client address.
+    app.UseForwardedHeaders();
+}
 
 #region Seed Data
 
@@ -322,6 +363,28 @@ app.UseAuthorization();
 
 app.MapControllers();
 app.MapHub<NotificationHub>("/hubs/notifications");
+
+// Liveness does not touch the database. Readiness checks only the database
+// connection and returns a plain healthy/unhealthy word, never details.
+app.MapGet("/health", () => Results.Text("healthy", "text/plain"))
+    .AllowAnonymous();
+
+app.MapHealthChecks("/health/ready", new HealthCheckOptions
+{
+    Predicate = check => check.Name == "database",
+    ResponseWriter = async (context, report) =>
+    {
+        context.Response.ContentType = "text/plain";
+        string status = report.Status == HealthStatus.Healthy ? "healthy" : "unhealthy";
+        await context.Response.WriteAsync(status);
+    },
+    ResultStatusCodes =
+    {
+        [HealthStatus.Healthy] = StatusCodes.Status200OK,
+        [HealthStatus.Degraded] = StatusCodes.Status503ServiceUnavailable,
+        [HealthStatus.Unhealthy] = StatusCodes.Status503ServiceUnavailable
+    }
+}).AllowAnonymous();
 
 app.Run();
 
