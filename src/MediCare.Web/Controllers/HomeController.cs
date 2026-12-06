@@ -195,7 +195,7 @@ public class HomeController : Controller
                 });
             }
 
-            DoctorWeekDay top = model.Week.OrderByDescending(d => d.Count).FirstOrDefault();
+            DoctorWeekDay? top = model.Week.OrderByDescending(d => d.Count).FirstOrDefault();
             model.BusiestDay = top != null && top.Count > 0 ? top.Label : string.Empty;
         }
         catch (ApiException ex) when (ex.StatusCode is not 401 and not 403)
