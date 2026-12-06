@@ -1,8 +1,10 @@
 @using System.Globalization
 @inject IMediCareApiClient Api
+@inject IConfiguration Configuration
 @{
     string current = ViewContext.RouteData.Values["action"]?.ToString() ?? string.Empty;
     string controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
+    string hubUrl = (Configuration["Api:PublicUrl"] ?? string.Empty).TrimEnd('/') + "/hubs/notifications";
     string name = User.Identity?.Name ?? "Patient";
     string initial = string.IsNullOrWhiteSpace(name) ? "P" : name.Trim().Substring(0, 1).ToUpperInvariant();
     string pageTitle = ViewData["Title"] as string ?? "Patient console";
@@ -45,7 +47,7 @@
     <link rel="stylesheet" href="~/css/clinical.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
 </head>
-<body class="dsh-body">
+<body class="dsh-body" data-hub-url="@hubUrl">
     <div class="dsh-shell">
         <aside class="dsh-side">
             <a class="dsh-brand" asp-controller="Home" asp-action="Dashboard">
@@ -65,10 +67,7 @@
                 <a class="@Active("Notifications", "Index")" asp-controller="Notifications" asp-action="Index">
                     <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.7 21a2 2 0 0 1-3.4 0" /></svg>
                     Notifications
-                    @if (unread > 0)
-                    {
-                        <span class="dsh-badge">@unread</span>
-                    }
+                    <span id="mc-notification-count" class="dsh-badge" hidden="@(unread <= 0 ? "hidden" : null)">@unread</span>
                 </a>
             </nav>
 
@@ -130,7 +129,7 @@
                                 <input type="search" name="search" placeholder="Search doctors…" aria-label="Search doctors" />
                                 <kbd>⌘K</kbd>
                             </form>
-                            <a class="dsh-icon-btn" asp-controller="Notifications" asp-action="Index" aria-label="Notifications">
+                            <a class="dsh-icon-btn" id="mc-notification-bell" asp-controller="Notifications" asp-action="Index" aria-label="Notifications">
                                 <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.7 21a2 2 0 0 1-3.4 0" /></svg>
                             </a>
                             <div class="dsh-me">@initial</div>
@@ -143,9 +142,16 @@
         </main>
     </div>
 
+    <!-- New live notifications appear here for a few seconds (filled by notifications.js). -->
+    <div id="mc-toast-container" class="mc-toast-container" aria-live="polite"></div>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    <!-- Use our own copy first; the CDN is only a fallback. -->
+    <script src="~/lib/signalr/signalr.min.js" asp-append-version="true"
+            onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/@@microsoft/signalr@@8.0.7/dist/browser/signalr.min.js';"></script>
+    <script src="~/js/notifications.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
