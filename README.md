@@ -38,9 +38,19 @@ The API runs at `https://localhost:7100` and exposes Swagger at
 
 - `IdentitySeeder` ensures the `Admin`, `Doctor` and `Patient` roles exist, and creates the first
   admin when `Seed:Admin:Email`, `Seed:Admin:FullName` and `Seed:Admin:Password` are configured.
-  It does not reset the password of an existing admin.
-- `SpecializationSeeder` ensures the eight default specializations are present. When the table is
-  empty, it inserts all eight.
+  It does not reset the password of an existing admin. There is no switch that disables it.
+- `SpecializationSeeder` adds any missing default specializations by name. It never deletes,
+  renames or changes the IDs of existing rows. Set `Seed:Specializations:Enabled` to `false`
+  (or `Seed__Specializations__Enabled=false` in a deployed environment) to skip it; the default
+  is `true`.
+
+Both seeders run in every environment, so a Production deployment also ensures the roles and
+default specializations exist. To turn specialization seeding off without changing the default
+code behaviour, set the configuration key explicitly:
+
+```bash
+dotnet user-secrets set "Seed:Specializations:Enabled" "false"
+```
 
 Automatic migrations are limited to a local Development database. Migrations run only when **all**
 of the following are true:

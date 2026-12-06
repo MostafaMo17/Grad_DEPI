@@ -273,6 +273,9 @@ using (var scope = app.Services.CreateScope())
 {
     bool isDevelopment = app.Environment.IsDevelopment();
     bool isLocalDatabase = SeedConnection.IsLocal(connectionString);
+    bool specializationsEnabled =
+        !bool.TryParse(builder.Configuration["Seed:Specializations:Enabled"], out bool enabled)
+        || enabled;
 
     // Apply pending migrations automatically, but only for a local Development
     // database. A shared or production database is never changed on startup.
@@ -283,7 +286,10 @@ using (var scope = app.Services.CreateScope())
     }
 
     await scope.ServiceProvider.GetRequiredService<IdentitySeeder>().SeedAsync();
-    await scope.ServiceProvider.GetRequiredService<SpecializationSeeder>().SeedAsync();
+    if (specializationsEnabled)
+    {
+        await scope.ServiceProvider.GetRequiredService<SpecializationSeeder>().SeedAsync();
+    }
 
     // Demo data is fake, local-only and opt-in.
     bool demoEnabled = builder.Configuration.GetValue<bool>("Seed:Demo:Enabled");
