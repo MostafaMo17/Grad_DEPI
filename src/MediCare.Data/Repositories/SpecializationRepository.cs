@@ -1,4 +1,5 @@
-﻿using MediCare.Services.Interfaces;
+﻿using MediCare.Services.Entities;
+using MediCare.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
 namespace MediCare.Data.Repositories
@@ -24,6 +25,14 @@ namespace MediCare.Data.Repositories
                 .Where(s => s.SpecializationId == specializationId)
                 .Select(s => s.Name)
                 .FirstOrDefaultAsync();
+        }
+
+        public async Task<List<Specialization>> GetAllAsync()
+        {
+            return await _dbContext.Specializations
+                .AsNoTracking()
+                .OrderBy(s => s.Name)
+                .ToListAsync();
         }
     }
 }

@@ -1,6 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using MediCare.Services.Entities;
 
 namespace MediCare.Services.Interfaces
 {
@@ -10,5 +8,7 @@ namespace MediCare.Services.Interfaces
 
         // Returns the display name, or null when the specialization does not exist.
         Task<string?> GetNameAsync(int specializationId);
+
+        Task<List<Specialization>> GetAllAsync();
     }
 }
