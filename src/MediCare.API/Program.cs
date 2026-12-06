@@ -317,3 +317,8 @@ app.MapControllers();
 app.MapHub<NotificationHub>("/hubs/notifications");
 
 app.Run();
+
+// Makes the top-level Program type visible to WebApplicationFactory in the integration tests.
+public partial class Program
+{
+}
