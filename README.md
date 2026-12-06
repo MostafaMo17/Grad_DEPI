@@ -64,28 +64,32 @@ Every demo account uses an `@medicare.test` address:
 | Pending doctor | `demo.doctor.pending@medicare.test` |
 | Patients | `demo.patient1@medicare.test` ... `demo.patient12@medicare.test` |
 
-These are fake, local-only accounts. The fake Development passwords are read from
-configuration in `src/MediCare.API/appsettings.Development.json`:
+These are fake, local-only accounts. The demo password is configured separately
+with `Seed:Demo:Password`; the seeder has a local-only fallback.
 
-- `Seed:Demo:Password` for the demo doctors and patients,
-- `Seed:Admin:Password` for the demo Admin.
+### Development secrets (required)
 
-The README intentionally does not repeat the password values. Open
-`appsettings.Development.json` on your machine to see the current local values.
-
-### Overriding credentials
-
-The values in `appsettings.Development.json` are only defaults for local demo data.
-You can override them without editing a tracked file:
+The API does **not** store the connection string, JWT signing key or Admin seed
+password in tracked files. On a fresh clone, set them once with .NET user secrets:
 
 ```bash
 cd src/MediCare.API
-dotnet user-secrets set "Seed:Admin:Password" "choose-a-local-password"
-dotnet user-secrets init   # only needed the first time
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=.\\SQLEXPRESS;Database=MediCare_Dev;Trusted_Connection=True;TrustServerCertificate=True;"
+dotnet user-secrets set "Jwt:SigningKey" "<at-least-32-random-bytes>"
+dotnet user-secrets set "Seed:Admin:Password" "<a-local-admin-password>"
 ```
 
-The same pattern works for `Seed:Demo:Password` and `Jwt:SigningKey`.
-Never use the Development signing key or demo passwords in Production.
+Optional local overrides:
+
+```bash
+dotnet user-secrets set "Seed:Admin:Email" "admin@medicare.test"
+dotnet user-secrets set "Seed:Admin:FullName" "MediCare Admin"
+dotnet user-secrets set "Seed:Demo:Password" "<a-local-demo-password>"
+```
+
+To test password-reset emails, also set `Smtp:Host`, `Smtp:Port`, `Smtp:Username`,
+`Smtp:Password` and `Smtp:SenderEmail`. The README intentionally does not repeat
+the values. Never use Development secrets or demo passwords in Production.
 
 ### Starting from a clean database
 

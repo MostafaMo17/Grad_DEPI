@@ -14,6 +14,7 @@ using MediCare.Services.Interfaces;
 using MediCare.Services.Security;
 using MediCare.Services.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -81,9 +82,12 @@ builder.Services.AddCors(options =>
 
 #region Database
 
-string connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
-    ?? throw new InvalidOperationException(
+string? connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+if (string.IsNullOrWhiteSpace(connectionString))
+{
+    throw new InvalidOperationException(
         "Connection string 'DefaultConnection' is not configured. Use User Secrets or environment variables.");
+}
 
 builder.Services.AddDataLayer(
     connectionString,
@@ -102,8 +106,15 @@ builder.Services.Configure<DataProtectionTokenProviderOptions>(options =>
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IAccountEmailSender, SmtpEmailSender>();
 
-// Identity uses Data Protection to create the reset token
-builder.Services.AddDataProtection();
+// Identity uses Data Protection to create the reset token.
+// In production, point DataProtection:KeysPath at a persistent directory so
+// reset tokens still work after a restart or on another instance.
+string? dataProtectionKeysPath = builder.Configuration["DataProtection:KeysPath"];
+IDataProtectionBuilder dataProtection = builder.Services.AddDataProtection();
+if (!string.IsNullOrWhiteSpace(dataProtectionKeysPath))
+{
+    dataProtection.PersistKeysToFileSystem(new DirectoryInfo(dataProtectionKeysPath));
+}
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<IRealTimeNotifier, SignalRNotifier>();
@@ -172,6 +183,30 @@ builder.Services.AddAuthorization(options =>
             AppClaimTypes.DoctorApprovalStatus,
             DoctorApprovalStatus.Approved.ToString());
     });
+
+    // Clinical pages shared by patients, admins and doctors.
+    // Patients and admins pass; a doctor must be approved.
+    options.AddPolicy("ClinicalAccess", policy =>
+    {
+        policy.RequireAssertion(context =>
+            context.User.IsInRole(RoleNames.Patient)
+            || context.User.IsInRole(RoleNames.Admin)
+            || (context.User.IsInRole(RoleNames.Doctor)
+                && context.User.HasClaim(
+                    AppClaimTypes.DoctorApprovalStatus,
+                    DoctorApprovalStatus.Approved.ToString())));
+    });
+
+    // Staff-only clinical work. Admins keep access for support and auditing.
+    options.AddPolicy("AdminOrApprovedDoctor", policy =>
+    {
+        policy.RequireAssertion(context =>
+            context.User.IsInRole(RoleNames.Admin)
+            || (context.User.IsInRole(RoleNames.Doctor)
+                && context.User.HasClaim(
+                    AppClaimTypes.DoctorApprovalStatus,
+                    DoctorApprovalStatus.Approved.ToString())));
+    });
 });
 
 #endregion
@@ -207,6 +242,17 @@ builder.Services.AddRateLimiter(options =>
             }));
     // 5 requests per minute per IP for forgot + reset together
     options.AddPolicy("password-reset", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 5,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0
+            }));
+    // Patient and doctor registrations share this bucket. Registration is rare,
+    // so 5 attempts per minute per IP is enough for a real person.
+    options.AddPolicy("registration", httpContext =>
         RateLimitPartition.GetFixedWindowLimiter(
             httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
             _ => new FixedWindowRateLimiterOptions
@@ -271,3 +317,8 @@ app.MapControllers();
 app.MapHub<NotificationHub>("/hubs/notifications");
 
 app.Run();
+
+// Makes the top-level Program type visible to WebApplicationFactory in the integration tests.
+public partial class Program
+{
+}

@@ -37,12 +37,9 @@
                 <a class="@(Model.UnreadOnly ? "is-active" : "")" asp-action="Index" asp-route-unreadOnly="true" aria-current="@(Model.UnreadOnly ? "page" : null)">Unread <span id="mc-notification-unread-tab">@Model.UnreadCount</span></a>
             </nav>
 
-            @if (Model.UnreadCount > 0)
-            {
-                <form asp-action="MarkAllRead" method="post" class="mc-notification-mark-all">
-                    <button type="submit" class="mc-btn mc-btn-secondary"><span aria-hidden="true">✓</span> Mark all as read</button>
-                </form>
-            }
+            <form id="mc-notification-mark-all" asp-action="MarkAllRead" method="post" class="mc-notification-mark-all" hidden="@(Model.UnreadCount == 0)">
+                <button type="submit" class="mc-btn mc-btn-secondary"><span aria-hidden="true">✓</span> Mark all as read</button>
+            </form>
         </div>
 
         @if (Model.Items.Count == 0)

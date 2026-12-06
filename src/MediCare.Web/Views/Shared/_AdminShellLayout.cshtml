@@ -1,6 +1,8 @@
 ﻿@using System.Globalization
+@using Microsoft.Extensions.Caching.Memory
 @inject AdminApiClient AdminApi
 @inject IConfiguration Configuration
+@inject IMemoryCache Cache
 @{
     string current = ViewContext.RouteData.Values["action"]?.ToString() ?? string.Empty;
     string controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
@@ -21,16 +23,28 @@
     int pendingDoctors = ViewData["PendingDoctorCount"] as int? ?? -1;
     if (pendingDoctors < 0)
     {
-        try
+        // The dashboard already passes the count. Other admin pages reuse this short
+        // cache instead of calling the API again on every single page.
+        const string pendingCountCacheKey = "admin:pending-doctor-count";
+        int cachedCount;
+
+        if (!Cache.TryGetValue(pendingCountCacheKey, out cachedCount))
         {
-            var pendingPage = await AdminApi.GetDoctorsAsync("Pending", null, 1, 1);
-            pendingDoctors = pendingPage.TotalCount;
-        }
-        catch
-        {
+            try
+            {
+                var pendingPage = await AdminApi.GetDoctorsAsync("Pending", null, 1, 1);
+                cachedCount = pendingPage.TotalCount;
+            }
+            catch
+            {
             // لو الـ API واقع الصفحة تفتح عادي، الشارة بس تفضل فاضية.
-            pendingDoctors = 0;
+                cachedCount = 0;
+            }
+
+            Cache.Set(pendingCountCacheKey, cachedCount, TimeSpan.FromMinutes(2));
         }
+
+        pendingDoctors = cachedCount;
     }
 
     string Active(string c, string a) => (controller == c && current == a) ? " is-active" : string.Empty;
@@ -159,8 +173,9 @@
     <div id="mc-toast-container" class="mc-toast-container" aria-live="polite"></div>
 
     <script src="~/js/site.js" asp-append-version="true"></script>
-    <!-- The SignalR client. TODO: serve it from our own files before production (now: CDN). -->
-    <script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@8.0.7/dist/browser/signalr.min.js"></script>
+    <!-- Use our own copy first; the CDN is only a fallback. -->
+    <script src="~/lib/signalr/signalr.min.js" asp-append-version="true"
+            onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/@@microsoft/signalr@@8.0.7/dist/browser/signalr.min.js';"></script>
     <script src="~/js/notifications.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>

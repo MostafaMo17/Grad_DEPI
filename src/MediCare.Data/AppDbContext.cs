@@ -88,6 +88,12 @@ namespace MediCare.Data
 
             builder.Entity<Doctor>(b =>
             {
+                // A license number identifies one doctor. Filtered so SQL Server allows
+                // the nullable column (if a legacy row ever has no license) more than once.
+                b.HasIndex(d => d.LicenseNumber)
+                    .IsUnique()
+                    .HasFilter("[LicenseNumber] IS NOT NULL");
+
                 b.Property(d => d.ApprovalStatus)
                     .HasConversion<string>()
                     .HasMaxLength(16)

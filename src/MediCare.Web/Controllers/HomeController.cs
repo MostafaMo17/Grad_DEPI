@@ -38,8 +38,6 @@ public class HomeController : Controller
         _api = api;
     }
 
-    private string Token => User.FindFirst("access_token")?.Value ?? string.Empty;
-
     // The public home page. A logged-in user goes straight to the dashboard.
     public IActionResult Index()
     {
@@ -195,7 +193,7 @@ public class HomeController : Controller
                 });
             }
 
-            DoctorWeekDay top = model.Week.OrderByDescending(d => d.Count).FirstOrDefault();
+            DoctorWeekDay? top = model.Week.OrderByDescending(d => d.Count).FirstOrDefault();
             model.BusiestDay = top != null && top.Count > 0 ? top.Label : string.Empty;
         }
         catch (ApiException ex) when (ex.StatusCode is not 401 and not 403)
@@ -233,7 +231,7 @@ public class HomeController : Controller
         // مواعيد العيادة: أقرب بداية وأبعد نهاية من الأيام اللي شغال فيها.
         try
         {
-            List<ApiDoctorSchedule> schedules = await _api.GetMySchedulesAsync(Token);
+            List<ApiDoctorSchedule> schedules = await _api.GetMySchedulesAsync();
             List<ApiDoctorSchedule> working = schedules.Where(s => s.IsAvailable).ToList();
 
             if (working.Count > 0)

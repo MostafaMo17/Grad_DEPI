@@ -64,5 +64,12 @@ namespace MediCare.Data.Repositories
                 .Include(d => d.Specialization)
                 .ToListAsync();
         }
+
+        public async Task<bool> LicenseNumberExistsAsync(string licenseNumber)
+        {
+            return await _dbContext.Doctors
+                .AsNoTracking()
+                .AnyAsync(d => d.LicenseNumber == licenseNumber);
+        }
     }
 }

@@ -206,6 +206,10 @@ namespace MediCare.Data.Migrations
 
                     b.HasKey("DoctorId");
 
+                    b.HasIndex("LicenseNumber")
+                        .IsUnique()
+                        .HasFilter("[LicenseNumber] IS NOT NULL");
+
                     b.HasIndex("SpecializationId");
 
                     b.HasIndex("UserId")

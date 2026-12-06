@@ -20,7 +20,7 @@ namespace MediCare.API.Controllers
         }
 
         [HttpPost]
-        [Authorize(Roles = RoleNames.Doctor)]
+        [Authorize(Policy = "ApprovedDoctor")]
         [ProducesResponseType(typeof(PrescriptionDto), StatusCodes.Status201Created)]
         public async Task<IActionResult> CreateVersion([FromBody] CreatePrescriptionDto dto)
         {
@@ -31,6 +31,7 @@ namespace MediCare.API.Controllers
         }
 
         [HttpGet("{id:int}")]
+        [Authorize(Policy = "ClinicalAccess")]
         [ProducesResponseType(typeof(PrescriptionDto), StatusCodes.Status200OK)]
         public async Task<IActionResult> GetById([FromRoute] int id)
         {
@@ -41,6 +42,7 @@ namespace MediCare.API.Controllers
         }
 
         [HttpGet("medical-record/{medicalRecordId:int}")]
+        [Authorize(Policy = "ClinicalAccess")]
         [ProducesResponseType(typeof(IEnumerable<PrescriptionDto>), StatusCodes.Status200OK)]
         public async Task<IActionResult> GetByMedicalRecordId([FromRoute] int medicalRecordId)
         {
@@ -51,6 +53,7 @@ namespace MediCare.API.Controllers
         }
 
         [HttpGet("medical-record/{medicalRecordId:int}/current")]
+        [Authorize(Policy = "ClinicalAccess")]
         [ProducesResponseType(typeof(PrescriptionDto), StatusCodes.Status200OK)]
         public async Task<IActionResult> GetCurrentByMedicalRecordId([FromRoute] int medicalRecordId)
         {

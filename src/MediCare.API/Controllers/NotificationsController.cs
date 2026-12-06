@@ -1,7 +1,6 @@
 ﻿using MediCare.API.Extensions;
 using MediCare.API.Services;
 using MediCare.Services.Dtos;
-using MediCare.Services.Enums;
 using MediCare.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -17,16 +16,13 @@ namespace MediCare.API.Controllers
     {
         private readonly INotificationService _notificationService;
         private readonly ITokenService _tokenService;
-        private readonly IWebHostEnvironment _environment;
 
         public NotificationsController(
             INotificationService notificationService,
-            ITokenService tokenService,
-            IWebHostEnvironment environment)
+            ITokenService tokenService)
         {
             _notificationService = notificationService;
             _tokenService = tokenService;
-            _environment = environment;
         }
 
         // GET api/v1/notifications/me?unreadOnly=false&page=1&pageSize=20
@@ -89,28 +85,6 @@ namespace MediCare.API.Controllers
             dto.Token = _tokenService.CreateHubToken(User.GetUserId(), out DateTime expiresAtUtc);
             dto.ExpiresAtUtc = expiresAtUtc;
             return Ok(dto);
-        }
-
-        // POST api/v1/notifications/dev-test
-        // DEVELOPMENT ONLY: create a test notification for the logged in user. Returns 404 in any other environment
-        // Removed when the appointment notifications exist
-        [HttpPost("dev-test")]
-        [ProducesResponseType(StatusCodes.Status204NoContent)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<IActionResult> CreateTestNotification()
-        {
-            if (!_environment.IsDevelopment())
-            {
-                return NotFound();
-            }
-
-            await _notificationService.CreateAsync(
-                User.GetUserId(),
-                NotificationType.AppointmentReminder,
-                "Test notification",
-                "This is a test notification created by the development endpoint.");
-
-            return NoContent();
         }
     }
 }

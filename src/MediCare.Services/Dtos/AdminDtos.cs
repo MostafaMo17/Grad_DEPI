@@ -12,6 +12,7 @@ namespace MediCare.Services.Dtos
         public string Email { get; set; } = string.Empty;
         public string Specialization { get; set; } = string.Empty;
         public string LicenseNumber { get; set; } = string.Empty;
+        public int? YearsOfExperience { get; set; }
         public decimal ConsultationFee { get; set; }
         public string? Location { get; set; }
         public DoctorApprovalStatus ApprovalStatus { get; set; }

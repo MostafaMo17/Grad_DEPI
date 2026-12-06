@@ -9,6 +9,7 @@ public class DoctorListItemDto
     public string Email { get; set; } = string.Empty;
     public string Specialization { get; set; } = string.Empty;
     public string LicenseNumber { get; set; } = string.Empty;
+    public int? YearsOfExperience { get; set; }
     public decimal ConsultationFee { get; set; }
     public string? Location { get; set; }
     public string ApprovalStatus { get; set; } = string.Empty;
