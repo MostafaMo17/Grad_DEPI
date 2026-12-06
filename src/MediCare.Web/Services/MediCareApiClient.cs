@@ -84,9 +84,8 @@ public class MediCareApiClient : IMediCareApiClient
     }
 
     // Doctor schedules.
-    public async Task<List<ApiDoctorSchedule>> GetMySchedulesAsync(string token)
+    public async Task<List<ApiDoctorSchedule>> GetMySchedulesAsync()
     {
-        _ = token;
         return await SendAsync<List<ApiDoctorSchedule>>(HttpMethod.Get, "doctor/schedules");
     }
 

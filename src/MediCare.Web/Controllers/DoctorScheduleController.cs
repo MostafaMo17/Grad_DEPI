@@ -152,7 +152,7 @@ public class DoctorScheduleController : Controller
     {
         try
         {
-            return await _apiClient.GetMySchedulesAsync(Token);
+            return await _apiClient.GetMySchedulesAsync();
         }
         catch (ApiException ex) when (ex.StatusCode == 401)
         {

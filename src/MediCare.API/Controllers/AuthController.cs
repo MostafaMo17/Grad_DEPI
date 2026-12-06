@@ -109,18 +109,5 @@ namespace MediCare.API.Controllers
 
             return Ok(dto);
         }
-
-        // GET api/v1/auth/doctor-check
-        // TEMPORARY test endpoint for the "ApprovedDoctor" policy
-        // Removed when the doctor endpoints exist
-        [HttpGet("doctor-check")]
-        [Authorize(Policy = "ApprovedDoctor")]
-        [ProducesResponseType(StatusCodes.Status200OK)]
-        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
-        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
-        public IActionResult DoctorCheck()
-        {
-            return Ok(new { message = "You are an approved doctor." });
-        }
     }
 }

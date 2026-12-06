@@ -139,16 +139,6 @@ builder.Services.AddHttpClient<AppointmentApiClient>(client =>
 builder.Services.AddTransient<IMediCareApiClient>(serviceProvider =>
     serviceProvider.GetRequiredService<MediCareApiClient>());
 
-// Session Configuration
-builder.Services.AddDistributedMemoryCache();
-
-builder.Services.AddSession(options =>
-{
-    options.IdleTimeout = TimeSpan.FromMinutes(30);
-    options.Cookie.HttpOnly = true;
-    options.Cookie.IsEssential = true;
-});
-
 // API HttpClient
 builder.Services.AddHttpClient("MediCareAPI", client =>
 {
