@@ -17,11 +17,11 @@
 
     @if (TempData["AppointmentSuccess"] is string appointmentSuccess)
     {
-        <div class="mc-alert mc-alert--success">@appointmentSuccess</div>
+        <div class="mc-alert mc-alert--success" data-flash="success">@appointmentSuccess</div>
     }
     @if (TempData["AppointmentError"] is string appointmentError)
     {
-        <div class="mc-alert mc-alert--error">@appointmentError</div>
+        <div class="mc-alert mc-alert--error" data-flash="error">@appointmentError</div>
     }
 
     <div class="mc-card mc-appointment-detail" id="mc-appointment-detail">
@@ -83,7 +83,8 @@
                 <button type="submit" class="mc-btn mc-btn-primary">Confirm</button>
             </form>
 
-            <form asp-action="Reject" asp-route-id="@Model.AppointmentId" method="post" class="mc-form mc-reject-form">
+            <form asp-action="Reject" asp-route-id="@Model.AppointmentId" method="post" class="mc-form mc-reject-form"
+                  data-confirm="Reject this appointment request?">
                 <div class="mc-field">
                     <label class="mc-label" for="mc-reject-reason">Reason for rejecting (required)</label>
                     <textarea id="mc-reject-reason" name="Reason" class="mc-input" rows="3" maxlength="500" required></textarea>

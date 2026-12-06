@@ -16,7 +16,7 @@
 
     @if (TempData["AppointmentError"] is string appointmentError)
     {
-        <div class="mc-alert mc-alert--error">@appointmentError</div>
+        <div class="mc-alert mc-alert--error" data-flash="error">@appointmentError</div>
     }
     @if (!string.IsNullOrEmpty(Model.LoadError))
     {

@@ -241,7 +241,8 @@
                                 <div class="dsh-item-sub">@doctor.Specialization &middot; @doctor.LicenseNumber</div>
                             </div>
                             <div class="dsh-item-act">
-                                <form asp-controller="Admin" asp-action="ApproveDoctor" method="post">
+                                <form asp-controller="Admin" asp-action="ApproveDoctor" method="post"
+                                      data-confirm="Approve this doctor and let them start accepting patients?">
                                     <input type="hidden" name="id" value="@doctor.DoctorId" />
                                     <button class="dsh-btn primary" type="submit">Approve</button>
                                 </form>

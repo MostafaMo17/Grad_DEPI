@@ -40,7 +40,7 @@
 
             @if (TempData["BookingError"] is string bookingError)
             {
-                <div class="mc-alert mc-alert--error" id="mc-booking-error" role="alert">@bookingError</div>
+                <div class="mc-alert mc-alert--error" id="mc-booking-error" role="alert" data-flash="error">@bookingError</div>
             }
 
             <div id="mc-calendar-error" class="mc-alert mc-alert--error" role="alert" hidden></div>
