@@ -82,9 +82,12 @@ builder.Services.AddCors(options =>
 
 #region Database
 
-string connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
-    ?? throw new InvalidOperationException(
+string? connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+if (string.IsNullOrWhiteSpace(connectionString))
+{
+    throw new InvalidOperationException(
         "Connection string 'DefaultConnection' is not configured. Use User Secrets or environment variables.");
+}
 
 builder.Services.AddDataLayer(
     connectionString,

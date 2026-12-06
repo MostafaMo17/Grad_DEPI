@@ -19,7 +19,9 @@ ASP.NET Core reads `Section__Key` as `Section:Key`; array items use `Section__It
 Add `Cors__AllowedOrigins__1`, `Cors__AllowedOrigins__2`, etc. for additional origins.
 
 The committed `appsettings.json` files contain empty placeholders for these values.
-Local Development values remain in `appsettings.Development.json`.
+Local Development secrets (connection string, JWT key and Admin password) live in
+.NET user secrets; see the README setup commands. Other local development values
+remain in `appsettings.Development.json`.
 
 ## Example (PowerShell)
 
