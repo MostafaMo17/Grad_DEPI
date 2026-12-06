@@ -14,6 +14,7 @@ using MediCare.Services.Interfaces;
 using MediCare.Services.Security;
 using MediCare.Services.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -102,8 +103,15 @@ builder.Services.Configure<DataProtectionTokenProviderOptions>(options =>
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IAccountEmailSender, SmtpEmailSender>();
 
-// Identity uses Data Protection to create the reset token
-builder.Services.AddDataProtection();
+// Identity uses Data Protection to create the reset token.
+// In production, point DataProtection:KeysPath at a persistent directory so
+// reset tokens still work after a restart or on another instance.
+string? dataProtectionKeysPath = builder.Configuration["DataProtection:KeysPath"];
+IDataProtectionBuilder dataProtection = builder.Services.AddDataProtection();
+if (!string.IsNullOrWhiteSpace(dataProtectionKeysPath))
+{
+    dataProtection.PersistKeysToFileSystem(new DirectoryInfo(dataProtectionKeysPath));
+}
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<IRealTimeNotifier, SignalRNotifier>();

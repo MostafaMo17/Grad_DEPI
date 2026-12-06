@@ -11,8 +11,10 @@ ASP.NET Core reads `Section__Key` as `Section:Key`; array items use `Section__It
 | API | `Jwt__SigningKey` | JWT signing key, at least 32 bytes | `replace-with-a-long-random-secret` |
 | API | `Web__BaseUrl` | Public website URL used in password-reset links | `https://app.example.com` |
 | API | `Cors__AllowedOrigins__0` | Website origin allowed to call the API | `https://app.example.com` |
+| API | `DataProtection__KeysPath` | Persistent directory for reset-token keys | `D:\MediCare\keys\api` |
 | Web | `Api__BaseUrl` | API base URL including `/api/v1/` | `https://api.example.com/api/v1/` |
 | Web | `Api__PublicUrl` | Public API origin used for the SignalR hub | `https://api.example.com` |
+| Web | `DataProtection__KeysPath` | Persistent directory for cookie and anti-forgery keys | `D:\MediCare\keys\web` |
 
 Add `Cors__AllowedOrigins__1`, `Cors__AllowedOrigins__2`, etc. for additional origins.
 

@@ -2,6 +2,7 @@ using MediCare.Web.Filters;
 using MediCare.Web.Models;
 using MediCare.Web.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Mvc;
 
 
@@ -23,6 +24,15 @@ builder.Services.AddAntiforgery(options =>
 {
     options.Cookie.SameSite = SameSiteMode.Lax;
 });
+
+// Cookie authentication and anti-forgery tokens use Data Protection.
+// Set DataProtection:KeysPath in production to a persistent, shared directory.
+string? dataProtectionKeysPath = builder.Configuration["DataProtection:KeysPath"];
+IDataProtectionBuilder dataProtection = builder.Services.AddDataProtection();
+if (!string.IsNullOrWhiteSpace(dataProtectionKeysPath))
+{
+    dataProtection.PersistKeysToFileSystem(new DirectoryInfo(dataProtectionKeysPath));
+}
 
 // The browser gets only a cookie that holds a random key. The real session,
 // including the API JWT, stays in this server's memory.
