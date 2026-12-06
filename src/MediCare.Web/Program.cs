@@ -74,41 +74,56 @@ string apiBaseUrl = builder.Configuration["Api:BaseUrl"]
     ?? throw new InvalidOperationException("Api:BaseUrl is not configured.");
 
 builder.Services.AddTransient<BearerTokenHandler>();
+builder.Services.AddTransient<ApiOutageHandler>();
 builder.Services.AddHttpClient<MediCareApiClient>(client =>
 {
     client.BaseAddress = new Uri(apiBaseUrl);
-}).AddHttpMessageHandler<BearerTokenHandler>();
+})
+    .AddHttpMessageHandler<ApiOutageHandler>()
+    .AddHttpMessageHandler<BearerTokenHandler>();
 
 builder.Services.AddHttpClient<AdminApiClient>(client =>
 {
     client.BaseAddress = new Uri(apiBaseUrl);
-}).AddHttpMessageHandler<BearerTokenHandler>();
+})
+    .AddHttpMessageHandler<ApiOutageHandler>()
+    .AddHttpMessageHandler<BearerTokenHandler>();
 
 builder.Services.AddHttpClient<PatientApiClient>(client =>
 {
     client.BaseAddress = new Uri(apiBaseUrl);
-}).AddHttpMessageHandler<BearerTokenHandler>();
+})
+    .AddHttpMessageHandler<ApiOutageHandler>()
+    .AddHttpMessageHandler<BearerTokenHandler>();
 
 //Reports API
 builder.Services.AddHttpClient<ReportsApiClient>(client =>
 {
     client.BaseAddress = new Uri(apiBaseUrl);
-}).AddHttpMessageHandler<BearerTokenHandler>();
+})
+    .AddHttpMessageHandler<ApiOutageHandler>()
+    .AddHttpMessageHandler<BearerTokenHandler>();
 
 builder.Services.AddHttpClient<PrescriptionApiClient>(client =>
 {
     client.BaseAddress = new Uri(apiBaseUrl);
-}).AddHttpMessageHandler<BearerTokenHandler>();
+})
+    .AddHttpMessageHandler<ApiOutageHandler>()
+    .AddHttpMessageHandler<BearerTokenHandler>();
 
 builder.Services.AddHttpClient<MedicalRecordApiClient>(client =>
 {
     client.BaseAddress = new Uri(apiBaseUrl);
-}).AddHttpMessageHandler<BearerTokenHandler>();
+})
+    .AddHttpMessageHandler<ApiOutageHandler>()
+    .AddHttpMessageHandler<BearerTokenHandler>();
 
 builder.Services.AddHttpClient<AppointmentApiClient>(client =>
 {
     client.BaseAddress = new Uri(apiBaseUrl);
-}).AddHttpMessageHandler<BearerTokenHandler>();
+})
+    .AddHttpMessageHandler<ApiOutageHandler>()
+    .AddHttpMessageHandler<BearerTokenHandler>();
 // Both the MVC authentication/notifications code and the doctor schedule
 // controller use the same typed API client instance.
 builder.Services.AddTransient<IMediCareApiClient>(serviceProvider =>
@@ -128,7 +143,7 @@ builder.Services.AddSession(options =>
 builder.Services.AddHttpClient("MediCareAPI", client =>
 {
     client.BaseAddress = new Uri(apiBaseUrl);
-});
+}).AddHttpMessageHandler<ApiOutageHandler>();
 
 // Doctors API Client
 builder.Services.AddScoped<MediCare.Web.Services.DoctorsApiClient>();

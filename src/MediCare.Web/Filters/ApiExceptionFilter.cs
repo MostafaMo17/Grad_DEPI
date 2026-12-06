@@ -13,7 +13,9 @@ public class ApiExceptionFilter : IAsyncExceptionFilter
     public async Task OnExceptionAsync(ExceptionContext context)
     {
         ApiException? apiException = context.Exception as ApiException;
-        if (apiException == null)
+        bool apiUnreachable = context.Exception is HttpRequestException;
+
+        if (apiException == null && !apiUnreachable)
         {
             return;
         }
@@ -21,7 +23,32 @@ public class ApiExceptionFilter : IAsyncExceptionFilter
         // JavaScript requests (fetch) send this header. They need a status code, not a redirect.
         bool isAjax = context.HttpContext.Request.Headers["X-Requested-With"] == "XMLHttpRequest";
 
-        if (apiException.StatusCode == 401)
+        if (apiUnreachable || apiException!.StatusCode == 503)
+        {
+            string message = apiException?.Message
+                ?? "The clinic service is not reachable right now. Please try again in a moment.";
+
+            if (isAjax)
+            {
+                context.Result = new ObjectResult(new { message })
+                {
+                    StatusCode = StatusCodes.Status503ServiceUnavailable
+                };
+            }
+            else
+            {
+                context.Result = new ViewResult
+                {
+                    ViewName = "~/Views/Shared/ApiUnavailable.cshtml",
+                    StatusCode = StatusCodes.Status503ServiceUnavailable
+                };
+            }
+
+            context.ExceptionHandled = true;
+            return;
+        }
+
+        if (apiException!.StatusCode == 401)
         {
             // The API token expired or the account was deactivated: end the session.
             await context.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
