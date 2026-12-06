@@ -1,5 +1,7 @@
-﻿using System.Security.Claims;
+using System;
+using System.Security.Claims;
 using MediCare.Services.Dtos;
+using MediCare.Services.Exceptions;
 using MediCare.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -12,13 +14,16 @@ namespace MediCare.API.Controllers
     {
         private readonly IDoctorService _doctorService;
         private readonly IDoctorRepository _doctorRepository;
+        private readonly IAdminService _adminService;
 
         public DoctorsController(
             IDoctorService doctorService,
-            IDoctorRepository doctorRepository)
+            IDoctorRepository doctorRepository,
+            IAdminService adminService)
         {
             _doctorService = doctorService;
             _doctorRepository = doctorRepository;
+            _adminService = adminService;
         }
 
         [HttpGet]
@@ -72,28 +77,25 @@ namespace MediCare.API.Controllers
             });
         }
 
+        [Obsolete("Use POST /api/v1/admin/doctors/{doctorId}/approve instead.")]
         [Authorize(Roles = "Admin")]
         [HttpPost("{doctorId:int}/approve")]
         public async Task<IActionResult> ApproveDoctor(int doctorId)
         {
-            await _doctorService.ApproveDoctorAsync(doctorId);
-
-            return Ok(new
-            {
-                message = "Doctor approved successfully."
-            });
+            return Ok(await _adminService.ApproveDoctorAsync(doctorId));
         }
 
+        [Obsolete("Use POST /api/v1/admin/doctors/{doctorId}/reject instead.")]
         [Authorize(Roles = "Admin")]
         [HttpPost("{doctorId:int}/reject")]
-        public async Task<IActionResult> RejectDoctor(int doctorId)
+        public async Task<IActionResult> RejectDoctor(int doctorId, [FromBody] RejectDoctorDto dto)
         {
-            await _doctorService.RejectDoctorAsync(doctorId);
-
-            return Ok(new
+            if (dto == null || string.IsNullOrWhiteSpace(dto.Reason))
             {
-                message = "Doctor rejected successfully."
-            });
+                throw new BadRequestException("A rejection reason is required.");
+            }
+
+            return Ok(await _adminService.RejectDoctorAsync(doctorId, dto.Reason));
         }
     }
 }

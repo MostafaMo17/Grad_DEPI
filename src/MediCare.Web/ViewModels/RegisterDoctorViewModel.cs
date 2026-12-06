@@ -1,4 +1,6 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace MediCare.Web.ViewModels;
 
@@ -47,4 +49,7 @@ public class RegisterDoctorViewModel
     [Range(0, 80, ErrorMessage = "Years of experience must be between 0 and 80.")]
     [Display(Name = "Years of experience (optional)")]
     public int? YearsOfExperience { get; set; }
+
+    // Filled from GET /api/v1/specializations; never trusted from the posted form.
+    public List<SelectListItem> Specializations { get; set; } = new();
 }

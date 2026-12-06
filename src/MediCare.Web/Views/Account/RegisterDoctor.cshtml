@@ -65,7 +65,7 @@
 
                     <div class="pt-field">
                         <label asp-for="SpecializationId"></label>
-                        <select asp-for="SpecializationId" asp-items="SpecializationList.GetItems()">
+                        <select asp-for="SpecializationId" asp-items="Model.Specializations">
                             <option value="0">Select</option>
                         </select>
                         <span class="mc-field-error" asp-validation-for="SpecializationId"></span>

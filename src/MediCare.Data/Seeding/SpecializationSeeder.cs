@@ -17,30 +17,40 @@ namespace MediCare.Data.Seeding
 
         public async Task SeedAsync()
         {
-            // If there is already at least one specialization, do nothing
-            bool hasSpecializations = await _dbContext.Specializations.AnyAsync();
-            if (hasSpecializations)
+            var defaultNames = new List<string>
             {
-                _logger.LogInformation("Specializations already exist. Skipping specialization seeding.");
+                "Cardiology",
+                "Pediatrics",
+                "Dermatology",
+                "General Medicine",
+                "Orthopedics",
+                "Neurology",
+                "Ophthalmology",
+                "Dentistry"
+            };
+
+            List<string> existingNames = await _dbContext.Specializations
+                .Select(s => s.Name)
+                .ToListAsync();
+
+            var existingNameSet = new HashSet<string>(existingNames, StringComparer.OrdinalIgnoreCase);
+            List<Specialization> missingSpecializations = defaultNames
+                .Where(name => !existingNameSet.Contains(name))
+                .Select(name => new Specialization { Name = name })
+                .ToList();
+
+            if (missingSpecializations.Count == 0)
+            {
+                _logger.LogInformation("All default specializations already exist. Skipping specialization seeding.");
                 return;
             }
 
-            var specializations = new List<Specialization>
-        {
-            new Specialization { Name = "Cardiology" },
-            new Specialization { Name = "Pediatrics" },
-            new Specialization { Name = "Dermatology" },
-            new Specialization { Name = "General Medicine" },
-            new Specialization { Name = "Orthopedics" },
-            new Specialization { Name = "Neurology" },
-            new Specialization { Name = "Ophthalmology" },
-            new Specialization { Name = "Dentistry" }
-        };
-
-            _dbContext.Specializations.AddRange(specializations);
+            _dbContext.Specializations.AddRange(missingSpecializations);
             await _dbContext.SaveChangesAsync();
 
-            _logger.LogInformation("Seeded {Count} specializations.", specializations.Count);
+            _logger.LogInformation(
+                "Seeded {Count} missing specializations.",
+                missingSpecializations.Count);
         }
     }
 }

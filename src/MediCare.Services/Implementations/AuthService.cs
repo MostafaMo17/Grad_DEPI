@@ -56,6 +56,8 @@ namespace MediCare.Services.Implementations
 
         public async Task<LoginResponseDto> RegisterPatientAsync(RegisterPatientDto dto)
         {
+            EnsureEmailIsNotReserved(dto.Email);
+
             DateOnly today = CairoTime.Today();
             if (dto.DateOfBirth == default(DateOnly) || dto.DateOfBirth > today)
             {
@@ -78,6 +80,8 @@ namespace MediCare.Services.Implementations
 
         public async Task<LoginResponseDto> RegisterDoctorAsync(RegisterDoctorDto dto)
         {
+            EnsureEmailIsNotReserved(dto.Email);
+
             string? specializationName = await _specializationRepository.GetNameAsync(dto.SpecializationId);
             if (specializationName == null)
             {
@@ -331,6 +335,19 @@ namespace MediCare.Services.Implementations
                     ex,
                     "Could not notify Admins about the doctor application from user {UserId}.",
                     user.Id);
+            }
+        }
+
+        // Demo accounts use @medicare.test. Self-registration must never be able
+        // to collide with them, but DemoDataSeeder creates users directly through
+        // UserManager and is not affected by this check.
+        private static void EnsureEmailIsNotReserved(string? email)
+        {
+            string normalized = (email ?? string.Empty).Trim();
+            if (normalized.EndsWith("@medicare.test", StringComparison.OrdinalIgnoreCase))
+            {
+                throw new BadRequestException(
+                    "Email addresses ending in @medicare.test are reserved for demo accounts.");
             }
         }
 

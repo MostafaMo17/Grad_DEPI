@@ -1,4 +1,4 @@
-﻿using MediCare.Services.Entities;
+using MediCare.Services.Entities;
 using MediCare.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
