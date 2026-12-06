@@ -18,11 +18,11 @@
 
     @if (TempData["AppointmentSuccess"] is string appointmentSuccess)
     {
-        <div class="mc-alert mc-alert--success">@appointmentSuccess</div>
+        <div class="mc-alert mc-alert--success" data-flash="success">@appointmentSuccess</div>
     }
     @if (TempData["AppointmentError"] is string appointmentError)
     {
-        <div class="mc-alert mc-alert--error">@appointmentError</div>
+        <div class="mc-alert mc-alert--error" data-flash="error">@appointmentError</div>
     }
 
     <div class="mc-card mc-appointment-detail" id="mc-appointment-detail">

@@ -11,11 +11,11 @@
 
     @if (TempData["TimeOffSuccess"] is string timeOffSaved)
     {
-        <div class="mc-alert mc-alert--success">@timeOffSaved</div>
+        <div class="mc-alert mc-alert--success" data-flash="success">@timeOffSaved</div>
     }
     @if (TempData["TimeOffError"] is string timeOffError)
     {
-        <div class="mc-alert mc-alert--error">@timeOffError</div>
+        <div class="mc-alert mc-alert--error" data-flash="error">@timeOffError</div>
     }
     @if (!string.IsNullOrEmpty(Model.LoadError))
     {

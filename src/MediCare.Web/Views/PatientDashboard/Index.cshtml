@@ -57,11 +57,11 @@
 
     @if (ViewBag.AppointmentSuccess is string appointmentSuccess)
     {
-        <div class="mc-alert mc-alert--success">@appointmentSuccess</div>
+        <div class="mc-alert mc-alert--success" data-flash="success">@appointmentSuccess</div>
     }
     @if (ViewBag.AppointmentError is string appointmentError)
     {
-        <div class="mc-alert mc-alert--error">@appointmentError</div>
+        <div class="mc-alert mc-alert--error" data-flash="error">@appointmentError</div>
     }
     @if (!string.IsNullOrWhiteSpace(Model.LoadError))
     {

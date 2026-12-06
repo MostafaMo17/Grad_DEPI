@@ -16,11 +16,11 @@
 
     @if (TempData["Success"] is string savedMessage)
     {
-        <div class="alert alert-success">@savedMessage</div>
+        <div class="alert alert-success" data-flash="success">@savedMessage</div>
     }
     @if (TempData["Error"] is string loadError)
     {
-        <div class="alert alert-warning">@loadError</div>
+        <div class="alert alert-warning" data-flash="error">@loadError</div>
     }
 
     <div class="mc-card mc-week-card">

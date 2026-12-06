@@ -25,11 +25,11 @@
 
     @if (TempData["Success"] != null)
     {
-        <div class="p3-alert p3-alert--success">@TempData["Success"]</div>
+        <div class="p3-alert p3-alert--success" data-flash="success">@TempData["Success"]</div>
     }
     @if (TempData["Error"] != null)
     {
-        <div class="p3-alert p3-alert--danger">@TempData["Error"]</div>
+        <div class="p3-alert p3-alert--danger" data-flash="error">@TempData["Error"]</div>
     }
 
     <form id="patientProfileForm" asp-action="Profile" method="post">

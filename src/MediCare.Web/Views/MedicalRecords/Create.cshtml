@@ -53,7 +53,7 @@
 
     @if (TempData["Error"] != null)
     {
-        <div class="p3-alert p3-alert--danger mt-3">@TempData["Error"]</div>
+        <div class="p3-alert p3-alert--danger mt-3" data-flash="error">@TempData["Error"]</div>
     }
 
     <section class="p3-card mt-3">

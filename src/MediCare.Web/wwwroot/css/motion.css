@@ -1,0 +1,156 @@
+/* MediCare motion layer.
+   Small, optional movement only: no layout properties are animated and every
+   animation ends in the normal visible state. Loaded from theme.css. */
+
+@keyframes mc-rise {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes mc-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .mc-page-header,
+    .dsh-top,
+    .mc-card,
+    .dsh-card,
+    .ad-card,
+    .p3-page .p3-card,
+    .pd-page .pd-card,
+    .hm-card,
+    .hm-j-card {
+        animation: mc-rise .28s cubic-bezier(.22, .68, 0, 1) both;
+    }
+
+    .mc-alert,
+    .dsh-alert,
+    .ad-alert,
+    .p3-page .p3-alert,
+    .theme-toggle--floating {
+        animation: mc-fade .25s ease both;
+    }
+
+    /* Pointer affordances: colour/box-shadow only, plus a tiny press state. */
+    .mc-btn,
+    .dsh-btn,
+    .dsh-icon-btn,
+    .ad-btn,
+    .p3-page .p3-btn,
+    .pd-btn,
+    .pd-icon-link,
+    .hm-btn,
+    .pt-btn,
+    .theme-toggle,
+    .mc-nav-link,
+    .hm-nav-links a,
+    .ad-tab,
+    .dsh-link,
+    .pd-link {
+        transition: color .2s ease, background-color .2s ease, border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+    }
+
+    .mc-btn:hover,
+    .ad-btn:hover,
+    .p3-page .p3-btn:hover,
+    .pd-btn:hover,
+    .hm-btn:hover,
+    .pt-btn:hover {
+        box-shadow: 0 8px 18px -12px rgba(20, 18, 30, .55);
+    }
+
+    .mc-btn:active,
+    .dsh-btn:active,
+    .dsh-icon-btn:active,
+    .ad-btn:active,
+    .p3-page .p3-btn:active,
+    .pd-btn:active,
+    .hm-btn:active,
+    .pt-btn:active,
+    .theme-toggle:active {
+        transform: translateY(1px) scale(.985);
+    }
+
+    .mc-card,
+    .dsh-card,
+    .ad-card,
+    .p3-page .p3-card,
+    .pd-page .pd-card,
+    .hm-card,
+    .hm-j-card,
+    .hm-pillar {
+        transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease, background-color .22s ease;
+    }
+
+    .mc-card:hover,
+    .ad-card:hover,
+    .p3-page .p3-card:hover,
+    .pd-page .pd-card:hover,
+    .hm-card:hover,
+    .hm-j-card:hover,
+    .hm-pillar:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--mc-theme-shadow);
+    }
+
+    .mc-table tbody tr,
+    .ad-table tbody tr,
+    .dsh-table tbody tr,
+    .p3-page .p3-table tbody tr {
+        transition: background-color .18s ease;
+    }
+}
+
+/* Keyboard focus ring, visible in both themes. */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible {
+    outline: 2px solid var(--mc-theme-pink);
+    outline-offset: 2px;
+}
+
+/* Applied by theme.js for ~260ms while the palette changes. */
+html.mc-theme-transition,
+html.mc-theme-transition body,
+html.mc-theme-transition body * {
+    transition: background-color .25s ease, color .25s ease, border-color .25s ease, box-shadow .25s ease !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mc-page-header,
+    .dsh-top,
+    .mc-card,
+    .dsh-card,
+    .ad-card,
+    .p3-page .p3-card,
+    .pd-page .pd-card,
+    .hm-card,
+    .hm-j-card,
+    .mc-alert,
+    .dsh-alert,
+    .ad-alert,
+    .p3-page .p3-alert,
+    .theme-toggle--floating {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+    }
+
+    html.mc-theme-transition,
+    html.mc-theme-transition body,
+    html.mc-theme-transition body * {
+        transition: none !important;
+    }
+}
