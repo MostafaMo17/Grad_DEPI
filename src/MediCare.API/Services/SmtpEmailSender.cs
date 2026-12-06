@@ -32,13 +32,17 @@ namespace MediCare.API.Services
             // Gmail only sends from the account that logged in, so the sender is the user name
             string senderEmail = _configuration["Smtp:SenderEmail"] ?? username;
 
-            if (string.IsNullOrWhiteSpace(username)
-                || string.IsNullOrWhiteSpace(password)
-                || string.IsNullOrWhiteSpace(webBaseUrl)
-                || !int.TryParse(portText, out int port))
+            if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(password))
             {
                 _logger.LogWarning(
-                    "Password reset email was NOT sent: Smtp:Username, Smtp:Password, Smtp:Port or Web:BaseUrl is missing or not valid.");
+                    "Password reset email was NOT sent: SMTP is not configured. Set Smtp:Host, Smtp:Port, Smtp:Username, Smtp:Password and Smtp:SenderEmail with dotnet user-secrets or environment variables.");
+                return false;
+            }
+
+            if (string.IsNullOrWhiteSpace(webBaseUrl) || !int.TryParse(portText, out int port))
+            {
+                _logger.LogWarning(
+                    "Password reset email was NOT sent: Web:BaseUrl or Smtp:Port is missing or not valid.");
                 return false;
             }
 
