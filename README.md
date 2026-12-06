@@ -116,9 +116,28 @@ dotnet user-secrets set "Seed:Demo:Enabled" "true"
 dotnet user-secrets set "Seed:Demo:Password" "MediCare@Demo123"
 ```
 
-To test password-reset emails, also set `Smtp:Host`, `Smtp:Port`, `Smtp:Username`,
-`Smtp:Password` and `Smtp:SenderEmail`. The README intentionally does not repeat
-the values. Never use Development secrets or demo passwords in Production.
+### Password-reset email (SMTP, optional)
+
+Forgot-password still returns `202 Accepted` whether SMTP is configured or not, so
+the endpoint never reveals whether an email is registered. When SMTP is missing the
+API logs **one clear warning at startup** and skips sending the message.
+
+To send real reset emails locally, set these user secrets. Use an app password for
+Gmail, not your normal account password (port `587` uses STARTTLS):
+
+```bash
+cd src/MediCare.API
+dotnet user-secrets set "Smtp:Host" "smtp.gmail.com"
+dotnet user-secrets set "Smtp:Port" "587"
+dotnet user-secrets set "Smtp:Username" "<your-smtp-login>"
+dotnet user-secrets set "Smtp:Password" "<your-smtp-app-password>"
+dotnet user-secrets set "Smtp:SenderEmail" "<the-from-address>"
+dotnet user-secrets set "Web:BaseUrl" "https://localhost:<web-port>"
+```
+
+`Web:BaseUrl` is the public website origin used to build the reset link. The README
+intentionally does not repeat real values. Never use Development secrets or demo
+passwords in Production.
 
 ### Starting from a clean database
 

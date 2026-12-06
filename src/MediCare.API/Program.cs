@@ -302,6 +302,15 @@ builder.Services.AddRateLimiter(options =>
 
 var app = builder.Build();
 
+// One clear startup warning instead of repeating it on every forgot-password request.
+// The endpoint still returns 202 so callers cannot discover whether an email exists.
+if (string.IsNullOrWhiteSpace(app.Configuration["Smtp:Username"])
+    || string.IsNullOrWhiteSpace(app.Configuration["Smtp:Password"]))
+{
+    app.Logger.LogWarning(
+        "SMTP is not configured. Password reset emails will not be sent. Set Smtp:Host, Smtp:Port, Smtp:Username, Smtp:Password and Smtp:SenderEmail (user-secrets or environment variables).");
+}
+
 if (forwardedHeadersEnabled)
 {
     // Must run before UseRateLimiter so the limiter sees the real client address.

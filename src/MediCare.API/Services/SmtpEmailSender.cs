@@ -34,8 +34,7 @@ namespace MediCare.API.Services
 
             if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(password))
             {
-                _logger.LogWarning(
-                    "Password reset email was NOT sent: SMTP is not configured. Set Smtp:Host, Smtp:Port, Smtp:Username, Smtp:Password and Smtp:SenderEmail with dotnet user-secrets or environment variables.");
+                // The API logs one clear warning at startup when SMTP is missing.
                 return false;
             }
 
