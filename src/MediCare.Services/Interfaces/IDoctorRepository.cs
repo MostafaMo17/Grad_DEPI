@@ -15,5 +15,7 @@ namespace MediCare.Services.Interfaces
 
         Task<IReadOnlyList<Doctor>> GetApprovedDoctorsAsync();
         Task<IReadOnlyList<Doctor>> GetAllDoctorsAsync();
+
+        Task<bool> LicenseNumberExistsAsync(string licenseNumber);
     }
 }

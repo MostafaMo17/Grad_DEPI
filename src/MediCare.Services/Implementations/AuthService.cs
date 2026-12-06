@@ -84,13 +84,19 @@ namespace MediCare.Services.Implementations
                 throw new BadRequestException("The selected specialization does not exist.");
             }
 
+            string licenseNumber = dto.LicenseNumber.Trim();
+            if (await _doctorRepository.LicenseNumberExistsAsync(licenseNumber))
+            {
+                throw new ConflictException("A doctor with this license number already exists.");
+            }
+
             ApplicationUser user = CreateUserObject(dto.FullName, dto.Email, dto.PhoneNumber);
 
             // new doctor always Pending until Admin approve
             user.Doctor = new Doctor
             {
                 SpecializationId = dto.SpecializationId,
-                LicenseNumber = dto.LicenseNumber.Trim(),
+                LicenseNumber = licenseNumber,
                 ConsultationFee = dto.ConsultationFee,
                 ApprovalStatus = DoctorApprovalStatus.Pending,
                 YearsOfExperience = dto.YearsOfExperience
