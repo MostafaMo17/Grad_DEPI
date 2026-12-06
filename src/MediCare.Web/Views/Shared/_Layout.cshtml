@@ -16,6 +16,10 @@
         && (string.Equals(currentAction, "Login", StringComparison.OrdinalIgnoreCase)
             || string.Equals(currentAction, "RegisterDoctor", StringComparison.OrdinalIgnoreCase)
             || string.Equals(currentAction, "RegisterPatient", StringComparison.OrdinalIgnoreCase));
+
+    // The landing page has its own switch in the navbar, so it needs no floating one.
+    bool isHomeLanding = string.Equals(currentController, "Home", StringComparison.OrdinalIgnoreCase)
+        && string.Equals(currentAction, "Index", StringComparison.OrdinalIgnoreCase);
     string NavClass(string controller, string? action = null)
     {
         bool controllerMatches = string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase);
@@ -29,6 +33,8 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="~/img/favicon.svg" />
+    <link rel="apple-touch-icon" href="~/img/favicon.svg" />
     <script>
         (function () {
             var lockedLight = @(lockLightTheme ? "true" : "false");
@@ -126,7 +132,7 @@
     <!-- New live notifications appear here for a few seconds (filled by notifications.js). -->
     <div id="mc-toast-container" class="mc-toast-container" aria-live="polite"></div>
 
-    @if (!lockLightTheme)
+    @if (!lockLightTheme && !isHomeLanding)
     {
         <!-- Auth and landing pages hide the shared header, so they get a floating switch. -->
         <button type="button" class="theme-toggle theme-toggle--floating" data-theme-toggle
