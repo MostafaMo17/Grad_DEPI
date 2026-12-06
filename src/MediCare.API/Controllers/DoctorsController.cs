@@ -1,4 +1,5 @@
-﻿
+﻿using System.Security.Claims;
+using MediCare.Services.Dtos;
 using MediCare.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -10,10 +11,14 @@ namespace MediCare.API.Controllers
     public class DoctorsController : ControllerBase
     {
         private readonly IDoctorService _doctorService;
+        private readonly IDoctorRepository _doctorRepository;
 
-        public DoctorsController(IDoctorService doctorService)
+        public DoctorsController(
+            IDoctorService doctorService,
+            IDoctorRepository doctorRepository)
         {
             _doctorService = doctorService;
+            _doctorRepository = doctorRepository;
         }
 
         [HttpGet]
@@ -42,6 +47,29 @@ namespace MediCare.API.Controllers
                 return NotFound();
 
             return Ok(doctor);
+        }
+
+        [Authorize(Roles = "Doctor")]
+        [HttpPut("profile")]
+        public async Task<IActionResult> UpdateMyProfile(
+            [FromBody] UpdateDoctorDto dto)
+        {
+            var userIdValue = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            if (!int.TryParse(userIdValue, out int userId))
+                return Unauthorized();
+
+            var doctor = await _doctorRepository.GetByUserIdAsync(userId);
+
+            if (doctor == null)
+                return NotFound(new { message = "Doctor profile not found." });
+
+            await _doctorService.UpdateDoctorAsync(doctor.DoctorId, dto);
+
+            return Ok(new
+            {
+                message = "Doctor profile updated successfully."
+            });
         }
 
         [Authorize(Roles = "Admin")]

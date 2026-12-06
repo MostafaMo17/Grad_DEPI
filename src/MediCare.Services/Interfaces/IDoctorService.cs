@@ -13,5 +13,7 @@ namespace MediCare.Services.Interfaces
         Task ApproveDoctorAsync(int doctorId);
 
         Task RejectDoctorAsync(int doctorId);
+
+        Task UpdateDoctorAsync(int doctorId, UpdateDoctorDto dto);
     }
 }

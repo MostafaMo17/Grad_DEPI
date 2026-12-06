@@ -1,5 +1,4 @@
-﻿
-using MediCare.Services.Dtos;
+﻿using MediCare.Services.Dtos;
 using MediCare.Services.Enums;
 using MediCare.Services.Exceptions;
 using MediCare.Services.Interfaces;
@@ -76,6 +75,21 @@ namespace MediCare.Services.Implementations
                 ProfileImage = doctor.ProfileImage,
                 Location = doctor.Location
             };
+        }
+
+        public async Task UpdateDoctorAsync(int doctorId, UpdateDoctorDto dto)
+        {
+            var doctor = await _doctorRepository.GetByIdForUpdateAsync(doctorId);
+
+            if (doctor == null)
+                throw new NotFoundException("Doctor not found.");
+
+            doctor.LicenseNumber = dto.LicenseNumber;
+            doctor.ConsultationFee = dto.ConsultationFee;
+            doctor.ProfileImage = dto.ProfileImage;
+            doctor.Location = dto.Location;
+
+            await _unitOfWork.SaveChangesAsync();
         }
 
         public async Task ApproveDoctorAsync(int doctorId)
