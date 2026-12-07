@@ -3,6 +3,7 @@ using MediCare.Web.Models;
 using MediCare.Web.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Caching.Memory;
 
 namespace MediCare.Web.Controllers;
 
@@ -10,11 +11,14 @@ namespace MediCare.Web.Controllers;
 [Authorize(Roles = "Admin")]
 public class AdminController : Controller
 {
+    private const string PendingDoctorCountCacheKey = "admin:pending-doctor-count";
     private readonly AdminApiClient _admin;
+    private readonly IMemoryCache _cache;
 
-    public AdminController(AdminApiClient admin)
+    public AdminController(AdminApiClient admin, IMemoryCache cache)
     {
         _admin = admin;
+        _cache = cache;
     }
 
     // GET /Admin/Doctors?status=Pending&search=&page=1
@@ -47,6 +51,7 @@ public class AdminController : Controller
         try
         {
             await _admin.ApproveDoctorAsync(id);
+            _cache.Remove(PendingDoctorCountCacheKey);
             TempData["Success"] = "Doctor approved. The doctor was notified.";
         }
         catch (ApiException ex) when (ex.StatusCode is not 401 and not 403)
@@ -63,6 +68,7 @@ public class AdminController : Controller
         try
         {
             await _admin.RejectDoctorAsync(id, reason ?? string.Empty);
+            _cache.Remove(PendingDoctorCountCacheKey);
             TempData["Success"] = "Doctor rejected. The doctor was notified.";
         }
         catch (ApiException ex) when (ex.StatusCode is not 401 and not 403)

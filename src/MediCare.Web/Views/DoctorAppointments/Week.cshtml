@@ -1,5 +1,6 @@
 ﻿@model MediCare.Web.ViewModels.DoctorWeekViewModel
 @using MediCare.Web.Services
+@using System.Globalization
 @{
     Layout = "_DoctorLayout";
     ViewData["Title"] = "Week View";
@@ -10,7 +11,7 @@
         <div>
             <span class="mc-eyebrow">Your clinic rhythm</span>
             <h1 class="mc-page-title">Week View</h1>
-            <p class="mc-muted">@Model.WeekStart.ToString("dd MMM yyyy") - @Model.WeekEnd.ToString("dd MMM yyyy") (Cairo time)</p>
+            <p class="mc-muted">@Model.WeekStart.ToString("dd MMM yyyy", CultureInfo.InvariantCulture) - @Model.WeekEnd.ToString("dd MMM yyyy", CultureInfo.InvariantCulture) (Cairo time)</p>
         </div>
         <a class="mc-btn mc-btn-secondary" asp-action="Index">List View</a>
     </div>
@@ -25,9 +26,9 @@
     }
 
     <div class="mc-week-nav">
-        <a class="mc-btn mc-btn-secondary" asp-action="Week" asp-route-start="@Model.PreviousWeekStart.ToString("yyyy-MM-dd")">Previous week</a>
+        <a class="mc-btn mc-btn-secondary" asp-action="Week" asp-route-start="@Model.PreviousWeekStart.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">Previous week</a>
         <a class="mc-btn mc-btn-secondary" asp-action="Week">This week</a>
-        <a class="mc-btn mc-btn-secondary" asp-action="Week" asp-route-start="@Model.NextWeekStart.ToString("yyyy-MM-dd")">Next week</a>
+        <a class="mc-btn mc-btn-secondary" asp-action="Week" asp-route-start="@Model.NextWeekStart.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">Next week</a>
     </div>
 
     <div class="mc-week-grid" id="mc-week-grid">
@@ -35,7 +36,7 @@
         {
             <section class="mc-week-day @(day.IsToday ? "mc-week-day--today" : "")">
                 <h2 class="mc-week-day-title">
-                    @day.Date.ToString("dddd dd MMM")
+                    @day.Date.ToString("dddd dd MMM", CultureInfo.InvariantCulture)
                     @if (day.IsToday)
                     {
                         <span class="mc-today-badge">Today</span>

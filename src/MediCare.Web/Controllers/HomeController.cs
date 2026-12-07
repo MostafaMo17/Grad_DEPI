@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
@@ -238,7 +239,7 @@ public class HomeController : Controller
             {
                 TimeOnly start = working.Min(s => s.StartTime);
                 TimeOnly end = working.Max(s => s.EndTime);
-                model.ClinicHours = working.Count + " days · " + start.ToString("HH:mm") + " – " + end.ToString("HH:mm");
+                model.ClinicHours = working.Count + " days · " + start.ToString("HH:mm", CultureInfo.InvariantCulture) + " – " + end.ToString("HH:mm", CultureInfo.InvariantCulture);
             }
         }
         catch (ApiException ex) when (ex.StatusCode is not 401 and not 403)
@@ -258,8 +259,8 @@ public class HomeController : Controller
             if (next != null)
             {
                 model.NextTimeOff = next.StartDate == next.EndDate
-                    ? next.StartDate.ToString("d MMM")
-                    : next.StartDate.ToString("d MMM") + " – " + next.EndDate.ToString("d MMM");
+                    ? next.StartDate.ToString("d MMM", CultureInfo.InvariantCulture)
+                    : next.StartDate.ToString("d MMM", CultureInfo.InvariantCulture) + " – " + next.EndDate.ToString("d MMM", CultureInfo.InvariantCulture);
             }
         }
         catch (ApiException ex) when (ex.StatusCode is not 401 and not 403)

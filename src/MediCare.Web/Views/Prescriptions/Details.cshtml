@@ -1,8 +1,21 @@
 ﻿@model MediCare.Web.Models.Api.PrescriptionApiDto
 @{
+    bool isDoctor = User.IsInRole(AppRoles.Doctor);
+    if (isDoctor)
+    {
+        Layout = "_DoctorLayout";
+    }
+    else if (User.IsInRole(AppRoles.Admin))
+    {
+        Layout = "_AdminShellLayout";
+    }
+    else
+    {
+        Layout = "_PatientLayout";
+    }
+
     ViewData["Title"] = $"Prescription v{Model.VersionNumber}";
     var items = Model.Items ?? new List<MediCare.Web.Models.Api.PrescriptionItemApiDto>();
-    bool isDoctor = User.IsInRole(AppRoles.Doctor);
 }
 
 <div class="p3-page p3-prescription-page">
@@ -58,7 +71,7 @@
             </div>
             <div class="p3-info">
                 <div class="p3-label">Version Number</div>
-                <div class="p3-value">v@Model.VersionNumber</div>
+                <div class="p3-value">v@(Model.VersionNumber)</div>
             </div>
             <div class="p3-info">
                 <div class="p3-label">Issued</div>

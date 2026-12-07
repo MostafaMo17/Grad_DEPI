@@ -88,7 +88,9 @@ Every demo account uses an `@medicare.test` address:
 
 These are fake, local-only accounts. The demo password is configured separately
 with `Seed:Demo:Password`. If it is missing, demo seeding is skipped and a warning
-is logged; there is no hardcoded fallback password.
+is logged; there is no hardcoded fallback password. Demo accounts keep the password
+they were first seeded with: reseeding does not reset it, so drop the database (or
+reset the passwords) if you change this value.
 
 ### Development secrets (required)
 
@@ -113,7 +115,7 @@ Demo data is disabled by default. Enable it only for a local Development databas
 
 ```bash
 dotnet user-secrets set "Seed:Demo:Enabled" "true"
-dotnet user-secrets set "Seed:Demo:Password" "MediCare@Demo123"
+dotnet user-secrets set "Seed:Demo:Password" "<choose-a-demo-password>"
 ```
 
 ### Password-reset email (SMTP, optional)

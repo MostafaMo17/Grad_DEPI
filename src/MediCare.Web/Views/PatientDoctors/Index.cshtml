@@ -1,4 +1,5 @@
 @model MediCare.Web.ViewModels.PatientDoctorsListViewModel
+@using System.Globalization
 @{
     ViewData["Title"] = "Find a Doctor";
 }
@@ -26,6 +27,11 @@
             <a class="mc-directory-reset" asp-action="Index">Clear</a>
         }
     </form>
+
+    @if (TempData["AppointmentError"] is string appointmentError)
+    {
+        <div class="mc-alert mc-alert--error" role="alert">@appointmentError</div>
+    }
 
     @if (!string.IsNullOrWhiteSpace(Model.LoadError))
     {
@@ -102,7 +108,7 @@
                         </div>
                         <div class="mc-doctor-fee">
                             <span class="mc-fee-label">Consultation fee</span>
-                            <strong>@doctor.ConsultationFee.ToString("N2") <span>EGP</span></strong>
+                            <strong>@doctor.ConsultationFee.ToString("N2", CultureInfo.InvariantCulture) <span>EGP</span></strong>
                         </div>
                         <div class="mc-doctor-card-actions">
                             <a class="mc-btn mc-btn-secondary" asp-action="Details" asp-route-id="@doctor.DoctorId">View profile</a>

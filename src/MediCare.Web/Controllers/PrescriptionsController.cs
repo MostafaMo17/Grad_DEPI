@@ -33,7 +33,7 @@ public class PrescriptionsController : Controller
         catch (ApiException ex)
         {
             TempData["Error"] = ex.Message;
-            return RedirectToAction("Index", "Home");
+            return RedirectToAction("Index", "MedicalRecords");
         }
     }
 
@@ -48,7 +48,7 @@ public class PrescriptionsController : Controller
         catch (ApiException ex)
         {
             TempData["Error"] = ex.Message;
-            return RedirectToAction("Index", "Home");
+            return RedirectToAction("Index", "MedicalRecords");
         }
     }
 

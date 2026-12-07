@@ -39,7 +39,13 @@ public class BookingController : Controller
             Today = CairoTime.Today().ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
         };
 
-        await PopulateDoctorAsync(model);
+        bool found = await PopulateDoctorAsync(model);
+
+        if (!found)
+        {
+            TempData["AppointmentError"] = "The doctor was not found.";
+            return RedirectToAction("Index", "PatientDoctors");
+        }
 
         return View(model);
     }
@@ -200,12 +206,13 @@ public class BookingController : Controller
         model.Specialization = doctor?.Specialization ?? string.Empty;
     }
 
-    private async Task PopulateDoctorAsync(BookingSelectViewModel model)
+    private async Task<bool> PopulateDoctorAsync(BookingSelectViewModel model)
     {
         MediCare.Web.Models.Api.DoctorApiDto? doctor = await GetBookingDoctorAsync(model.DoctorId);
         model.DoctorName = doctor?.FullName ?? "Doctor #" + model.DoctorId;
         model.Specialization = doctor?.Specialization ?? string.Empty;
         model.Location = doctor?.Location ?? string.Empty;
+        return doctor != null;
     }
 
     private async Task<MediCare.Web.Models.Api.DoctorApiDto?> GetBookingDoctorAsync(int doctorId)

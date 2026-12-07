@@ -37,7 +37,7 @@
         {
             <a class="mc-notification-link" href="@Model.Link">@linkLabel</a>
         }
-        <time class="mc-notification-time" datetime="@Model.CreatedAtUtc.ToString("o")">@CairoTime.Format(Model.CreatedAtUtc) <span>· Cairo time</span></time>
+        <time class="mc-notification-time" datetime="@Model.CreatedAtUtc.ToString("o", System.Globalization.CultureInfo.InvariantCulture)">@CairoTime.Format(Model.CreatedAtUtc) <span>· Cairo time</span></time>
     </div>
 
     @if (!Model.IsRead)

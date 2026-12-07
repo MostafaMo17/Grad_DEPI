@@ -1,4 +1,5 @@
 ﻿@model MediCare.Web.ViewModels.TimeOffViewModel
+@using System.Globalization
 
 <section class="mc-card mc-timeoff" id="mc-timeoff">
     <div class="mc-page-header">
@@ -51,11 +52,11 @@
                     <form asp-controller="DoctorVacations" asp-action="Update" asp-route-id="@item.VacationId" method="post" class="mc-form mc-timeoff-edit">
                         <div class="mc-field">
                             <label class="mc-label" for="mc-timeoff-start-@item.VacationId">From</label>
-                            <input type="date" id="mc-timeoff-start-@item.VacationId" name="StartDate" class="mc-input" value="@item.StartDate.ToString("yyyy-MM-dd")" required />
+                            <input type="date" id="mc-timeoff-start-@item.VacationId" name="StartDate" class="mc-input" value="@item.StartDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" required />
                         </div>
                         <div class="mc-field">
                             <label class="mc-label" for="mc-timeoff-end-@item.VacationId">To</label>
-                            <input type="date" id="mc-timeoff-end-@item.VacationId" name="EndDate" class="mc-input" value="@item.EndDate.ToString("yyyy-MM-dd")" required />
+                            <input type="date" id="mc-timeoff-end-@item.VacationId" name="EndDate" class="mc-input" value="@item.EndDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" required />
                         </div>
                         <div class="mc-field">
                             <label class="mc-label" for="mc-timeoff-reason-@item.VacationId">Reason</label>

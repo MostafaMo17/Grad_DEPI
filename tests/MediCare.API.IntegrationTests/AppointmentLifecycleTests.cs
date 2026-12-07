@@ -189,4 +189,81 @@ public class AppointmentLifecycleTests : IClassFixture<MediCareApiFactory>
             AppointmentStatus.Cancelled,
             (await verifyDb.Appointments.SingleAsync(item => item.AppointmentId == farAway.AppointmentId)).Status);
     }
+
+    [Fact]
+    public async Task DoctorAppointmentList_IncludesPatientAge_ButPatientListDoesNot()
+    {
+        using HttpClient client = _factory.CreateClient();
+        using IServiceScope setupScope = _factory.Services.CreateScope();
+        AppDbContext setupDb = setupScope.ServiceProvider.GetRequiredService<AppDbContext>();
+        UserManager<ApplicationUser> userManager =
+            setupScope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+
+        int specializationId = await setupDb.Specializations
+            .OrderBy(item => item.SpecializationId)
+            .Select(item => item.SpecializationId)
+            .FirstAsync();
+
+        ApplicationUser doctor = await IntegrationTestHelpers.CreateDoctorUserAsync(
+            userManager, specializationId, DoctorApprovalStatus.Approved);
+        ApplicationUser patient = await IntegrationTestHelpers.CreatePatientUserAsync(userManager);
+
+        DateTime nowUtc = DateTime.UtcNow;
+        Appointment appointment = new()
+        {
+            DoctorId = doctor.Doctor!.DoctorId,
+            PatientId = patient.Patient!.PatientId,
+            AppointmentDate = CairoTime.DateFromUtc(nowUtc.AddDays(2)),
+            StartDateTimeUtc = nowUtc.AddDays(2),
+            EndDateTimeUtc = nowUtc.AddDays(2).AddMinutes(30),
+            Status = AppointmentStatus.Confirmed,
+            CreatedAtUtc = nowUtc
+        };
+        setupDb.Appointments.Add(appointment);
+        await setupDb.SaveChangesAsync();
+
+        DateOnly today = CairoTime.Today();
+        DateOnly dateOfBirth = patient.Patient!.DateOfBirth;
+        int expectedAge = today.Year - dateOfBirth.Year;
+        if (dateOfBirth > today.AddYears(-expectedAge))
+        {
+            expectedAge--;
+        }
+
+        string doctorToken = await IntegrationTestHelpers.LoginAsync(
+            client, doctor.Email!, IntegrationTestHelpers.DoctorPassword);
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", doctorToken);
+
+        using HttpResponseMessage doctorResponse =
+            await client.GetAsync("/api/v1/appointments/me?page=1&pageSize=100");
+        Assert.True(
+            doctorResponse.StatusCode == HttpStatusCode.OK,
+            await doctorResponse.Content.ReadAsStringAsync());
+
+        PagedResultDto<AppointmentDto>? doctorPage =
+            await doctorResponse.Content.ReadFromJsonAsync<PagedResultDto<AppointmentDto>>(JsonOptions);
+        Assert.NotNull(doctorPage);
+
+        AppointmentDto? listed = Assert.Single(
+            doctorPage!.Items, item => item.AppointmentId == appointment.AppointmentId);
+        Assert.Equal(expectedAge, listed.PatientAge);
+
+        string patientToken = await IntegrationTestHelpers.LoginAsync(
+            client, patient.Email!, IntegrationTestHelpers.DoctorPassword);
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", patientToken);
+
+        using HttpResponseMessage patientResponse =
+            await client.GetAsync("/api/v1/appointments/me?page=1&pageSize=100");
+        Assert.True(
+            patientResponse.StatusCode == HttpStatusCode.OK,
+            await patientResponse.Content.ReadAsStringAsync());
+
+        PagedResultDto<AppointmentDto>? patientPage =
+            await patientResponse.Content.ReadFromJsonAsync<PagedResultDto<AppointmentDto>>(JsonOptions);
+        Assert.NotNull(patientPage);
+
+        AppointmentDto patientListed = Assert.Single(
+            patientPage!.Items, item => item.AppointmentId == appointment.AppointmentId);
+        Assert.Null(patientListed.PatientAge);
+    }
 }

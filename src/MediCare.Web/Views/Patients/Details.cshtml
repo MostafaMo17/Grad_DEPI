@@ -1,4 +1,5 @@
 ﻿@model MediCare.Web.Models.Api.PatientProfileApiDto
+@using System.Globalization
 @{
     ViewData["Title"] = "Patient Details";
     string displayName = string.IsNullOrWhiteSpace(Model.FullName) ? $"Patient #{Model.PatientId}" : Model.FullName;
@@ -46,7 +47,7 @@
             </div>
             <div class="p3-info">
                 <div class="p3-label">Date of Birth</div>
-                <div class="p3-value">@Model.DateOfBirth.ToString("MMM dd, yyyy")</div>
+                <div class="p3-value">@Model.DateOfBirth.ToString("MMM dd, yyyy", CultureInfo.InvariantCulture)</div>
             </div>
             <div class="p3-info">
                 <div class="p3-label">Gender</div>

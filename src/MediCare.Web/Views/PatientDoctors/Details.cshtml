@@ -1,4 +1,5 @@
 @model MediCare.Web.ViewModels.PatientDoctorDetailsViewModel
+@using System.Globalization
 @{
     ViewData["Title"] = "Doctor Profile";
 }
@@ -42,7 +43,7 @@
                 </div>
                 <div class="mc-profile-fact">
                     <span>Consultation fee</span>
-                    <strong>@Model.Doctor.ConsultationFee.ToString("N2") EGP</strong>
+                    <strong>@Model.Doctor.ConsultationFee.ToString("N2", CultureInfo.InvariantCulture) EGP</strong>
                 </div>
                 <div class="mc-profile-fact">
                     <span>License number</span>

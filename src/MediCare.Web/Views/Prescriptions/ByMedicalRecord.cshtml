@@ -1,10 +1,23 @@
 ﻿@model List<MediCare.Web.Models.Api.PrescriptionApiDto>
 @{
+    bool isDoctor = User.IsInRole(AppRoles.Doctor);
+    if (isDoctor)
+    {
+        Layout = "_DoctorLayout";
+    }
+    else if (User.IsInRole(AppRoles.Admin))
+    {
+        Layout = "_AdminShellLayout";
+    }
+    else
+    {
+        Layout = "_PatientLayout";
+    }
+
     ViewData["Title"] = "Prescriptions";
     int medicalRecordId = ViewBag.MedicalRecordId is int id ? id : 0;
     MediCare.Web.Models.Api.PrescriptionApiDto? current = ViewBag.CurrentPrescription as MediCare.Web.Models.Api.PrescriptionApiDto;
     var list = Model ?? new List<MediCare.Web.Models.Api.PrescriptionApiDto>();
-    bool isDoctor = User.IsInRole(AppRoles.Doctor);
 }
 
 <div class="p3-page p3-prescription-page">

@@ -1,6 +1,7 @@
 ﻿@model MediCare.Web.Models.Api.CreatePrescriptionRequestDto
 @{
     ViewData["Title"] = "New Prescription";
+    Layout = "_DoctorLayout";
     var items = Model.Items ?? new List<MediCare.Web.Models.Api.CreatePrescriptionItemRequestDto>();
     if (items.Count == 0)
     {

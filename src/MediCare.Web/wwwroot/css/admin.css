@@ -584,6 +584,24 @@ body.ad-body {
     min-width: 290px;
 }
 
+/* Keep row actions visible when the table scrolls horizontally on narrow screens. */
+.ad-table th:last-child,
+.ad-table td:last-child {
+    position: sticky;
+    right: 0;
+    z-index: 1;
+    background: #fff;
+    box-shadow: -8px 0 12px -10px rgba(0, 0, 0, .35);
+}
+
+.ad-table th:last-child {
+    background: #faf9fc;
+}
+
+.ad-table tbody tr:hover td:last-child {
+    background: #fcfbfe;
+}
+
 .ad-reject-form {
     display: flex;
     gap: 6px;

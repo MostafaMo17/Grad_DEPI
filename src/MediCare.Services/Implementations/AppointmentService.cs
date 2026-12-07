@@ -160,7 +160,7 @@ namespace MediCare.Services.Implementations
             AppointmentFilter filter = BuildFilter(query);
             filter.DoctorId = doctor.DoctorId;
 
-            return await GetPageAsync(filter, query);
+            return await GetPageAsync(filter, query, includePatientDetails: true);
         }
 
         public async Task<AppointmentDto> GetByIdAsync(int userId, string role, int appointmentId)
@@ -613,7 +613,8 @@ namespace MediCare.Services.Implementations
             return filter;
         }
 
-        private async Task<PagedResultDto<AppointmentDto>> GetPageAsync(AppointmentFilter filter, AppointmentQueryDto query)
+        private async Task<PagedResultDto<AppointmentDto>> GetPageAsync(
+            AppointmentFilter filter, AppointmentQueryDto query, bool includePatientDetails = false)
         {
             int page = query.Page;
             if (page < 1)
@@ -640,7 +641,16 @@ namespace MediCare.Services.Implementations
             PagedResultDto<AppointmentDto> result = new PagedResultDto<AppointmentDto>();
             foreach (Appointment appointment in appointments)
             {
-                result.Items.Add(MapToDto(appointment, nowUtc));
+                AppointmentDto dto = MapToDto(appointment, nowUtc);
+
+                if (includePatientDetails)
+                {
+                    // only the assigned doctor sees age and allergies
+                    dto.PatientAge = CalculateAge(appointment.Patient.DateOfBirth);
+                    dto.PatientAllergies = appointment.Patient.Allergies;
+                }
+
+                result.Items.Add(dto);
             }
 
             result.Page = page;

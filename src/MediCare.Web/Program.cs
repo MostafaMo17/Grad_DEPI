@@ -1,3 +1,4 @@
+using System.Globalization;
 using MediCare.Web.Filters;
 using MediCare.Web.Models;
 using MediCare.Web.Services;
@@ -5,6 +6,10 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Mvc;
 
+
+// Dates and numbers are rendered consistently, regardless of the host OS culture.
+CultureInfo.DefaultThreadCurrentCulture = CultureInfo.GetCultureInfo("en-US");
+CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.GetCultureInfo("en-US");
 
 var builder = WebApplication.CreateBuilder(args);
 

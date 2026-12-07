@@ -1298,9 +1298,19 @@ svg {
         display: none
     }
 
-    .dsh-nav-label, .dsh-side-foot {
+    .dsh-nav-label {
         display: none
     }
+
+    /* Keep the account row (and its Sign out form) reachable on small screens. */
+    .dsh-side-foot {
+        display: block;
+        margin-top: 10px
+    }
+
+        .dsh-side-foot .dsh-user {
+            padding: 8px 10px
+        }
 
     .dsh-nav {
         flex-direction: row;

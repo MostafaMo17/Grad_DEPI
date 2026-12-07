@@ -18,7 +18,7 @@ public static class CairoTime
     // Example: 25 Nov 2026 23:30
     public static string Format(DateTime utc)
     {
-        return FromUtc(utc).ToString("dd MMM yyyy HH:mm");
+        return FromUtc(utc).ToString("dd MMM yyyy HH:mm", CultureInfo.InvariantCulture);
     }
 
     // Today date in Cairo
