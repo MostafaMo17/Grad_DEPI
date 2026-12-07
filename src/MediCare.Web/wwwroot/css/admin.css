@@ -590,7 +590,7 @@ body.ad-body {
     position: sticky;
     right: 0;
     z-index: 1;
-    background: #fff;
+    background: var(--ad-card);
     box-shadow: -8px 0 12px -10px rgba(0, 0, 0, .35);
 }
 

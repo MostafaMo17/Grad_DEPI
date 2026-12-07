@@ -492,6 +492,11 @@ html[data-theme="dark"] .dsh-table tbody tr:hover {
     background: rgba(255, 255, 255, .04);
 }
 
+/* The sticky actions cell needs an opaque fill: the card colour plus the same 4% hover tint. */
+html[data-theme="dark"] .ad-table tbody tr:hover td:last-child {
+    background: #232633;
+}
+
 html[data-theme="dark"] .mc-table td,
 html[data-theme="dark"] .ad-table td,
 html[data-theme="dark"] .p3-page .p3-table td,
