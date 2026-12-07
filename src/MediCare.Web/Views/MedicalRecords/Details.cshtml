@@ -8,7 +8,7 @@
     }
     else if (User.IsInRole(AppRoles.Admin))
     {
-        Layout = "_AdminLayout";
+        Layout = "_AdminShellLayout";
     }
     var prescriptions = Model.Prescriptions ?? new List<MediCare.Web.Models.Api.PrescriptionApiDto>();
 }
