@@ -1266,6 +1266,34 @@ html[data-theme="dark"] .hm-j-dot {
     background: var(--mc-theme-surface);
 }
 
+/* Patient doctor profile: facts box */
+html[data-theme="dark"] .mc-profile-facts {
+    border-color: var(--mc-theme-border);
+    background: var(--mc-theme-elevated);
+}
+
+html[data-theme="dark"] .mc-profile-fact {
+    border-color: var(--mc-theme-border);
+    background: transparent;
+}
+
+html[data-theme="dark"] .mc-profile-fact strong {
+    color: var(--mc-theme-text);
+}
+
+/* Doctor schedule: unselected working-day pills */
+html[data-theme="dark"] .mc-day-pill {
+    border-color: var(--mc-theme-border);
+    background: #232739;
+    color: var(--mc-theme-muted);
+}
+
+html[data-theme="dark"] .mc-day .mc-day-check:checked ~ .mc-day-pill {
+    border-color: var(--mc-theme-pink-solid);
+    background: var(--mc-theme-pink-solid);
+    color: #fff;
+}
+
 /* Patient directory filters + booking calendar */
 html[data-theme="dark"] .mc-specialty-filter {
     background: #232739;
