@@ -66,7 +66,7 @@
     <link rel="stylesheet" href="~/css/theme.css" asp-append-version="true" />
 </head>
 <body class="mc-app-body" data-hub-url="@hubUrl">
-    <header class="mc-header">
+    <header class="mc-header @(role == AppRoles.Patient ? "mc-header--patient" : string.Empty)">
         <nav class="mc-nav @(isAuthenticated ? "mc-nav--auth" : "mc-nav--guest")" aria-label="Main navigation">
             <a class="mc-nav-brand @NavClass("Home", "Index")" asp-controller="Home" asp-action="Index">MediCare</a>
 

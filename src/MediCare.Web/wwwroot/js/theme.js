@@ -140,8 +140,14 @@
 
     /* Dashboard pages draw their own top bar, so the shell has no header to put
        the switch in. Mirror the sidebar switch into that bar without touching
-       the dashboard views. */
+       the dashboard views. Pages that already use the shared header toggle
+       (public layout) keep that one and do not get a second injected copy. */
     function mirrorIntoTops() {
+        if (document.querySelector('.mc-header [data-theme-toggle]')) {
+            syncAllButtons();
+            return;
+        }
+
         var bars = document.querySelectorAll('.dsh-top-r, .pd-top-actions');
         for (var i = 0; i < bars.length; i += 1) {
             if (bars[i].querySelector('[data-theme-toggle]')) {
