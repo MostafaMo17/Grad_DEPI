@@ -22,7 +22,8 @@ namespace MediCare.Data.Repositories
         {
             return new DashboardSummaryDto
             {
-                TotalDoctors = await _dbContext.Doctors.CountAsync(),
+                TotalDoctors = await _dbContext.Doctors
+                    .CountAsync(d => d.ApprovalStatus == DoctorApprovalStatus.Approved),
                 TotalPatients = await _dbContext.Patients.CountAsync(),
                 TotalAppointments = await _dbContext.Appointments.CountAsync(),
                 TodayAppointments = await _dbContext.Appointments
@@ -63,6 +64,7 @@ namespace MediCare.Data.Repositories
         {
             var rows = await _dbContext.Doctors
                 .AsNoTracking()
+                .Where(d => d.ApprovalStatus == DoctorApprovalStatus.Approved)
                 .GroupBy(d => d.Specialization.Name)
                 .Select(g => new { Label = g.Key, Count = g.Count() })
                 .ToListAsync();

@@ -117,6 +117,10 @@
             </div>
             <div class="dsh-stat-num dsh-count" data-count="@Model.Summary.TotalDoctors">0</div>
             <div class="dsh-stat-foot">in @Model.DoctorsPerSpecialization.Count specializations</div>
+            @if (Model.PendingDoctorCount > 0)
+            {
+                <div class="dsh-stat-foot">@Model.PendingDoctorCount waiting for approval</div>
+            }
         </article>
 
         <article class="dsh-card dsh-stat" data-reveal>
@@ -244,6 +248,7 @@
                                 <form asp-controller="Admin" asp-action="ApproveDoctor" method="post"
                                       data-confirm="Approve this doctor and let them start accepting patients?">
                                     <input type="hidden" name="id" value="@doctor.DoctorId" />
+                                    <input type="hidden" name="returnUrl" value="@Url.Action("Dashboard", "Home")" />
                                     <button class="dsh-btn primary" type="submit">Approve</button>
                                 </form>
                                 <a class="dsh-btn ghost" asp-controller="Admin" asp-action="Doctors" title="Open the review page to write a reason">Reject</a>
