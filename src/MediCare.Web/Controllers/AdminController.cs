@@ -46,7 +46,7 @@ public class AdminController : Controller
     }
 
     [HttpPost]
-    public async Task<IActionResult> ApproveDoctor(int id, string? status, string? search, int page = 1)
+    public async Task<IActionResult> ApproveDoctor(int id, string? status, string? search, int page = 1, string? returnUrl = null)
     {
         try
         {
@@ -57,6 +57,11 @@ public class AdminController : Controller
         catch (ApiException ex) when (ex.StatusCode is not 401 and not 403)
         {
             TempData["Error"] = ex.Message;
+        }
+
+        if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+        {
+            return Redirect(returnUrl);
         }
 
         return RedirectToAction(nameof(Doctors), new { status, search, page });
