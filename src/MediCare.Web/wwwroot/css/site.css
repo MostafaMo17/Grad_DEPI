@@ -270,6 +270,66 @@ body {
         }
 }
 
+/* Patient pages fall back to this shared layout, so their top bar uses the same
+   navy surface as the doctor and admin console sidebars. Guest and doctor pages
+   keep the light header. */
+.mc-header.mc-header--patient {
+    background: radial-gradient(120% 80% at 0% 0%, var(--mc-navy) 0%, var(--mc-navy-dark) 100%);
+    border-bottom-color: rgba(255, 255, 255, 0.08);
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.08), 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+    .mc-header--patient .mc-nav-brand {
+        color: #ffffff;
+    }
+
+        .mc-header--patient .mc-nav-brand:hover,
+        .mc-header--patient .mc-nav-brand:focus-visible,
+        .mc-header--patient .mc-nav-brand.active {
+            color: var(--mc-pink);
+        }
+
+        .mc-header--patient .mc-nav-brand::after {
+            background: var(--mc-pink);
+            box-shadow: 0 0 0 4px rgba(217, 108, 152, 0.18);
+        }
+
+    .mc-header--patient .mc-nav-link {
+        color: #c2c4dd;
+    }
+
+        .mc-header--patient .mc-nav-link:hover,
+        .mc-header--patient .mc-nav-link:focus-visible {
+            background-color: rgba(255, 255, 255, 0.06);
+            color: #ffffff;
+        }
+
+        .mc-header--patient .mc-nav-link.active {
+            background: linear-gradient(90deg, rgba(162, 57, 104, 0.34), rgba(162, 57, 104, 0.12));
+            color: #ffffff;
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+        }
+
+    .mc-header--patient .mc-user-name {
+        color: #c9cbe3;
+    }
+
+    .mc-header--patient .mc-nav-logout {
+        border-color: var(--mc-berry);
+        background: var(--mc-berry);
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
+    }
+
+        .mc-header--patient .mc-nav-logout:hover,
+        .mc-header--patient .mc-nav-logout:focus-visible {
+            border-color: var(--mc-berry-dark);
+            background: var(--mc-berry-dark);
+        }
+
+    .mc-header--patient .mc-badge {
+        background: var(--mc-berry);
+    }
+
 /* === Shared Buttons & Form Fields === */
 .mc-btn {
     background-color: var(--mc-pink);
